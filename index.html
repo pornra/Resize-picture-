@@ -3,1749 +3,2808 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ระบบย่อ &amp; บีบอัดไฟล์แบบกลุ่ม (รูปภาพ, PDF, วิดีโอสั้น)</title>
+  <title>ระบบย่อขนาดรูปภาพ, PDF และวิดีโอแบบกลุ่ม (สำหรับส่งอีเมล & Google Sheets)</title>
 
-  <!-- Tailwind CSS via CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-
-  <!-- Google Fonts: Prompt & Noto Sans Thai -->
+  <!-- Google Fonts: Prompt -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&family=Prompt:wght@400;500;600;700&display=swap"
-    rel="stylesheet"
-  />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 
-  <!-- Client-Side Libraries: pdf.js, pdf-lib, JSZip -->
+  <!-- Client-side Libraries for PDF & ZIP (GitHub Pages Compatible) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Prompt', '"Noto Sans Thai"', 'system-ui', '-apple-system', 'sans-serif'],
-          },
-        },
-      },
-    };
-  </script>
-
   <style>
-    /* Subtle highlight flash when a quick preset populates a custom input card */
-    @keyframes cardPulse {
-      0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.35); }
-      50% { transform: scale(1.01); box-shadow: 0 0 0 6px rgba(79, 70, 229, 0); }
-      100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(79, 70, 229, 0); }
+    :root {
+      --bg-page: #f3f6fb;
+      --bg-card: #ffffff;
+      --text-main: #0f172a;
+      --text-sub: #475569;
+      --text-muted: #64748b;
+      --border-soft: #e2e8f0;
+      --indigo-main: #4f46e5;
+      --indigo-hover: #4338ca;
+      --indigo-soft: #eef2ff;
+      --indigo-border: #c7d2fe;
+
+      /* Card 1: Blue (px) */
+      --blue-bg: #f0f7ff;
+      --blue-border: #bae6fd;
+      --blue-strong: #0369a1;
+      --blue-title: #0c4a6e;
+      --blue-badge-bg: #e0f2fe;
+
+      /* Card 2: Emerald (KB) */
+      --emerald-bg: #ecfdf5;
+      --emerald-border: #a7f3d0;
+      --emerald-strong: #047857;
+      --emerald-title: #064e3b;
+      --emerald-badge-bg: #d1fae5;
+
+      /* Card 3: Amber (MB Total Email) */
+      --amber-bg: #fffbeb;
+      --amber-border: #fde68a;
+      --amber-strong: #b45309;
+      --amber-title: #78350f;
+      --amber-badge-bg: #fef3c7;
+
+      /* Card 4: Slate (Image Format) */
+      --slate-bg: #f8fafc;
+      --slate-border: #cbd5e1;
+      --slate-strong: #334155;
+      --slate-title: #1e293b;
+
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.06);
+      --radius-xl: 20px;
+      --radius-lg: 14px;
+      --radius-md: 10px;
     }
-    .preset-flash {
-      animation: cardPulse 0.55s ease-out;
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Prompt', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.55;
+      padding: 24px 16px 64px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    /* Header */
+    .app-header {
+      text-align: center;
+      padding: 8px 12px 4px;
+    }
+
+    .app-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--indigo-soft);
+      color: var(--indigo-main);
+      border: 1px solid var(--indigo-border);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .app-title {
+      font-size: clamp(22px, 3.2vw, 30px);
+      font-weight: 700;
+      color: var(--text-main);
+      letter-spacing: -0.01em;
+      margin-bottom: 6px;
+    }
+
+    .app-subtitle {
+      font-size: 14px;
+      color: var(--text-sub);
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    /* Alert Message Box (No window.alert) */
+    .alert-box {
+      display: none;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      border-radius: var(--radius-lg);
+      font-size: 13.5px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .alert-box.show {
+      display: flex;
+    }
+
+    .alert-box.info {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+    }
+
+    .alert-box.warn {
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      color: #78350f;
+    }
+
+    .alert-box.success {
+      background: #ecfdf5;
+      border: 1px solid #6ee7b7;
+      color: #064e3b;
+    }
+
+    .alert-title {
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .alert-close {
+      background: transparent;
+      border: none;
+      font-family: inherit;
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+      color: inherit;
+      opacity: 0.7;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .alert-close:hover {
+      opacity: 1;
+      background: rgba(0, 0, 0, 0.05);
+    }
+
+    /* Section Card Wrapper */
+    .section-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-xl);
+      padding: 24px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .section-desc {
+      font-size: 13px;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    /* Zone 1: Upload Dropzone */
+    .dropzone {
+      border: 2px dashed #94a3b8;
+      background: #f8fafc;
+      border-radius: 16px;
+      padding: 32px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+
+    .dropzone:hover,
+    .dropzone.dragover {
+      border-color: var(--indigo-main);
+      background: #eef2ff;
+    }
+
+    .dropzone-icon {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 12px;
+      border-radius: 14px;
+      background: #ffffff;
+      border: 1px solid var(--indigo-border);
+      color: var(--indigo-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .dropzone-main-text {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+
+    .dropzone-sub-text {
+      font-size: 13px;
+      color: var(--text-sub);
+      margin-bottom: 14px;
+    }
+
+    .btn-browse {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--indigo-main);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 10px 20px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-browse:hover {
+      background: var(--indigo-hover);
+    }
+
+    .btn-browse:active {
+      transform: scale(0.98);
+    }
+
+    .upload-guidelines {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+      justify-content: center;
+    }
+
+    .guide-pill {
+      font-size: 12px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .guide-pill.img {
+      background: #eff6ff;
+      color: #1e40af;
+      border: 1px solid #bfdbfe;
+    }
+
+    .guide-pill.pdf {
+      background: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+    }
+
+    .guide-pill.vid {
+      background: #fffbeb;
+      color: #92400e;
+      border: 1px solid #fde68a;
+    }
+
+    /* Zone 2A: Quick Preset Toggle Switches Tray */
+    .presets-tray {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 18px;
+    }
+
+    .presets-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .btn-clear-settings {
+      background: #ffffff;
+      color: var(--text-sub);
+      border: 1px solid #cbd5e1;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-clear-settings:hover {
+      background: #f8fafc;
+      color: #dc2626;
+      border-color: #fca5a5;
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .toggle-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 14px 16px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      user-select: none;
+      position: relative;
+    }
+
+    .toggle-card:hover {
+      border-color: #94a3b8;
+      transform: translateY(-1px);
+    }
+
+    .toggle-card.active {
+      background: #eef2ff;
+      border-color: var(--indigo-main);
+      box-shadow: 0 4px 14px rgba(79, 70, 229, 0.14);
+    }
+
+    .toggle-card input[type="checkbox"] {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Switch Visual */
+    .switch-track {
+      width: 44px;
+      height: 24px;
+      background: #cbd5e1;
+      border-radius: 999px;
+      position: relative;
+      flex-shrink: 0;
+      margin-top: 2px;
+      transition: background 0.2s ease;
+    }
+
+    .switch-thumb {
+      width: 18px;
+      height: 18px;
+      background: #ffffff;
+      border-radius: 50%;
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      transition: transform 0.2s ease;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    }
+
+    .toggle-card.active .switch-track {
+      background: var(--indigo-main);
+    }
+
+    .toggle-card.active .switch-thumb {
+      transform: translateX(20px);
+    }
+
+    .toggle-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .toggle-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .toggle-title-wrap {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .toggle-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .toggle-tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+    }
+
+    .toggle-card.active .toggle-tag {
+      background: #ffffff;
+      color: var(--indigo-main);
+      border-color: var(--indigo-border);
+    }
+
+    .active-pill {
+      display: none;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--indigo-main);
+      color: #ffffff;
+    }
+
+    .toggle-card.active .active-pill {
+      display: inline-block;
+    }
+
+    .toggle-desc {
+      font-size: 12.5px;
+      color: var(--text-sub);
+      line-height: 1.45;
+    }
+
+    /* Dashed Visual Divider */
+    .zone-divider {
+      position: relative;
+      text-align: center;
+      margin: 24px 0 20px;
+    }
+
+    .zone-divider::before {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 0;
+      right: 0;
+      border-top: 2px dashed #cbd5e1;
+      z-index: 1;
+    }
+
+    .zone-divider-label {
+      position: relative;
+      z-index: 2;
+      display: inline-block;
+      background: var(--bg-card);
+      padding: 4px 16px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #475569;
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+    }
+
+    /* Zone 2B: CUSTOM Header & 2x2 Input Grid */
+    .custom-head {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .badge-custom {
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 3px 10px;
+      border-radius: 6px;
+    }
+
+    .custom-title {
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .custom-sub {
+      font-size: 13px;
+      color: var(--text-sub);
+      margin-bottom: 16px;
+    }
+
+    .custom-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .input-card {
+      border-radius: 16px;
+      padding: 18px;
+      border: 2px solid transparent;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: box-shadow 0.2s ease, transform 0.2s ease;
+    }
+
+    .input-card.flash-highlight {
+      box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.28);
+    }
+
+    .input-card.blue {
+      background: var(--blue-bg);
+      border-color: var(--blue-border);
+    }
+
+    .input-card.emerald {
+      background: var(--emerald-bg);
+      border-color: var(--emerald-border);
+    }
+
+    .input-card.amber {
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+    }
+
+    .input-card.slate {
+      background: var(--slate-bg);
+      border-color: var(--slate-border);
+    }
+
+    .card-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .card-label {
+      font-size: 14.5px;
+      font-weight: 700;
+    }
+
+    .input-card.blue .card-label { color: var(--blue-title); }
+    .input-card.emerald .card-label { color: var(--emerald-title); }
+    .input-card.amber .card-label { color: var(--amber-title); }
+    .input-card.slate .card-label { color: var(--slate-title); }
+
+    .scope-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: #ffffff;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .input-card.blue .scope-pill {
+      color: var(--blue-strong);
+      border: 1px solid var(--blue-border);
+    }
+
+    .input-card.emerald .scope-pill {
+      color: var(--emerald-strong);
+      border: 1px solid var(--emerald-border);
+    }
+
+    .input-card.amber .scope-pill {
+      color: var(--amber-strong);
+      border: 1px solid var(--amber-border);
+    }
+
+    .input-card.slate .scope-pill {
+      color: var(--slate-strong);
+      border: 1px solid var(--slate-border);
+    }
+
+    .field-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .num-input,
+    .select-input {
+      width: 100%;
+      background: #ffffff;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-main);
+      padding: 11px 58px 11px 14px;
+      border-radius: 12px;
+      border: 2px solid #cbd5e1;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .select-input {
+      padding-right: 14px;
+      cursor: pointer;
+    }
+
+    .num-input::placeholder {
+      color: #94a3b8;
+      font-weight: 400;
+    }
+
+    .input-card.blue .num-input { border-color: #7dd3fc; }
+    .input-card.blue .num-input:focus {
+      border-color: var(--blue-strong);
+      box-shadow: 0 0 0 3px rgba(3, 105, 161, 0.15);
+    }
+
+    .input-card.emerald .num-input { border-color: #6ee7b7; }
+    .input-card.emerald .num-input:focus {
+      border-color: var(--emerald-strong);
+      box-shadow: 0 0 0 3px rgba(4, 120, 87, 0.15);
+    }
+
+    .input-card.amber .num-input { border-color: #fcd34d; }
+    .input-card.amber .num-input:focus {
+      border-color: var(--amber-strong);
+      box-shadow: 0 0 0 3px rgba(180, 83, 9, 0.15);
+    }
+
+    .input-card.slate .select-input { border-color: #cbd5e1; }
+    .input-card.slate .select-input:focus {
+      border-color: var(--slate-strong);
+      box-shadow: 0 0 0 3px rgba(51, 65, 85, 0.12);
+    }
+
+    .unit-tag {
+      position: absolute;
+      right: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 8px;
+      pointer-events: none;
+    }
+
+    .input-card.blue .unit-tag {
+      background: var(--blue-badge-bg);
+      color: var(--blue-strong);
+    }
+
+    .input-card.emerald .unit-tag {
+      background: var(--emerald-badge-bg);
+      color: var(--emerald-strong);
+    }
+
+    .input-card.amber .unit-tag {
+      background: var(--amber-badge-bg);
+      color: var(--amber-strong);
+    }
+
+    .card-help {
+      font-size: 12px;
+      margin-top: 9px;
+      line-height: 1.45;
+    }
+
+    .input-card.blue .card-help { color: #0c4a6e; opacity: 0.88; }
+    .input-card.emerald .card-help { color: #064e3b; opacity: 0.88; }
+    .input-card.amber .card-help { color: #78350f; opacity: 0.92; }
+    .input-card.slate .card-help { color: #475569; }
+
+    /* Action Bar & Progress */
+    .action-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    .download-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 600;
+      padding: 12px 22px;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none !important;
+      box-shadow: none !important;
+    }
+
+    .btn-primary {
+      background: var(--indigo-main);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(79, 70, 229, 0.28);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--indigo-hover);
+    }
+
+    .btn-sky {
+      background: #0284c7;
+      color: #ffffff;
+    }
+
+    .btn-sky:hover:not(:disabled) {
+      background: #0369a1;
+    }
+
+    .btn-emerald {
+      background: #059669;
+      color: #ffffff;
+    }
+
+    .btn-emerald:hover:not(:disabled) {
+      background: #047857;
+    }
+
+    .progress-wrap {
+      display: none;
+      margin-top: 16px;
+      background: #f8fafc;
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 12px 16px;
+    }
+
+    .progress-wrap.show {
+      display: block;
+    }
+
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 8px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #4f46e5, #0ea5e9);
+      border-radius: 999px;
+      transition: width 0.2s ease;
+    }
+
+    /* Zone 3: Queue & Summary */
+    .summary-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      font-size: 13.5px;
+      margin-bottom: 16px;
+    }
+
+    .summary-status-badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .summary-status-badge.pass {
+      background: #d1fae5;
+      color: #065f46;
+      border: 1px solid #6ee7b7;
+    }
+
+    .summary-status-badge.over {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+    }
+
+    .summary-status-badge.neutral {
+      background: #e2e8f0;
+      color: #334155;
+    }
+
+    .empty-queue {
+      text-align: center;
+      padding: 32px 16px;
+      color: var(--text-muted);
+      font-size: 14px;
+      border: 1px dashed #cbd5e1;
+      border-radius: 14px;
+      background: #f8fafc;
+    }
+
+    .queue-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .queue-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 14px 16px;
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      background: #ffffff;
+      transition: border-color 0.15s ease;
+    }
+
+    .queue-item:hover {
+      border-color: #cbd5e1;
+    }
+
+    .item-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .type-box {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11.5px;
+      font-weight: 700;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .type-box.image {
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1px solid #bae6fd;
+    }
+
+    .type-box.pdf {
+      background: #fef3c7;
+      color: #b45309;
+      border: 1px solid #fde68a;
+    }
+
+    .type-box.video {
+      background: #ede9fe;
+      color: #6d28d9;
+      border: 1px solid #ddd6fe;
+    }
+
+    .type-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .item-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .item-name-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 3px;
+    }
+
+    .item-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 460px;
+    }
+
+    .status-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .status-pill.waiting {
+      background: #f1f5f9;
+      color: #475569;
+    }
+
+    .status-pill.processing {
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+
+    .status-pill.done {
+      background: #d1fae5;
+      color: #065f46;
+    }
+
+    .status-pill.error {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .item-meta {
+      font-size: 12.5px;
+      color: var(--text-sub);
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .new-size-strong {
+      font-weight: 700;
+      color: #047857;
+    }
+
+    .saving-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 6px;
+      background: #ecfdf5;
+      color: #047857;
+      border: 1px solid #a7f3d0;
+    }
+
+    .item-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-sm-dl {
+      background: #0f172a;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn-sm-dl:hover {
+      background: #334155;
+    }
+
+    .btn-sm-remove {
+      background: #ffffff;
+      color: #64748b;
+      border: 1px solid #cbd5e1;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .btn-sm-remove:hover {
+      color: #dc2626;
+      border-color: #fca5a5;
+      background: #fef2f2;
+    }
+
+    /* Bottom Start New Task Footer */
+    .footer-reset-card {
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      color: #ffffff;
+      border-radius: var(--radius-xl);
+      padding: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .footer-reset-text h3 {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+    .footer-reset-text p {
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+
+    .footer-reset-buttons {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn-start-new {
+      background: #ffffff;
+      color: #0f172a;
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 700;
+      padding: 12px 22px;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .btn-start-new:hover {
+      background: #f1f5f9;
+      transform: translateY(-1px);
+    }
+
+    .btn-hard-reset {
+      background: rgba(255, 255, 255, 0.1);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 11px 16px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .btn-hard-reset:hover {
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+    }
+
+    /* Responsive Mobile & Tablet */
+    @media (max-width: 768px) {
+      .preset-grid,
+      .custom-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .section-card {
+        padding: 18px;
+      }
+
+      .action-bar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .download-group {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .btn {
+        width: 100%;
+      }
+
+      .item-name {
+        max-width: 220px;
+      }
     }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
-  <!-- Top Security & Mode Status Strip -->
-  <div class="bg-slate-900 text-slate-200 text-xs px-4 py-2">
-    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
-      <span class="flex items-center gap-1.5">
-        <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>
-        ประมวลผลบนเบราว์เซอร์ 100% • ไฟล์ไม่ถูกอัปโหลดขึ้นเซิร์ฟเวอร์ภายนอก
-      </span>
-      <span id="presetStatusBanner" class="font-medium text-amber-300">
-        โหมดกำหนดค่าอิสระ (ติ๊กสวิตช์ด่วนหรือกรอกตัวเลข Custom ได้เอง)
-      </span>
-    </div>
-  </div>
+<body>
+  <div class="container" id="topAnchor">
 
-  <!-- Main Header -->
-  <header id="pageTopHeader" class="bg-white border-b border-slate-200 shadow-sm">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
-      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div class="flex items-start sm:items-center gap-3.5">
-          <div class="w-12 h-12 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-            </svg>
-          </div>
-          <div>
-            <h1 class="text-lg sm:text-2xl font-bold text-slate-900 tracking-tight">
-              ระบบย่อขนาด &amp; บีบอัดไฟล์แบบกลุ่มสำหรับทีม
-            </h1>
-            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
-              ย่อรูปภาพ เอกสาร PDF และวิดีโอสั้นให้พร้อมแนบส่ง Gmail หรือใส่รูปลง Google Sheets แบบไม่เด้ง Error
-            </p>
-          </div>
-        </div>
+    <!-- Header -->
+    <header class="app-header">
+      <div class="app-badge">ประมวลผลในเครื่อง 100% • ไฟล์ไม่ถูกอัปโหลดขึ้นเซิร์ฟเวอร์</div>
+      <h1 class="app-title">ย่อขนาดรูปภาพ, PDF และวิดีโอแบบกลุ่ม</h1>
+      <p class="app-subtitle">
+        ออกแบบสำหรับส่งไฟล์แนบอีเมล (Gmail 25 MB แยกชิ้นไม่พึ่ง ZIP) และย่อรูปแนบลง Google Sheets โดยไม่เด้ง Error
+      </p>
+    </header>
 
-        <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold self-start md:self-auto">
-          <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-          <span>พร้อมใช้งานบน GitHub Pages 100%</span>
-        </div>
+    <!-- Message Alert Box -->
+    <div id="alertBox" class="alert-box info" role="status">
+      <div>
+        <div id="alertTitle" class="alert-title">แจ้งเตือน</div>
+        <div id="alertDesc">รายละเอียด</div>
       </div>
-    </div>
-  </header>
-
-  <!-- Main Workspace -->
-  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-    <!-- Custom Message Banner (No alert() or confirm() used anywhere) -->
-    <div id="alertBox" class="hidden rounded-2xl border p-4 text-sm shadow-sm transition-all" role="alert">
-      <div class="flex items-start justify-between gap-3">
-        <div class="flex items-start gap-3">
-          <span id="alertIcon" class="mt-0.5 shrink-0"></span>
-          <div>
-            <p id="alertTitle" class="font-semibold"></p>
-            <p id="alertMessage" class="text-xs sm:text-sm mt-0.5 opacity-90 leading-relaxed"></p>
-          </div>
-        </div>
-        <button
-          type="button"
-          id="closeAlertBtn"
-          class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-white/80 hover:bg-white border border-black/10 transition-colors shrink-0"
-        >
-          ปิด
-        </button>
-      </div>
+      <button type="button" id="alertCloseBtn" class="alert-close" aria-label="ปิดข้อความ">×</button>
     </div>
 
-    <!-- ===================================================================== -->
-    <!-- ZONE 1: UPLOAD FILES                                                  -->
-    <!-- ===================================================================== -->
-    <section id="uploadSection" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+    <!-- STEP 1: Single Unified Upload Zone -->
+    <section class="section-card">
+      <div class="section-head">
         <div>
-          <h2 class="text-base sm:text-lg font-bold text-slate-900">
-            1. เลือกหรือลากไฟล์มาวาง
-          </h2>
-          <p class="text-xs sm:text-sm text-slate-500">
-            เลือกพร้อมกันหลายไฟล์ได้ ทั้งรูปภาพ เอกสาร PDF และคลิปวิดีโอสั้น
-          </p>
-        </div>
-        <div id="selectedSummaryBadge" class="text-xs font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200 px-3.5 py-1.5 rounded-xl self-start sm:self-auto">
-          ยังไม่ได้เลือกไฟล์ (0 ไฟล์ • 0.00 MB)
+          <h2 class="section-title">1. เลือกหรือลากไฟล์มาวาง (รวมทุกประเภทในช่องเดียว)</h2>
+          <p class="section-desc">ใส่รูปภาพ เอกสาร PDF หรือไฟล์วิดีโอหลายไฟล์พร้อมกันได้เลย</p>
         </div>
       </div>
 
-      <!-- Drag & Drop Area -->
-      <div
-        id="dropZone"
-        role="button"
-        tabindex="0"
-        aria-label="คลิกหรือลากไฟล์มาวางเพื่ออัปโหลด"
-        class="border-2 border-dashed border-indigo-300 hover:border-indigo-500 focus:border-indigo-600 focus:outline-none rounded-2xl bg-indigo-50/30 hover:bg-indigo-50/60 p-6 sm:p-8 text-center cursor-pointer transition-all"
-      >
+      <div id="dropzone" class="dropzone">
         <input
           id="fileInput"
           type="file"
           multiple
-          accept=".jpg,.jpeg,.png,.webp,.pdf,.mp4,.webm,image/jpeg,image/png,image/webp,application/pdf,video/mp4,video/webm"
-          class="hidden"
+          accept=".jpg,.jpeg,.png,.webp,.pdf,video/*,.mp4,.mov,.webm,.m4v"
+          style="display: none;"
         />
-        <div class="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center mx-auto mb-3 shadow-inner">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+        <div class="dropzone-icon">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
           </svg>
         </div>
-        <p class="text-sm sm:text-base font-semibold text-slate-800">
-          ลากไฟล์ทั้งหมดมาวางที่นี่ หรือ <span class="text-indigo-600 underline decoration-2 underline-offset-2">คลิกเลือกไฟล์จากเครื่อง</span>
-        </p>
-        <p class="text-xs text-slate-500 mt-1.5">
-          เลือกคละประเภทในรอบเดียวได้เลย ระบบแยกวิธีบีบอัดให้อัตโนมัติ
-        </p>
-      </div>
+        <div class="dropzone-main-text">ลากไฟล์มาวางที่นี่ หรือคลิกปุ่มเพื่อเลือกไฟล์</div>
+        <div class="dropzone-sub-text">เลือกพร้อมกันได้หลายไฟล์ ทั้งรูปภาพ, PDF และวิดีโอทุกชนิดที่เบราว์เซอร์รองรับ</div>
+        <button type="button" id="browseBtn" class="btn-browse">
+          + เลือกไฟล์จากเครื่อง
+        </button>
 
-      <!-- Concise Format & RAM Safety Guidelines -->
-      <div class="mt-4 flex flex-wrap items-center gap-2 text-xs bg-slate-50 border border-slate-200/90 rounded-xl px-3.5 py-2.5">
-        <span class="font-semibold text-slate-700">นามสกุลที่รองรับ:</span>
-        <span class="px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-800 border border-blue-200 font-medium">
-          รูปภาพ: JPG, PNG, WebP
-        </span>
-        <span class="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-medium">
-          เอกสาร: PDF
-        </span>
-        <span class="px-2.5 py-0.5 rounded-full bg-purple-50 text-purple-800 border border-purple-200 font-medium">
-          วิดีโอสั้น: MP4, WebM (แนะนำคลิปสั้น ไม่เกิน ~80–100 MB ต่อคลิป เพื่อกันเบราว์เซอร์ค้าง)
-        </span>
+        <div class="upload-guidelines">
+          <span class="guide-pill img">รูปภาพ: JPG, PNG, WebP</span>
+          <span class="guide-pill pdf">เอกสาร: PDF (ดึงความคมชัดสูงสุดตามงบ KB/MB)</span>
+          <span class="guide-pill vid">วิดีโอทุกชนิด: MP4, MOV, WebM, M4V (แนะนำคลิปสั้น/ไม่ใหญ่มาก กันเบราว์เซอร์ค้าง)</span>
+        </div>
       </div>
     </section>
 
-    <!-- ===================================================================== -->
-    <!-- ZONE 2: DISTINCT QUICK SWITCHES (TOP) vs CUSTOM INPUT CARDS (BOTTOM)  -->
-    <!-- ===================================================================== -->
-    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
-      <!-- SUB-ZONE 2A: Quick Toggle Switches inside a Soft Indigo-Slate Tray -->
-      <div class="rounded-2xl bg-slate-100/90 border border-slate-200/90 p-4 sm:p-5">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3.5">
-          <div class="flex items-start sm:items-center gap-2.5">
-            <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 sm:mt-0">
-              2
-            </span>
-            <div>
-              <h2 class="text-base sm:text-lg font-bold text-slate-900 leading-snug">
-                2. ตัวช่วยตั้งค่าด่วน — ติ๊กหรือไม่ติ๊กก็ได้
-              </h2>
-              <p class="text-xs text-slate-500">
-                กดเปิดสวิตช์งานที่ใช้บ่อยเพื่อให้ระบบกรอกตัวเลขด้านล่างให้อัตโนมัติ (เปิดพร้อมกัน 2 อัน หรือไม่เปิดเลยก็ได้)
-              </p>
-            </div>
+    <!-- STEP 2: Settings (Clearly Divided into Quick Presets vs CUSTOM Inputs) -->
+    <section class="section-card">
+      <!-- Top Tray: Quick Presets -->
+      <div class="presets-tray">
+        <div class="presets-header">
+          <div>
+            <h2 class="section-title">2. ตัวช่วยตั้งค่าด่วน — ติ๊กหรือไม่ติ๊กก็ได้</h2>
+            <p class="section-desc">กดเปิดสวิตช์ตามงานที่ใช้บ่อยเพื่อให้ระบบกรอกตัวเลขด้านล่างให้อัตโนมัติ</p>
           </div>
-
-          <button
-            type="button"
-            id="resetSettingsTopBtn"
-            class="text-xs font-semibold text-slate-600 hover:text-rose-700 bg-white hover:bg-rose-50 border border-slate-300 hover:border-rose-200 px-3 py-1.5 rounded-xl shadow-sm transition-colors self-start sm:self-auto shrink-0"
-          >
+          <button type="button" id="clearSettingsTopBtn" class="btn-clear-settings">
             ล้างค่าที่ตั้งไว้ทั้งหมด
           </button>
         </div>
 
-        <!-- Compact Toggle Switches Row (Distinct Pill/Switch Look — NOT like text inputs!) -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
-          <!-- Toggle Switch 1: Gmail 25 MB -->
-          <label
-            id="gmailSwitchCard"
-            for="gmailPresetCheckbox"
-            class="group relative flex items-center justify-between gap-3 px-4 py-3 rounded-full sm:rounded-2xl border-2 border-slate-200/90 bg-white hover:border-indigo-300 cursor-pointer select-none shadow-sm transition-all"
-          >
-            <input id="gmailPresetCheckbox" type="checkbox" class="sr-only" />
-
-            <div class="flex items-center gap-3 min-w-0">
-              <!-- Switch Track & Thumb + Checkmark -->
-              <div
-                id="gmailSwitchTrack"
-                class="w-11 h-6 rounded-full bg-slate-300 p-0.5 transition-colors duration-200 flex items-center shrink-0"
-              >
-                <div
-                  id="gmailSwitchThumb"
-                  class="w-5 h-5 rounded-full bg-white shadow transform transition-transform duration-200 flex items-center justify-center"
-                >
-                  <svg id="gmailSwitchCheck" class="w-3 h-3 text-indigo-600 opacity-0 transition-opacity" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-                  </svg>
+        <div class="preset-grid">
+          <!-- Toggle 1: Gmail 25 MB Total -->
+          <label id="gmailToggleCard" class="toggle-card" for="gmailCheckbox">
+            <input type="checkbox" id="gmailCheckbox" />
+            <div class="switch-track"><div class="switch-thumb"></div></div>
+            <div class="toggle-body">
+              <div class="toggle-top-row">
+                <div class="toggle-title-wrap">
+                  <span class="toggle-title">ไว้สำหรับส่ง Gmail (รวมไม่เกิน 25 MB)</span>
+                  <span class="toggle-tag">นับแยกชิ้นไม่รวม ZIP</span>
                 </div>
+                <span class="active-pill">เปิดใช้งาน</span>
               </div>
-
-              <!-- Icon & Compact Text -->
-              <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-100 hidden sm:flex items-center justify-center shrink-0">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                </svg>
-              </div>
-
-              <div class="min-w-0">
-                <div class="flex flex-wrap items-center gap-1.5">
-                  <span class="text-xs sm:text-sm font-bold text-slate-900">
-                    ไว้สำหรับส่ง Gmail (รวมไม่เกิน 25 MB)
-                  </span>
-                  <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
-                    นับแยกชิ้นไม่รวม ZIP
-                  </span>
-                </div>
-                <p class="text-[11px] sm:text-xs text-slate-500 truncate">
-                  กรอกงบรวม 25 MB อัตโนมัติ ส่งไฟล์แยกชิ้นให้ซัพไม่เกินลิมิต
-                </p>
-              </div>
+              <p class="toggle-desc">
+                ส่ง 1 วิดีโอได้เต็ม 25 MB / ส่ง 5 วิดีโอหรือหลายไฟล์รวมกัน ระบบหารเฉลี่ยให้รวมทุกชิ้นไม่เกิน 25 MB (ไม่นับขนาด ZIP)
+              </p>
             </div>
-
-            <!-- Right Status Pill -->
-            <span
-              id="gmailActiveBadge"
-              class="hidden shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-600 text-white shadow-sm"
-            >
-              เปิดใช้งาน
-            </span>
           </label>
 
-          <!-- Toggle Switch 2: Google Sheets <= 3500px -->
-          <label
-            id="sheetsSwitchCard"
-            for="sheetsPresetCheckbox"
-            class="group relative flex items-center justify-between gap-3 px-4 py-3 rounded-full sm:rounded-2xl border-2 border-slate-200/90 bg-white hover:border-indigo-300 cursor-pointer select-none shadow-sm transition-all"
-          >
-            <input id="sheetsPresetCheckbox" type="checkbox" class="sr-only" />
-
-            <div class="flex items-center gap-3 min-w-0">
-              <!-- Switch Track & Thumb + Checkmark -->
-              <div
-                id="sheetsSwitchTrack"
-                class="w-11 h-6 rounded-full bg-slate-300 p-0.5 transition-colors duration-200 flex items-center shrink-0"
-              >
-                <div
-                  id="sheetsSwitchThumb"
-                  class="w-5 h-5 rounded-full bg-white shadow transform transition-transform duration-200 flex items-center justify-center"
-                >
-                  <svg id="sheetsSwitchCheck" class="w-3 h-3 text-indigo-600 opacity-0 transition-opacity" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-                  </svg>
+          <!-- Toggle 2: Google Sheets 3500px -->
+          <label id="sheetsToggleCard" class="toggle-card" for="sheetsCheckbox">
+            <input type="checkbox" id="sheetsCheckbox" />
+            <div class="switch-track"><div class="switch-thumb"></div></div>
+            <div class="toggle-body">
+              <div class="toggle-top-row">
+                <div class="toggle-title-wrap">
+                  <span class="toggle-title">ย่อเพื่อใส่รูปลง Google Sheets</span>
+                  <span class="toggle-tag">ไม่เกิน 3500px</span>
                 </div>
+                <span class="active-pill">เปิดใช้งาน</span>
               </div>
-
-              <!-- Icon & Compact Text -->
-              <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-100 hidden sm:flex items-center justify-center shrink-0">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                </svg>
-              </div>
-
-              <div class="min-w-0">
-                <div class="flex flex-wrap items-center gap-1.5">
-                  <span class="text-xs sm:text-sm font-bold text-slate-900">
-                    ย่อเพื่อใส่รูปลง Google Sheets
-                  </span>
-                  <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200">
-                    ไม่เกิน 3500px
-                  </span>
-                </div>
-                <p class="text-[11px] sm:text-xs text-slate-500 truncate">
-                  กรอกด้านยาว 3500 px อัตโนมัติ แทรกรูปลงชีตผ่านฉลุยไม่เด้ง Error
-                </p>
-              </div>
+              <p class="toggle-desc">
+                ตั้งค่าจำกัดด้านยาวสูงสุด 3500 px อัตโนมัติ ช่วยลดขนาดรูปใหญ่ให้แทรกลง Google Sheets ได้ผ่านฉลุยไม่เด้ง Error
+              </p>
             </div>
-
-            <!-- Right Status Pill -->
-            <span
-              id="sheetsActiveBadge"
-              class="hidden shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-600 text-white shadow-sm"
-            >
-              เปิดใช้งาน
-            </span>
           </label>
         </div>
       </div>
 
-      <!-- =================================================================== -->
-      <!-- VISUAL DIVIDER: Explicit Horizontal Line + Center Pill              -->
-      <!-- =================================================================== -->
-      <div class="relative my-7 flex items-center justify-center" aria-hidden="true">
-        <div class="w-full border-t-2 border-dashed border-slate-300"></div>
-        <span class="absolute bg-white px-4 py-1 rounded-full border border-slate-300 text-[11px] sm:text-xs font-bold tracking-wide text-slate-600 shadow-sm">
-          หรือปรับแต่งตัวเลขเอง (CUSTOM)
-        </span>
+      <!-- Dashed Visual Divider -->
+      <div class="zone-divider">
+        <span class="zone-divider-label">หรือปรับแต่งตัวเลขเอง (CUSTOM)</span>
       </div>
 
-      <!-- =================================================================== -->
-      <!-- SUB-ZONE 2B: CUSTOM INPUT CARDS                                     -->
-      <!-- =================================================================== -->
+      <!-- Bottom Area: 4 Color-Coded CUSTOM Input Cards (2x2 Grid) -->
       <div>
-        <!-- Prominent CUSTOM Header -->
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <div class="flex flex-wrap items-center gap-2.5">
-            <span class="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-slate-900 text-white text-xs font-extrabold tracking-wider uppercase shadow-sm">
-              <svg class="w-3.5 h-3.5 text-amber-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
-              </svg>
-              CUSTOM
-            </span>
-            <h3 class="text-base sm:text-lg font-bold text-slate-900">
-              กำหนดค่าเองแบบ Custom
-            </h3>
-          </div>
-          <p class="text-xs text-slate-500">
-            พิมพ์กำหนดตัวเลขเองได้อิสระทุกช่อง (ช่องไหนไม่ต้องการจำกัดให้เว้นว่างไว้)
-          </p>
+        <div class="custom-head">
+          <span class="badge-custom">CUSTOM</span>
+          <h3 class="custom-title">กำหนดค่าเองแบบอิสระ (กรอกเฉพาะช่องที่ต้องการใช้)</h3>
         </div>
+        <p class="custom-sub">
+          พิมพ์ตัวเลขเองได้เลย หรือปรับต่อจากสวิตช์ด้านบนได้ทุกช่อง (ช่องไหนไม่ต้องการจำกัดให้เว้นว่างไว้)
+        </p>
 
-        <!-- 4 Color-Coded Input Cards (100% Matched Units & Titles) -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <!-- Card 1: Blue (px) -->
-          <div id="pxInputCard" class="p-4 sm:p-5 rounded-2xl bg-blue-50/75 border-2 border-blue-200 transition-all">
-            <div class="flex items-center justify-between gap-2 mb-2.5">
-              <label for="maxLongEdgeInput" class="text-sm sm:text-base font-bold text-blue-950">
-                จำกัดด้านยาวสูงสุด (px)
-              </label>
-              <span class="text-[11px] font-semibold text-blue-700 bg-white px-2.5 py-0.5 rounded-full border border-blue-200 shrink-0">
-                รูป, PDF &amp; วิดีโอ
-              </span>
+        <div class="custom-grid">
+          <!-- Card 1: Blue (px — Image & PDF) -->
+          <div id="pxCard" class="input-card blue">
+            <div>
+              <div class="card-label-row">
+                <label for="maxPxInput" class="card-label">จำกัดด้านยาวสูงสุด (px)</label>
+                <span class="scope-pill">รูป &amp; PDF</span>
+              </div>
+              <div class="field-wrap">
+                <input
+                  type="number"
+                  id="maxPxInput"
+                  class="num-input"
+                  min="64"
+                  max="20000"
+                  placeholder="เช่น 3500 หรือ 1600"
+                />
+                <span class="unit-tag">px</span>
+              </div>
             </div>
-            <div class="relative">
-              <input
-                id="maxLongEdgeInput"
-                type="number"
-                min="64"
-                max="20000"
-                placeholder="พิมพ์ตัวเลข เช่น 3500 หรือ 1600"
-                class="w-full rounded-xl border-2 border-blue-300 bg-white px-3.5 py-2.5 pr-14 text-sm sm:text-base font-semibold text-slate-900 placeholder:text-slate-400 placeholder:font-normal shadow-inner focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20 focus:outline-none"
-              />
-              <span class="absolute right-3 top-1/2 -translate-y-1/2 px-2 py-0.5 rounded-md bg-blue-100 text-xs font-extrabold text-blue-800">
-                px
-              </span>
-            </div>
-            <p class="text-xs text-blue-900/80 mt-2 leading-relaxed">
-              ย่อเฉพาะไฟล์ที่ด้านยาวเกินค่านี้โดยคงสัดส่วนเดิม (ไม่ขยายภาพเล็กให้แตก) เว้นว่างได้
+            <p class="card-help">
+              ย่อเฉพาะรูปและ PDF ที่ด้านยาวเกินค่านี้โดยคงสัดส่วนเดิม (ไม่ขยายภาพเล็กให้แตก) เว้นว่างได้
             </p>
           </div>
 
-          <!-- Card 2: Emerald (KB) -->
-          <div id="kbInputCard" class="p-4 sm:p-5 rounded-2xl bg-emerald-50/75 border-2 border-emerald-200 transition-all">
-            <div class="flex items-center justify-between gap-2 mb-2.5">
-              <label for="maxFileKbInput" class="text-sm sm:text-base font-bold text-emerald-950">
-                จำกัดขนาดต่อไฟล์ (KB)
-              </label>
-              <span class="text-[11px] font-semibold text-emerald-700 bg-white px-2.5 py-0.5 rounded-full border border-emerald-200 shrink-0">
-                รูป &amp; PDF
-              </span>
+          <!-- Card 2: Emerald (KB — Image & PDF Max Sharpness up to KB) -->
+          <div id="kbCard" class="input-card emerald">
+            <div>
+              <div class="card-label-row">
+                <label for="maxKbInput" class="card-label">จำกัดขนาดต่อไฟล์ (KB)</label>
+                <span class="scope-pill">รูป &amp; PDF</span>
+              </div>
+              <div class="field-wrap">
+                <input
+                  type="number"
+                  id="maxKbInput"
+                  class="num-input"
+                  min="10"
+                  max="500000"
+                  placeholder="เช่น 800 หรือ 500"
+                />
+                <span class="unit-tag">KB</span>
+              </div>
             </div>
-            <div class="relative">
-              <input
-                id="maxFileKbInput"
-                type="number"
-                min="5"
-                max="500000"
-                placeholder="พิมพ์ตัวเลข เช่น 90 หรือ 500"
-                class="w-full rounded-xl border-2 border-emerald-300 bg-white px-3.5 py-2.5 pr-14 text-sm sm:text-base font-semibold text-slate-900 placeholder:text-slate-400 placeholder:font-normal shadow-inner focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20 focus:outline-none"
-              />
-              <span class="absolute right-3 top-1/2 -translate-y-1/2 px-2 py-0.5 rounded-md bg-emerald-100 text-xs font-extrabold text-emerald-800">
-                KB
-              </span>
-            </div>
-            <p class="text-xs text-emerald-900/80 mt-2 leading-relaxed">
-              วนปรับคุณภาพและตรวจสอบขนาดไฟล์จริงหลังบีบอัดให้ไม่เกิน KB ที่ตั้งไว้ เว้นว่างได้
+            <p class="card-help">
+              ดึงความคมชัดสูงสุดให้ขนาดไฟล์เข้าใกล้เลขที่กรอกมากที่สุด โดยไม่เกินเพดาน KB ที่ตั้งไว้ เว้นว่างได้
             </p>
           </div>
 
-          <!-- Card 3: Amber (MB Total Unzipped) -->
-          <div id="mbInputCard" class="p-4 sm:p-5 rounded-2xl bg-amber-50/75 border-2 border-amber-200 transition-all">
-            <div class="flex items-center justify-between gap-2 mb-2.5">
-              <label for="maxTotalMbInput" class="text-sm sm:text-base font-bold text-amber-950">
-                จำกัดขนาดรวมทุกไฟล์ (MB) — นับแยกชิ้นไม่รวม ZIP
-              </label>
-              <span class="text-[11px] font-semibold text-amber-800 bg-white px-2.5 py-0.5 rounded-full border border-amber-200 shrink-0">
-                กรอกเองได้ / ซิงก์ Gmail
-              </span>
+          <!-- Card 3: Amber (MB Total Combined — Controls Videos + PDFs + Images for Email) -->
+          <div id="mbCard" class="input-card amber">
+            <div>
+              <div class="card-label-row">
+                <label for="maxTotalMbInput" class="card-label">จำกัดขนาดรวมทุกไฟล์ (MB) — นับแยกชิ้นไม่รวม ZIP</label>
+                <span class="scope-pill">รูป, PDF &amp; วิดีโอทุกชนิด</span>
+              </div>
+              <div class="field-wrap">
+                <input
+                  type="number"
+                  id="maxTotalMbInput"
+                  class="num-input"
+                  min="0.5"
+                  max="2000"
+                  step="0.5"
+                  placeholder="เช่น 25"
+                />
+                <span class="unit-tag">MB</span>
+              </div>
             </div>
-            <div class="relative">
-              <input
-                id="maxTotalMbInput"
-                type="number"
-                min="0.1"
-                max="2000"
-                step="0.1"
-                placeholder="พิมพ์ตัวเลข เช่น 25 หรือ 10"
-                class="w-full rounded-xl border-2 border-amber-300 bg-white px-3.5 py-2.5 pr-14 text-sm sm:text-base font-semibold text-slate-900 placeholder:text-slate-400 placeholder:font-normal shadow-inner focus:border-amber-600 focus:ring-2 focus:ring-amber-500/20 focus:outline-none"
-              />
-              <span class="absolute right-3 top-1/2 -translate-y-1/2 px-2 py-0.5 rounded-md bg-amber-100 text-xs font-extrabold text-amber-900">
-                MB
-              </span>
-            </div>
-            <p class="text-xs text-amber-900/80 mt-2 leading-relaxed">
-              คิดจากขนาดไฟล์ผลลัพธ์แยกชิ้นบวกกันตรงๆ (ไม่นับขนาด ZIP) หากเกินเพดานจะบีบอัดรูป/PDF รอบสองให้อัตโนมัติ
+            <p class="card-help">
+              ใช้คุมขนาดส่งอีเมลทั้งรูป PDF และวิดีโอทุกชนิด (เช่น ตั้ง 25 MB: ถ้ามี 1 วิดีโอได้เต็มไม่เกิน 25 MB / ถ้ามี 5 วิดีโอจะบีบให้ทั้ง 5 คลิปรวมกันไม่เกิน 25 MB)
             </p>
           </div>
 
           <!-- Card 4: Slate (Output Image Format) -->
-          <div class="p-4 sm:p-5 rounded-2xl bg-slate-100/90 border-2 border-slate-200 transition-all">
-            <div class="flex items-center justify-between gap-2 mb-2.5">
-              <label for="imageFormatSelect" class="text-sm sm:text-base font-bold text-slate-900">
-                นามสกุลรูปภาพส่งออก
-              </label>
-              <span class="text-[11px] font-semibold text-slate-700 bg-white px-2.5 py-0.5 rounded-full border border-slate-200 shrink-0">
-                รูปภาพ
-              </span>
+          <div class="input-card slate">
+            <div>
+              <div class="card-label-row">
+                <label for="formatSelect" class="card-label">นามสกุลรูปภาพส่งออก</label>
+                <span class="scope-pill">รูปภาพ</span>
+              </div>
+              <div class="field-wrap">
+                <select id="formatSelect" class="select-input">
+                  <option value="auto" selected>อัตโนมัติ (JPG / คง PNG โปร่งใส)</option>
+                  <option value="image/jpeg">บังคับเป็น JPG (ลดขนาดดีที่สุด)</option>
+                  <option value="image/webp">บังคับเป็น WebP (คมชัด ขนาดเล็ก)</option>
+                  <option value="image/png">คงเป็น PNG</option>
+                </select>
+              </div>
             </div>
-            <select
-              id="imageFormatSelect"
-              class="w-full rounded-xl border-2 border-slate-300 bg-white px-3.5 py-2.5 text-sm sm:text-base font-semibold text-slate-900 shadow-inner focus:border-slate-600 focus:ring-2 focus:ring-slate-500/20 focus:outline-none"
-            >
-              <option value="auto" selected>อัตโนมัติ (JPG / คง PNG โปร่งใส)</option>
-              <option value="image/jpeg">บังคับ JPG (.jpg ลดขนาดดีที่สุด)</option>
-              <option value="image/webp">บังคับ WebP (.webp คมชัดไฟล์เล็ก)</option>
-              <option value="image/png">คง PNG (.png เน้นรายละเอียด)</option>
-            </select>
-            <p class="text-xs text-slate-600 mt-2 leading-relaxed">
-              กรณีตั้งเพดาน KB หรือ MB ไว้ ระบบอาจสลับเป็น JPG/WebP เมื่อจำเป็นเพื่อให้คุมขนาดผ่านเกณฑ์จริง
+            <p class="card-help">
+              หากตั้งเพดาน KB หรือ MB ไว้ ระบบอาจสลับ PNG เป็น JPG/WebP เมื่อจำเป็นเพื่อให้คุมขนาดผ่านเกณฑ์จริง
             </p>
           </div>
         </div>
       </div>
 
-      <!-- Primary Process & Download Action Bar -->
-      <div class="mt-6 pt-5 border-t border-slate-200 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-        <button
-          type="button"
-          id="processBtn"
-          disabled
-          class="w-full lg:w-auto px-6 py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white text-sm font-bold shadow-sm transition-colors inline-flex items-center justify-center gap-2"
-        >
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-          </svg>
-          <span>เริ่มประมวลผลไฟล์ทั้งหมด</span>
+      <!-- Main Execution & Batch Download Buttons -->
+      <div class="action-bar">
+        <button type="button" id="processAllBtn" class="btn btn-primary" disabled>
+          ⚡ เริ่มประมวลผลไฟล์ทั้งหมด
         </button>
 
-        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-          <button
-            type="button"
-            id="downloadIndividualAllBtn"
-            disabled
-            class="px-4 py-3 rounded-xl bg-sky-600 hover:bg-sky-700 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors inline-flex items-center justify-center gap-1.5"
-          >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-            </svg>
-            <span>ดาวน์โหลดแยกทีละไฟล์ทั้งหมด</span>
+        <div class="download-group">
+          <button type="button" id="downloadSeparateBtn" class="btn btn-sky" disabled>
+            ⬇ ดาวน์โหลดแยกทีละไฟล์ทั้งหมด
           </button>
-
-          <button
-            type="button"
-            id="downloadZipBtn"
-            disabled
-            class="px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors inline-flex items-center justify-center gap-1.5"
-          >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
-            </svg>
-            <span>ดาวน์โหลดทั้งหมด (ZIP)</span>
+          <button type="button" id="downloadZipBtn" class="btn btn-emerald" disabled>
+            📦 ดาวน์โหลดทั้งหมด (ZIP)
           </button>
         </div>
       </div>
 
-      <!-- Progress Indicator -->
-      <div id="progressSection" class="hidden mt-5 pt-4 border-t border-slate-100">
-        <div class="flex items-center justify-between text-xs font-semibold text-slate-700 mb-1.5 gap-2">
-          <span id="progressLabel" class="truncate">กำลังเตรียมประมวลผล...</span>
-          <span id="progressPercent" class="shrink-0">0%</span>
+      <!-- Progress Bar -->
+      <div id="progressWrap" class="progress-wrap">
+        <div class="progress-top">
+          <span id="progressText">กำลังเตรียมประมวลผล...</span>
+          <span id="progressPct">0%</span>
         </div>
-        <div class="w-full h-2.5 rounded-full bg-slate-200 overflow-hidden">
-          <div id="progressBar" class="h-full bg-indigo-600 transition-all duration-200" style="width: 0%"></div>
+        <div class="progress-track">
+          <div id="progressFill" class="progress-fill"></div>
         </div>
       </div>
     </section>
 
-    <!-- ===================================================================== -->
-    <!-- ZONE 3: QUEUE LIST & UNZIPPED BATCH TOTAL SUMMARY                     -->
-    <!-- ===================================================================== -->
-    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
-      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 pb-4 border-b border-slate-100">
+    <!-- STEP 3: File Queue & Unzipped Sum Summary -->
+    <section class="section-card">
+      <div class="section-head">
         <div>
-          <h2 class="text-base sm:text-lg font-bold text-slate-900">
-            3. รายการคิวไฟล์ &amp; สรุปขนาดผลลัพธ์แยกชิ้น
-          </h2>
-          <p class="text-xs sm:text-sm text-slate-500">
-            แสดงขนาดเดิม → ขนาดใหม่ เปอร์เซ็นต์ที่ลดลง และยอดรวมขนาดแยกชิ้นทั้งหมด (ไม่รวม ZIP)
-          </p>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2">
-          <div id="batchSummaryStats" class="text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-slate-700">
-            รวม <span class="font-bold text-slate-900">0</span> ไฟล์ • เดิม <span class="font-semibold">0.00 MB</span> → หลังย่อแยกชิ้น <span class="font-bold text-indigo-700">0.00 MB</span>
-          </div>
-          <span id="batchBudgetBadge" class="hidden text-xs font-bold px-3 py-2 rounded-xl border"></span>
+          <h2 class="section-title">3. รายการคิวไฟล์ &amp; สรุปขนาดรวมแยกชิ้น</h2>
+          <p class="section-desc">ตรวจสอบขนาดก่อนย่อ → หลังย่อ และดาวน์โหลดแยกชิ้นหรือรวมเป็น ZIP ได้ทันที</p>
         </div>
       </div>
 
-      <div id="emptyQueueState" class="rounded-2xl border border-dashed border-slate-200 bg-slate-50/70 p-8 text-center text-sm text-slate-500">
-        ยังไม่มีไฟล์ในคิว — เลือกหรือลากไฟล์มาวางในข้อ 1 ด้านบนเพื่อเริ่มต้น
+      <div id="summaryBanner" class="summary-banner">
+        <div id="summaryMetrics">ยังไม่มีไฟล์ในคิว (0 ไฟล์)</div>
+        <span id="summaryBadge" class="summary-status-badge neutral">รออัปโหลดไฟล์</span>
       </div>
 
-      <div id="fileListContainer" class="space-y-3 hidden"></div>
+      <div id="emptyQueueBox" class="empty-queue">
+        ยังไม่มีไฟล์ในรายการ — ลากรูปภาพ, PDF หรือคลิปวิดีโอมาวางในช่องที่ 1 ด้านบนได้เลยครับ
+      </div>
+
+      <div id="queueList" class="queue-list"></div>
     </section>
 
-    <!-- ===================================================================== -->
-    <!-- BOTTOM RESET ACTION: CLEAR FILES ONLY, KEEP PRESETS & CUSTOM NUMBERS  -->
-    <!-- ===================================================================== -->
-    <section class="bg-white rounded-2xl border-2 border-rose-100 shadow-sm p-5 sm:p-6">
-      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div>
-          <h2 class="text-base sm:text-lg font-bold text-slate-900">
-            ทำไฟล์ชุดถัดไปต่อได้ทันทีโดยไม่ต้องตั้งค่าซ้ำ
-          </h2>
-          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
-            ปุ่มด้านขวานี้จะล้างเฉพาะไฟล์เก่าและคืนหน่วยความจำ RAM แล้วเลื่อนขึ้นบนสุด <span class="font-semibold text-slate-800">โดยคงสถานะสวิตช์ที่ติ๊กและตัวเลข Custom ทุกช่องไว้เหมือนเดิม</span>
-          </p>
-          <button
-            type="button"
-            id="resetSettingsBottomLink"
-            class="mt-2 inline-block text-xs font-semibold text-slate-500 hover:text-rose-600 underline underline-offset-2 transition-colors"
-          >
-            ต้องการรีเซ็ตค่าที่ตั้งไว้ทั้งหมดด้วย (ล้างทั้งไฟล์และตัวเลขทั้งหมด)
-          </button>
-        </div>
-
-        <button
-          type="button"
-          id="startNewBatchBtn"
-          class="w-full md:w-auto px-6 py-4 rounded-2xl bg-rose-600 hover:bg-rose-700 active:bg-rose-800 text-white text-sm sm:text-base font-bold shadow-md transition-colors inline-flex items-center justify-center gap-2.5 shrink-0"
-        >
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-          </svg>
-          <span>เริ่มงานใหม่ (ล้างไฟล์เดิม คงค่าที่ติ๊กไว้)</span>
+    <!-- Bottom Reset / Start New Batch Section -->
+    <footer class="footer-reset-card">
+      <div class="footer-reset-text">
+        <h3>ทำชุดนี้เสร็จแล้ว ต้องการทำชุดต่อไปต่อเลยไหม?</h3>
+        <p>ปุ่มเริ่มงานใหม่จะล้างเฉพาะไฟล์เดิมและคืนพื้นที่หน่วยความจำ โดยยังคงสวิตช์และตัวเลขที่ตั้งไว้ให้เหมือนเดิม</p>
+      </div>
+      <div class="footer-reset-buttons">
+        <button type="button" id="startNewJobBtn" class="btn-start-new">
+          ↻ เริ่มงานใหม่ (ล้างไฟล์เดิม คงค่าที่ติ๊กไว้)
+        </button>
+        <button type="button" id="fullResetBottomBtn" class="btn-hard-reset">
+          รีเซ็ตทั้งหมดรวมค่าที่ตั้งไว้
         </button>
       </div>
-    </section>
-  </main>
+    </footer>
 
-  <footer class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 text-center text-xs text-slate-400">
-    ประมวลผลฝั่งผู้ใช้งาน (Client-Side 100%) • รองรับ JPG, PNG, WebP, PDF และวิดีโอสั้น MP4, WebM
-  </footer>
+  </div>
 
   <script>
-    // Configure pdf.js worker
+    // Configure PDF.js worker cleanly
     if (window.pdfjsLib) {
       window.pdfjsLib.GlobalWorkerOptions.workerSrc =
         'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
     }
 
-    // Video RAM safety thresholds
-    const WARN_VIDEO_MB = 80;
-    const HARD_MAX_VIDEO_MB = 180;
+    (function () {
+      // Safety thresholds for client-side browser memory
+      const WARN_VIDEO_SIZE_BYTES = 120 * 1024 * 1024; // Warn above 120 MB per video
+      const HARD_MAX_VIDEO_BYTES = 350 * 1024 * 1024;  // Guard browser crash above 350 MB single video
 
-    // Application State
-    const state = {
-      items: [], // { id, file, category, thumbUrl, origDimensions, newDimensions, status, statusText, outputBlob, outputUrl, outputName }
-      isProcessing: false,
-    };
+      const state = {
+        items: [],
+        isProcessing: false,
+        nextId: 1
+      };
 
-    // DOM Elements
-    const pageTopHeader = document.getElementById('pageTopHeader');
-    const dropZone = document.getElementById('dropZone');
-    const fileInput = document.getElementById('fileInput');
-    const selectedSummaryBadge = document.getElementById('selectedSummaryBadge');
-    const presetStatusBanner = document.getElementById('presetStatusBanner');
+      // DOM Elements
+      const alertBox = document.getElementById('alertBox');
+      const alertTitle = document.getElementById('alertTitle');
+      const alertDesc = document.getElementById('alertDesc');
+      const alertCloseBtn = document.getElementById('alertCloseBtn');
 
-    // Quick Toggle Switch Elements
-    const gmailPresetCheckbox = document.getElementById('gmailPresetCheckbox');
-    const gmailSwitchCard = document.getElementById('gmailSwitchCard');
-    const gmailSwitchTrack = document.getElementById('gmailSwitchTrack');
-    const gmailSwitchThumb = document.getElementById('gmailSwitchThumb');
-    const gmailSwitchCheck = document.getElementById('gmailSwitchCheck');
-    const gmailActiveBadge = document.getElementById('gmailActiveBadge');
+      const dropzone = document.getElementById('dropzone');
+      const fileInput = document.getElementById('fileInput');
+      const browseBtn = document.getElementById('browseBtn');
 
-    const sheetsPresetCheckbox = document.getElementById('sheetsPresetCheckbox');
-    const sheetsSwitchCard = document.getElementById('sheetsSwitchCard');
-    const sheetsSwitchTrack = document.getElementById('sheetsSwitchTrack');
-    const sheetsSwitchThumb = document.getElementById('sheetsSwitchThumb');
-    const sheetsSwitchCheck = document.getElementById('sheetsSwitchCheck');
-    const sheetsActiveBadge = document.getElementById('sheetsActiveBadge');
+      const gmailToggleCard = document.getElementById('gmailToggleCard');
+      const sheetsToggleCard = document.getElementById('sheetsToggleCard');
+      const gmailCheckbox = document.getElementById('gmailCheckbox');
+      const sheetsCheckbox = document.getElementById('sheetsCheckbox');
+      const clearSettingsTopBtn = document.getElementById('clearSettingsTopBtn');
 
-    // Custom Input Elements & Cards
-    const pxInputCard = document.getElementById('pxInputCard');
-    const mbInputCard = document.getElementById('mbInputCard');
-    const maxLongEdgeInput = document.getElementById('maxLongEdgeInput');
-    const maxFileKbInput = document.getElementById('maxFileKbInput');
-    const maxTotalMbInput = document.getElementById('maxTotalMbInput');
-    const imageFormatSelect = document.getElementById('imageFormatSelect');
+      const pxCard = document.getElementById('pxCard');
+      const kbCard = document.getElementById('kbCard');
+      const mbCard = document.getElementById('mbCard');
+      const maxPxInput = document.getElementById('maxPxInput');
+      const maxKbInput = document.getElementById('maxKbInput');
+      const maxTotalMbInput = document.getElementById('maxTotalMbInput');
+      const formatSelect = document.getElementById('formatSelect');
 
-    // Action Buttons
-    const resetSettingsTopBtn = document.getElementById('resetSettingsTopBtn');
-    const resetSettingsBottomLink = document.getElementById('resetSettingsBottomLink');
-    const processBtn = document.getElementById('processBtn');
-    const downloadIndividualAllBtn = document.getElementById('downloadIndividualAllBtn');
-    const downloadZipBtn = document.getElementById('downloadZipBtn');
-    const startNewBatchBtn = document.getElementById('startNewBatchBtn');
+      const processAllBtn = document.getElementById('processAllBtn');
+      const downloadSeparateBtn = document.getElementById('downloadSeparateBtn');
+      const downloadZipBtn = document.getElementById('downloadZipBtn');
 
-    // Progress & Queue Elements
-    const progressSection = document.getElementById('progressSection');
-    const progressLabel = document.getElementById('progressLabel');
-    const progressPercent = document.getElementById('progressPercent');
-    const progressBar = document.getElementById('progressBar');
-    const batchSummaryStats = document.getElementById('batchSummaryStats');
-    const batchBudgetBadge = document.getElementById('batchBudgetBadge');
-    const emptyQueueState = document.getElementById('emptyQueueState');
-    const fileListContainer = document.getElementById('fileListContainer');
+      const progressWrap = document.getElementById('progressWrap');
+      const progressText = document.getElementById('progressText');
+      const progressPct = document.getElementById('progressPct');
+      const progressFill = document.getElementById('progressFill');
 
-    // Alert Banner Elements
-    const alertBox = document.getElementById('alertBox');
-    const alertIcon = document.getElementById('alertIcon');
-    const alertTitle = document.getElementById('alertTitle');
-    const alertMessage = document.getElementById('alertMessage');
-    const closeAlertBtn = document.getElementById('closeAlertBtn');
+      const summaryMetrics = document.getElementById('summaryMetrics');
+      const summaryBadge = document.getElementById('summaryBadge');
+      const emptyQueueBox = document.getElementById('emptyQueueBox');
+      const queueList = document.getElementById('queueList');
 
-    // Helper: Format bytes cleanly
-    function formatBytes(bytes) {
-      if (!Number.isFinite(bytes) || bytes <= 0) return '0 B';
-      if (bytes < 1024) return `${bytes} B`;
-      const kb = bytes / 1024;
-      if (kb < 1024) return `${kb.toFixed(1)} KB`;
-      return `${(kb / 1024).toFixed(2)} MB`;
-    }
+      const startNewJobBtn = document.getElementById('startNewJobBtn');
+      const fullResetBottomBtn = document.getElementById('fullResetBottomBtn');
 
-    function formatMB(bytes) {
-      return ((bytes || 0) / (1024 * 1024)).toFixed(2);
-    }
-
-    function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function flashElement(el) {
-      el.classList.remove('preset-flash');
-      void el.offsetWidth;
-      el.classList.add('preset-flash');
-    }
-
-    // Custom Alert Box
-    function showAlert(type, title, message) {
-      alertBox.classList.remove(
-        'hidden',
-        'bg-rose-50', 'border-rose-200', 'text-rose-900',
-        'bg-amber-50', 'border-amber-200', 'text-amber-900',
-        'bg-emerald-50', 'border-emerald-200', 'text-emerald-900',
-        'bg-sky-50', 'border-sky-200', 'text-sky-900'
-      );
-
-      if (type === 'error') {
-        alertBox.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-900');
-        alertIcon.innerHTML = '<svg class="w-5 h-5 text-rose-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>';
-      } else if (type === 'warn') {
-        alertBox.classList.add('bg-amber-50', 'border-amber-200', 'text-amber-900');
-        alertIcon.innerHTML = '<svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>';
-      } else if (type === 'info') {
-        alertBox.classList.add('bg-sky-50', 'border-sky-200', 'text-sky-900');
-        alertIcon.innerHTML = '<svg class="w-5 h-5 text-sky-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>';
-      } else {
-        alertBox.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-900');
-        alertIcon.innerHTML = '<svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>';
+      // Helpers
+      function showAlert(type, title, desc) {
+        alertBox.className = 'alert-box show ' + (type || 'info');
+        alertTitle.textContent = title;
+        alertDesc.textContent = desc;
       }
 
-      alertTitle.textContent = title;
-      alertMessage.textContent = message;
-    }
-
-    function hideAlert() {
-      alertBox.classList.add('hidden');
-    }
-
-    closeAlertBtn.addEventListener('click', hideAlert);
-
-    // Sync Visual Appearance of Compact Toggle Switches + Top Banner
-    function syncToggleSwitchVisuals() {
-      // Switch 1: Gmail 25 MB
-      if (gmailPresetCheckbox.checked) {
-        gmailSwitchCard.classList.remove('border-slate-200/90', 'bg-white');
-        gmailSwitchCard.classList.add('border-indigo-600', 'bg-indigo-50/40', 'ring-2', 'ring-indigo-500/20');
-        gmailSwitchTrack.classList.remove('bg-slate-300');
-        gmailSwitchTrack.classList.add('bg-indigo-600');
-        gmailSwitchThumb.classList.add('translate-x-5');
-        gmailSwitchCheck.classList.remove('opacity-0');
-        gmailActiveBadge.classList.remove('hidden');
-      } else {
-        gmailSwitchCard.classList.add('border-slate-200/90', 'bg-white');
-        gmailSwitchCard.classList.remove('border-indigo-600', 'bg-indigo-50/40', 'ring-2', 'ring-indigo-500/20');
-        gmailSwitchTrack.classList.add('bg-slate-300');
-        gmailSwitchTrack.classList.remove('bg-indigo-600');
-        gmailSwitchThumb.classList.remove('translate-x-5');
-        gmailSwitchCheck.classList.add('opacity-0');
-        gmailActiveBadge.classList.add('hidden');
+      function hideAlert() {
+        alertBox.classList.remove('show');
       }
 
-      // Switch 2: Google Sheets 3500px
-      if (sheetsPresetCheckbox.checked) {
-        sheetsSwitchCard.classList.remove('border-slate-200/90', 'bg-white');
-        sheetsSwitchCard.classList.add('border-indigo-600', 'bg-indigo-50/40', 'ring-2', 'ring-indigo-500/20');
-        sheetsSwitchTrack.classList.remove('bg-slate-300');
-        sheetsSwitchTrack.classList.add('bg-indigo-600');
-        sheetsSwitchThumb.classList.add('translate-x-5');
-        sheetsSwitchCheck.classList.remove('opacity-0');
-        sheetsActiveBadge.classList.remove('hidden');
-      } else {
-        sheetsSwitchCard.classList.add('border-slate-200/90', 'bg-white');
-        sheetsSwitchCard.classList.remove('border-indigo-600', 'bg-indigo-50/40', 'ring-2', 'ring-indigo-500/20');
-        sheetsSwitchTrack.classList.add('bg-slate-300');
-        sheetsSwitchTrack.classList.remove('bg-indigo-600');
-        sheetsSwitchThumb.classList.remove('translate-x-5');
-        sheetsSwitchCheck.classList.add('opacity-0');
-        sheetsActiveBadge.classList.add('hidden');
+      alertCloseBtn.addEventListener('click', hideAlert);
+
+      function formatBytes(bytes) {
+        if (!Number.isFinite(bytes) || bytes < 0) return '0 KB';
+        if (bytes < 1024) return bytes + ' B';
+        const kb = bytes / 1024;
+        if (kb < 1024) return kb.toFixed(1) + ' KB';
+        const mb = kb / 1024;
+        return mb.toFixed(2) + ' MB';
       }
 
-      const activeModes = [];
-      if (gmailPresetCheckbox.checked) activeModes.push('ส่ง Gmail ≤ 25 MB (แยกชิ้น)');
-      if (sheetsPresetCheckbox.checked) activeModes.push('ใส่รูป Google Sheets ≤ 3500px');
+      function flashCard(cardEl) {
+        if (!cardEl) return;
+        cardEl.classList.add('flash-highlight');
+        setTimeout(function () {
+          cardEl.classList.remove('flash-highlight');
+        }, 550);
+      }
 
-      presetStatusBanner.textContent = activeModes.length > 0
-        ? `สวิตช์ด่วนที่เปิดอยู่: ${activeModes.join(' • ')}`
-        : 'โหมดกำหนดค่าอิสระ (ติ๊กสวิตช์ด่วนหรือกรอกตัวเลข Custom ได้เอง)';
-    }
+      function detectCategory(file) {
+        const mime = (file.type || '').toLowerCase();
+        const name = (file.name || '').toLowerCase();
 
-    // Toggle Switch Event Listeners
-    gmailPresetCheckbox.addEventListener('change', () => {
-      if (gmailPresetCheckbox.checked) {
-        maxTotalMbInput.value = '25';
-        flashElement(mbInputCard);
-      } else if (maxTotalMbInput.value.trim() === '25') {
+        if (mime === 'application/pdf' || name.endsWith('.pdf')) {
+          return 'pdf';
+        }
+        if (
+          mime === 'image/jpeg' ||
+          mime === 'image/png' ||
+          mime === 'image/webp' ||
+          /\.(jpe?g|png|webp)$/i.test(name)
+        ) {
+          return 'image';
+        }
+        if (
+          mime.startsWith('video/') ||
+          /\.(mp4|mov|webm|m4v|ogv|avi|mkv)$/i.test(name)
+        ) {
+          return 'video';
+        }
+        return null;
+      }
+
+      // Sync Quick Toggle Switch Visuals & Inputs
+      function updateToggleVisuals() {
+        gmailToggleCard.classList.toggle('active', gmailCheckbox.checked);
+        sheetsToggleCard.classList.toggle('active', sheetsCheckbox.checked);
+      }
+
+      gmailCheckbox.addEventListener('change', function () {
+        if (gmailCheckbox.checked) {
+          maxTotalMbInput.value = '25';
+          flashCard(mbCard);
+        } else if (parseFloat(maxTotalMbInput.value) === 25) {
+          maxTotalMbInput.value = '';
+        }
+        updateToggleVisuals();
+        updateSummaryAndButtons();
+      });
+
+      sheetsCheckbox.addEventListener('change', function () {
+        if (sheetsCheckbox.checked) {
+          maxPxInput.value = '3500';
+          flashCard(pxCard);
+        } else if (parseInt(maxPxInput.value, 10) === 3500) {
+          maxPxInput.value = '';
+        }
+        updateToggleVisuals();
+      });
+
+      // Auto-unsync toggles if user customizes numbers away from preset values
+      maxTotalMbInput.addEventListener('input', function () {
+        const val = parseFloat(maxTotalMbInput.value);
+        gmailCheckbox.checked = (val === 25);
+        updateToggleVisuals();
+        updateSummaryAndButtons();
+      });
+
+      maxPxInput.addEventListener('input', function () {
+        const val = parseInt(maxPxInput.value, 10);
+        sheetsCheckbox.checked = (val === 3500);
+        updateToggleVisuals();
+      });
+
+      function resetSettingsOnly() {
+        gmailCheckbox.checked = false;
+        sheetsCheckbox.checked = false;
+        maxPxInput.value = '';
+        maxKbInput.value = '';
         maxTotalMbInput.value = '';
-      }
-      syncToggleSwitchVisuals();
-      renderSummaryAndButtons();
-    });
-
-    sheetsPresetCheckbox.addEventListener('change', () => {
-      if (sheetsPresetCheckbox.checked) {
-        maxLongEdgeInput.value = '3500';
-        flashElement(pxInputCard);
-      } else if (maxLongEdgeInput.value.trim() === '3500') {
-        maxLongEdgeInput.value = '';
-      }
-      syncToggleSwitchVisuals();
-    });
-
-    // Custom Input Sync: Automatically uncheck switch if edited away from preset value
-    maxLongEdgeInput.addEventListener('input', () => {
-      const val = maxLongEdgeInput.value.trim();
-      sheetsPresetCheckbox.checked = (val === '3500');
-      syncToggleSwitchVisuals();
-    });
-
-    maxTotalMbInput.addEventListener('input', () => {
-      const val = maxTotalMbInput.value.trim();
-      gmailPresetCheckbox.checked = (val === '25');
-      syncToggleSwitchVisuals();
-      renderSummaryAndButtons();
-    });
-
-    // Reset Settings Only (Top button)
-    function clearAllSettingsOnly() {
-      gmailPresetCheckbox.checked = false;
-      sheetsPresetCheckbox.checked = false;
-      maxLongEdgeInput.value = '';
-      maxFileKbInput.value = '';
-      maxTotalMbInput.value = '';
-      imageFormatSelect.value = 'auto';
-      syncToggleSwitchVisuals();
-      renderSummaryAndButtons();
-      showAlert('info', 'ล้างค่าที่ตั้งไว้ทั้งหมดแล้ว', 'ปิดสวิตช์ด่วนและล้างตัวเลขช่อง Custom ทุกช่องเรียบร้อยครับ');
-    }
-
-    resetSettingsTopBtn.addEventListener('click', clearAllSettingsOnly);
-
-    // Full Reset (Bottom link: clears both files and settings)
-    resetSettingsBottomLink.addEventListener('click', () => {
-      if (state.isProcessing) return;
-      clearQueueFilesInternal();
-      clearAllSettingsOnly();
-      showAlert('info', 'รีเซ็ตทั้งไฟล์และค่าที่ตั้งไว้ทั้งหมดแล้ว', 'ล้างคิวไฟล์เดิมและรีเซ็ตตัวเลขทุกช่องกลับเป็นค่าเริ่มต้นเรียบร้อยครับ');
-      pageTopHeader.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
-
-    // Detect file category
-    function detectCategory(file) {
-      const name = (file.name || '').toLowerCase();
-      if (name.endsWith('.jpg') || name.endsWith('.jpeg') || name.endsWith('.png') || name.endsWith('.webp') || file.type.startsWith('image/')) {
-        return 'image';
-      }
-      if (name.endsWith('.pdf') || file.type === 'application/pdf') {
-        return 'pdf';
-      }
-      if (name.endsWith('.mp4') || name.endsWith('.webm') || file.type.startsWith('video/')) {
-        return 'video';
-      }
-      return null;
-    }
-
-    function revokeItemUrls(item) {
-      if (item.thumbUrl) {
-        URL.revokeObjectURL(item.thumbUrl);
-        item.thumbUrl = null;
-      }
-      if (item.outputUrl) {
-        URL.revokeObjectURL(item.outputUrl);
-        item.outputUrl = null;
-      }
-    }
-
-    function probeImageDimensions(item) {
-      if (item.category !== 'image' || !item.thumbUrl) return;
-      const img = new Image();
-      img.onload = () => {
-        item.origDimensions = `${img.naturalWidth}×${img.naturalHeight} px`;
-        renderQueue();
-      };
-      img.src = item.thumbUrl;
-    }
-
-    // Handle file selection / drop
-    function handleIncomingFiles(fileList) {
-      if (!fileList || fileList.length === 0) return;
-      hideAlert();
-
-      let added = 0;
-      let unsupported = 0;
-      let hugeVideoRejected = 0;
-      let warnVideoCount = 0;
-
-      for (const file of Array.from(fileList)) {
-        const category = detectCategory(file);
-        if (!category) {
-          unsupported += 1;
-          continue;
-        }
-
-        if (category === 'video') {
-          const mb = file.size / (1024 * 1024);
-          if (mb > HARD_MAX_VIDEO_MB) {
-            hugeVideoRejected += 1;
-            continue;
-          }
-          if (mb > WARN_VIDEO_MB) {
-            warnVideoCount += 1;
-          }
-        }
-
-        const thumbUrl = category === 'image' ? URL.createObjectURL(file) : null;
-        const newItem = {
-          id: `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
-          file,
-          category,
-          thumbUrl,
-          origDimensions: '',
-          newDimensions: '',
-          status: 'pending',
-          statusText: 'รอประมวลผล',
-          outputBlob: null,
-          outputUrl: null,
-          outputName: '',
-        };
-
-        state.items.push(newItem);
-        if (category === 'image') probeImageDimensions(newItem);
-        added += 1;
+        formatSelect.value = 'auto';
+        updateToggleVisuals();
+        updateSummaryAndButtons();
       }
 
-      if (unsupported > 0 || hugeVideoRejected > 0 || warnVideoCount > 0) {
-        const msgParts = [];
-        if (unsupported > 0) msgParts.push(`ข้ามไฟล์ที่ไม่รองรับ ${unsupported} ไฟล์`);
-        if (hugeVideoRejected > 0) msgParts.push(`ข้ามวิดีโอที่เกิน ${HARD_MAX_VIDEO_MB} MB จำนวน ${hugeVideoRejected} ไฟล์เพื่อกันเบราว์เซอร์ค้าง`);
-        if (warnVideoCount > 0) msgParts.push(`มีคลิปเกิน ${WARN_VIDEO_MB} MB (${warnVideoCount} ไฟล์) อาจใช้เวลาย่อนานขึ้นเล็กน้อย`);
-        showAlert('warn', 'แจ้งเตือนรายการไฟล์ที่นำเข้า', msgParts.join(' • '));
-      } else if (added > 0) {
-        showAlert('success', `เพิ่มไฟล์เข้าคิวแล้ว ${added} ไฟล์`, 'เลือกสวิตช์ด่วนหรือกรอกตัวเลข Custom แล้วกด "เริ่มประมวลผลไฟล์ทั้งหมด" ได้เลยครับ');
-      }
+      clearSettingsTopBtn.addEventListener('click', function () {
+        resetSettingsOnly();
+        showAlert('info', 'ล้างค่าที่ตั้งไว้แล้ว', 'ปิดสวิตช์ด่วนและล้างตัวเลขในช่อง Custom ทุกช่องเรียบร้อยครับ');
+      });
 
-      renderQueue();
-      renderSummaryAndButtons();
-    }
-
-    // Drag & Drop Listeners
-    dropZone.addEventListener('click', () => {
-      if (!state.isProcessing) fileInput.click();
-    });
-    dropZone.addEventListener('keydown', (e) => {
-      if ((e.key === 'Enter' || e.key === ' ') && !state.isProcessing) {
-        e.preventDefault();
+      // Upload Drag & Drop Handlers
+      browseBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
         fileInput.click();
-      }
-    });
-    dropZone.addEventListener('dragover', (e) => {
-      e.preventDefault();
-      dropZone.classList.add('border-indigo-600', 'bg-indigo-50');
-    });
-    dropZone.addEventListener('dragleave', () => {
-      dropZone.classList.remove('border-indigo-600', 'bg-indigo-50');
-    });
-    dropZone.addEventListener('drop', (e) => {
-      e.preventDefault();
-      dropZone.classList.remove('border-indigo-600', 'bg-indigo-50');
-      if (!state.isProcessing) handleIncomingFiles(e.dataTransfer.files);
-    });
-    fileInput.addEventListener('change', (e) => {
-      handleIncomingFiles(e.target.files);
-      fileInput.value = '';
-    });
+      });
 
-    // Strict Unzipped Byte Calculations
-    function getTotalOriginalBytes() {
-      return state.items.reduce((sum, item) => sum + item.file.size, 0);
-    }
+      dropzone.addEventListener('click', function () {
+        fileInput.click();
+      });
 
-    function getUnzippedProcessedBytes() {
-      return state.items.reduce((sum, item) => {
-        if (item.status === 'done' && item.outputBlob) {
-          return sum + item.outputBlob.size;
+      dropzone.addEventListener('dragover', function (e) {
+        e.preventDefault();
+        dropzone.classList.add('dragover');
+      });
+
+      dropzone.addEventListener('dragleave', function () {
+        dropzone.classList.remove('dragover');
+      });
+
+      dropzone.addEventListener('drop', function (e) {
+        e.preventDefault();
+        dropzone.classList.remove('dragover');
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+          addFilesToQueue(e.dataTransfer.files);
         }
-        return sum;
-      }, 0);
-    }
+      });
 
-    // Update Summary & Action Button States
-    function renderSummaryAndButtons() {
-      const origBytes = getTotalOriginalBytes();
-      const outBytes = getUnzippedProcessedBytes();
-      const doneItems = state.items.filter((i) => i.status === 'done' && i.outputBlob);
-
-      selectedSummaryBadge.textContent =
-        state.items.length > 0
-          ? `เลือกแล้ว ${state.items.length} ไฟล์ • รวม ${formatMB(origBytes)} MB`
-          : 'ยังไม่ได้เลือกไฟล์ (0 ไฟล์ • 0.00 MB)';
-
-      let totalSavingHtml = '';
-      if (doneItems.length > 0 && origBytes > 0) {
-        const diffPct = Math.round(((origBytes - outBytes) / origBytes) * 100);
-        if (diffPct > 0) {
-          totalSavingHtml = ` <span class="text-emerald-700 font-bold">(ลดลง ${diffPct}%)</span>`;
+      fileInput.addEventListener('change', function () {
+        if (fileInput.files && fileInput.files.length > 0) {
+          addFilesToQueue(fileInput.files);
+          fileInput.value = '';
         }
-      }
+      });
 
-      batchSummaryStats.innerHTML = `รวม <span class="font-bold text-slate-900">${state.items.length}</span> ไฟล์ • เดิม <span class="font-semibold">${formatMB(origBytes)} MB</span> → หลังย่อแยกชิ้น <span class="font-bold text-indigo-700">${formatMB(outBytes)} MB</span>${totalSavingHtml}`;
-
-      const maxTotalMb = parseFloat(maxTotalMbInput.value);
-      if (Number.isFinite(maxTotalMb) && maxTotalMb > 0 && doneItems.length > 0) {
-        const limitBytes = maxTotalMb * 1024 * 1024;
-        const passed = outBytes <= limitBytes;
-        batchBudgetBadge.classList.remove(
-          'hidden',
-          'bg-emerald-50', 'text-emerald-800', 'border-emerald-300',
-          'bg-rose-50', 'text-rose-800', 'border-rose-300'
-        );
-        if (passed) {
-          batchBudgetBadge.classList.add('bg-emerald-50', 'text-emerald-800', 'border-emerald-300');
-          batchBudgetBadge.textContent = `ผ่านเกณฑ์ส่งแยกชิ้น ≤ ${maxTotalMb} MB`;
-        } else {
-          batchBudgetBadge.classList.add('bg-rose-50', 'text-rose-800', 'border-rose-300');
-          batchBudgetBadge.textContent = `เกินเพดาน ${maxTotalMb} MB (${formatMB(outBytes)} MB)`;
-        }
-      } else {
-        batchBudgetBadge.classList.add('hidden');
-      }
-
-      processBtn.disabled = state.isProcessing || state.items.length === 0;
-      downloadIndividualAllBtn.disabled = state.isProcessing || doneItems.length === 0;
-      downloadZipBtn.disabled = state.isProcessing || doneItems.length === 0;
-    }
-
-    // Render Queue List with Before -> After Size & Percentage Saved
-    function renderQueue() {
-      if (state.items.length === 0) {
-        emptyQueueState.classList.remove('hidden');
-        fileListContainer.classList.add('hidden');
-        fileListContainer.innerHTML = '';
-        return;
-      }
-
-      emptyQueueState.classList.add('hidden');
-      fileListContainer.classList.remove('hidden');
-
-      fileListContainer.innerHTML = state.items.map((item) => {
-        const typeBadge = {
-          image: '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800">รูปภาพ</span>',
-          pdf: '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">PDF</span>',
-          video: '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-purple-100 text-purple-800">วิดีโอสั้น</span>',
-        }[item.category] || '';
-
-        const statusClasses = {
-          pending: 'bg-slate-200/80 text-slate-700',
-          processing: 'bg-indigo-100 text-indigo-800 animate-pulse',
-          done: 'bg-emerald-100 text-emerald-800',
-          error: 'bg-rose-100 text-rose-800',
-        }[item.status] || 'bg-slate-100 text-slate-700';
-
-        let visualPreview = '';
-        if (item.category === 'image' && (item.outputUrl || item.thumbUrl)) {
-          visualPreview = `<img src="${item.outputUrl || item.thumbUrl}" alt="" class="w-12 h-12 rounded-xl object-cover border border-slate-200 shrink-0 bg-white" />`;
-        } else if (item.category === 'pdf') {
-          visualPreview = `<div class="w-12 h-12 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 flex items-center justify-center font-bold text-xs shrink-0">PDF</div>`;
-        } else {
-          visualPreview = `<div class="w-12 h-12 rounded-xl bg-purple-50 border border-purple-200 text-purple-700 flex items-center justify-center font-bold text-xs shrink-0">VIDEO</div>`;
+      function addFilesToQueue(fileList) {
+        if (state.isProcessing) {
+          showAlert('warn', 'กำลังประมวลผลอยู่', 'กรุณารอให้ชุดปัจจุบันประมวลผลเสร็จก่อนเพิ่มไฟล์ใหม่ครับ');
+          return;
         }
 
-        const origDimStr = item.origDimensions ? ` (${escapeHtml(item.origDimensions)})` : '';
-        const newDimStr = item.newDimensions ? ` (${escapeHtml(item.newDimensions)})` : '';
+        let unsupportedCount = 0;
+        let skippedHugeVideo = 0;
+        let largeVideoWarn = false;
 
-        let afterSummaryHtml = '';
-        if (item.status === 'done' && item.outputBlob) {
-          const savedRatio = ((item.file.size - item.outputBlob.size) / Math.max(1, item.file.size)) * 100;
-          const pctBadge = savedRatio >= 0.5
-            ? `<span class="ml-1.5 inline-block px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-bold text-[11px]">ลดลง ${savedRatio.toFixed(1)}%</span>`
-            : `<span class="ml-1.5 inline-block px-2 py-0.5 rounded-md bg-slate-200 text-slate-700 font-semibold text-[11px]">คงขนาดเหมาะสม</span>`;
-
-          afterSummaryHtml = ` → ใหม่: <span class="font-bold text-emerald-700">${formatBytes(item.outputBlob.size)}</span>${newDimStr}${pctBadge}`;
-        }
-
-        const downloadSingleBtn = item.status === 'done' && item.outputBlob
-          ? `<button type="button" data-download-id="${item.id}" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition-colors">ดาวน์โหลด</button>`
-          : '';
-
-        const removeBtn = !state.isProcessing
-          ? `<button type="button" data-remove-id="${item.id}" class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-rose-50 text-slate-500 hover:text-rose-600 border border-slate-200 text-xs font-semibold transition-colors">ลบ</button>`
-          : '';
-
-        return `
-          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-3.5 sm:p-4 rounded-2xl border border-slate-200 bg-slate-50/60 hover:bg-slate-50 transition-colors">
-            <div class="flex items-center gap-3.5 min-w-0">
-              ${visualPreview}
-              <div class="min-w-0 space-y-1">
-                <div class="flex flex-wrap items-center gap-2">
-                  ${typeBadge}
-                  <span class="text-sm font-semibold text-slate-900 truncate max-w-xs sm:max-w-md">${escapeHtml(item.outputName || item.file.name)}</span>
-                  <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${statusClasses}">${escapeHtml(item.statusText)}</span>
-                </div>
-                <p class="text-xs text-slate-500 leading-relaxed">
-                  เดิม: <span class="font-medium text-slate-700">${formatBytes(item.file.size)}</span>${origDimStr}${afterSummaryHtml}
-                </p>
-              </div>
-            </div>
-            <div class="flex items-center gap-2 self-end sm:self-center shrink-0">
-              ${downloadSingleBtn}
-              ${removeBtn}
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      // Attach listeners
-      fileListContainer.querySelectorAll('[data-download-id]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const target = state.items.find((i) => i.id === btn.getAttribute('data-download-id'));
-          if (target && target.outputBlob) {
-            triggerBlobDownload(target.outputBlob, target.outputName || target.file.name);
+        Array.from(fileList).forEach(function (file) {
+          const category = detectCategory(file);
+          if (!category) {
+            unsupportedCount++;
+            return;
           }
-        });
-      });
 
-      fileListContainer.querySelectorAll('[data-remove-id]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          if (state.isProcessing) return;
-          const id = btn.getAttribute('data-remove-id');
-          const idx = state.items.findIndex((i) => i.id === id);
-          if (idx !== -1) {
-            revokeItemUrls(state.items[idx]);
-            state.items.splice(idx, 1);
-            renderQueue();
-            renderSummaryAndButtons();
+          if (category === 'video' && file.size > HARD_MAX_VIDEO_BYTES) {
+            skippedHugeVideo++;
+            return;
           }
+
+          if (category === 'video' && file.size > WARN_VIDEO_SIZE_BYTES) {
+            largeVideoWarn = true;
+          }
+
+          const previewUrl = category === 'image' ? URL.createObjectURL(file) : null;
+          state.items.push({
+            id: state.nextId++,
+            file: file,
+            category: category,
+            previewUrl: previewUrl,
+            outputBlob: null,
+            outputName: null,
+            outputUrl: null,
+            status: 'waiting',
+            statusText: 'รอประมวลผล',
+            detailNote: ''
+          });
         });
-      });
-    }
 
-    function triggerBlobDownload(blob, filename) {
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(url), 2500);
-    }
-
-    // Check PNG transparency
-    function canvasHasTransparency(ctx, width, height) {
-      try {
-        const sampleW = Math.min(width, 256);
-        const sampleH = Math.min(height, 256);
-        const temp = document.createElement('canvas');
-        temp.width = sampleW;
-        temp.height = sampleH;
-        const tCtx = temp.getContext('2d');
-        tCtx.drawImage(ctx.canvas, 0, 0, sampleW, sampleH);
-        const data = tCtx.getImageData(0, 0, sampleW, sampleH).data;
-        for (let i = 3; i < data.length; i += 4) {
-          if (data[i] < 250) return true;
-        }
-      } catch (_) {
-        return false;
-      }
-      return false;
-    }
-
-    function canvasToBlobAsync(canvas, mimeType, quality) {
-      return new Promise((resolve) => {
-        canvas.toBlob((blob) => resolve(blob), mimeType, quality);
-      });
-    }
-
-    // =========================================================================
-    // PROCESSOR 1: IMAGE (JPG, PNG, WebP) — Exact px resize & iterative KB cap
-    // =========================================================================
-    async function processImageItem(item, maxLongEdge, maxTargetBytes, formatPref) {
-      const bitmap = await createImageBitmap(item.file);
-      const origW = bitmap.width;
-      const origH = bitmap.height;
-      item.origDimensions = `${origW}×${origH} px`;
-
-      let targetW = origW;
-      let targetH = origH;
-
-      if (maxLongEdge && Math.max(targetW, targetH) > maxLongEdge) {
-        const scale = maxLongEdge / Math.max(targetW, targetH);
-        targetW = Math.max(1, Math.round(targetW * scale));
-        targetH = Math.max(1, Math.round(targetH * scale));
-      }
-
-      const probeCanvas = document.createElement('canvas');
-      probeCanvas.width = targetW;
-      probeCanvas.height = targetH;
-      const probeCtx = probeCanvas.getContext('2d');
-      probeCtx.imageSmoothingEnabled = true;
-      probeCtx.imageSmoothingQuality = 'high';
-      probeCtx.drawImage(bitmap, 0, 0, targetW, targetH);
-
-      const isPngInput = item.file.type === 'image/png' || item.file.name.toLowerCase().endsWith('.png');
-      const hasAlpha = isPngInput ? canvasHasTransparency(probeCtx, targetW, targetH) : false;
-
-      let outMime = 'image/jpeg';
-      if (formatPref === 'image/webp') {
-        outMime = 'image/webp';
-      } else if (formatPref === 'image/png') {
-        outMime = maxTargetBytes ? (hasAlpha ? 'image/webp' : 'image/jpeg') : 'image/png';
-      } else if (formatPref === 'auto') {
-        if (isPngInput && hasAlpha && !maxTargetBytes) {
-          outMime = 'image/png';
-        } else if (isPngInput && hasAlpha && maxTargetBytes) {
-          outMime = 'image/webp';
+        if (skippedHugeVideo > 0) {
+          showAlert(
+            'warn',
+            'ข้ามไฟล์วิดีโอที่ใหญ่เกินขีดจำกัดหน่วยความจำเบราว์เซอร์',
+            'ข้ามวิดีโอที่ใหญ่เกิน 350 MB จำนวน ' + skippedHugeVideo + ' ไฟล์ เพื่อป้องกันเบราว์เซอร์ค้าง'
+          );
+        } else if (unsupportedCount > 0) {
+          showAlert(
+            'warn',
+            'มีบางไฟล์ไม่รองรับ (' + unsupportedCount + ' ไฟล์)',
+            'ระบบรองรับรูปภาพ (JPG, PNG, WebP), เอกสาร PDF และไฟล์วิดีโอทุกชนิดที่เบราว์เซอร์เปิดได้ครับ'
+          );
+        } else if (largeVideoWarn) {
+          showAlert(
+            'info',
+            'พบไฟล์วิดีโอขนาดค่อนข้างใหญ่',
+            'การบีบอัดวิดีโอบนเบราว์เซอร์จะเล่นและอัดสัญญาณใหม่ตามเวลาคลิปจริง กรุณาเปิดหน้านี้ค้างไว้ระหว่างประมวลผลครับ'
+          );
         } else {
-          outMime = 'image/jpeg';
+          hideAlert();
+        }
+
+        renderQueue();
+        updateSummaryAndButtons();
+      }
+
+      function removeQueueItem(id) {
+        if (state.isProcessing) return;
+        const idx = state.items.findIndex(function (it) { return it.id === id; });
+        if (idx === -1) return;
+        const item = state.items[idx];
+        if (item.previewUrl) URL.revokeObjectURL(item.previewUrl);
+        if (item.outputUrl) URL.revokeObjectURL(item.outputUrl);
+        state.items.splice(idx, 1);
+        renderQueue();
+        updateSummaryAndButtons();
+      }
+
+      function getOriginalSumBytes() {
+        return state.items.reduce(function (acc, it) { return acc + it.file.size; }, 0);
+      }
+
+      function getProcessedSumBytes() {
+        return state.items.reduce(function (acc, it) {
+          if (it.status === 'done' && it.outputBlob) return acc + it.outputBlob.size;
+          return acc;
+        }, 0);
+      }
+
+      function updateSummaryAndButtons() {
+        const count = state.items.length;
+        const doneItems = state.items.filter(function (it) { return it.status === 'done' && it.outputBlob; });
+        const hasDone = doneItems.length > 0;
+
+        processAllBtn.disabled = state.isProcessing || count === 0;
+        downloadSeparateBtn.disabled = state.isProcessing || !hasDone;
+        downloadZipBtn.disabled = state.isProcessing || !hasDone;
+
+        if (count === 0) {
+          summaryMetrics.textContent = 'ยังไม่มีไฟล์ในคิว (0 ไฟล์)';
+          summaryBadge.className = 'summary-status-badge neutral';
+          summaryBadge.textContent = 'รออัปโหลดไฟล์';
+          return;
+        }
+
+        const origSum = getOriginalSumBytes();
+        const maxMbVal = parseFloat(maxTotalMbInput.value);
+        const hasMbCap = Number.isFinite(maxMbVal) && maxMbVal > 0;
+        const capBytes = hasMbCap ? maxMbVal * 1024 * 1024 : null;
+
+        if (!hasDone) {
+          summaryMetrics.innerHTML =
+            'รวม <strong>' + count + ' ไฟล์</strong> • ขนาดต้นฉบับรวม: <strong>' + formatBytes(origSum) + '</strong>';
+          summaryBadge.className = 'summary-status-badge neutral';
+          summaryBadge.textContent = hasMbCap
+            ? 'เพดานรวมที่ตั้งไว้: ไม่เกิน ' + maxMbVal + ' MB'
+            : 'พร้อมประมวลผล';
+          return;
+        }
+
+        const outSum = getProcessedSumBytes();
+        const savedPct = origSum > 0 ? Math.max(0, ((origSum - outSum) / origSum) * 100) : 0;
+
+        summaryMetrics.innerHTML =
+          'ประมวลผลแล้ว <strong>' + doneItems.length + '/' + count + ' ไฟล์</strong> • เดิม <strong>' +
+          formatBytes(origSum) + '</strong> → ขนาดรวมแยกชิ้น: <strong>' + formatBytes(outSum) +
+          '</strong> (ลดลง ' + savedPct.toFixed(0) + '%)';
+
+        if (hasMbCap) {
+          if (outSum <= capBytes) {
+            summaryBadge.className = 'summary-status-badge pass';
+            summaryBadge.textContent = '✓ ไม่เกิน ' + maxMbVal + ' MB (ส่งแยกชิ้นผ่านเกณฑ์)';
+          } else {
+            summaryBadge.className = 'summary-status-badge over';
+            summaryBadge.textContent = 'เกินเพดาน ' + maxMbVal + ' MB';
+          }
+        } else {
+          summaryBadge.className = 'summary-status-badge pass';
+          summaryBadge.textContent = '✓ ประมวลผลเสร็จสิ้น';
         }
       }
 
-      const renderAtSize = async (w, h, mime, quality) => {
-        const c = document.createElement('canvas');
-        c.width = Math.max(1, Math.round(w));
-        c.height = Math.max(1, Math.round(h));
-        const ctx = c.getContext('2d');
-        ctx.imageSmoothingEnabled = true;
-        ctx.imageSmoothingQuality = 'high';
-        if (mime === 'image/jpeg') {
-          ctx.fillStyle = '#ffffff';
-          ctx.fillRect(0, 0, c.width, c.height);
-        }
-        ctx.drawImage(bitmap, 0, 0, c.width, c.height);
-        const blob = await canvasToBlobAsync(c, mime, quality);
-        return { blob, width: c.width, height: c.height };
-      };
-
-      let finalResult = await renderAtSize(targetW, targetH, outMime, 0.88);
-
-      // Iterative binary search + progressive downscale when KB cap is specified
-      if (maxTargetBytes && finalResult.blob && finalResult.blob.size > maxTargetBytes) {
-        if (outMime === 'image/png') {
-          outMime = hasAlpha ? 'image/webp' : 'image/jpeg';
+      function renderQueue() {
+        if (state.items.length === 0) {
+          emptyQueueBox.style.display = 'block';
+          queueList.innerHTML = '';
+          return;
         }
 
-        let curW = targetW;
-        let curH = targetH;
-        let bestUnder = null;
+        emptyQueueBox.style.display = 'none';
+        queueList.innerHTML = '';
 
-        for (let scalePass = 0; scalePass < 7; scalePass++) {
-          let low = 0.12;
-          let high = 0.90;
-          let bestAtScale = null;
+        state.items.forEach(function (item) {
+          const row = document.createElement('div');
+          row.className = 'queue-item';
 
-          for (let qStep = 0; qStep < 7; qStep++) {
-            const mid = (low + high) / 2;
-            const candidate = await renderAtSize(curW, curH, outMime, mid);
-            if (!candidate.blob) break;
+          const left = document.createElement('div');
+          left.className = 'item-left';
 
-            if (candidate.blob.size <= maxTargetBytes) {
-              bestAtScale = candidate;
-              low = mid;
-            } else {
-              high = mid;
+          const typeBox = document.createElement('div');
+          typeBox.className = 'type-box ' + item.category;
+          if (item.category === 'image' && (item.outputUrl || item.previewUrl)) {
+            const img = document.createElement('img');
+            img.src = item.outputUrl || item.previewUrl;
+            img.alt = item.file.name;
+            typeBox.appendChild(img);
+          } else {
+            typeBox.textContent = item.category === 'pdf' ? 'PDF' : (item.category === 'video' ? 'VIDEO' : 'IMG');
+          }
+
+          const info = document.createElement('div');
+          info.className = 'item-info';
+
+          const nameRow = document.createElement('div');
+          nameRow.className = 'item-name-row';
+
+          const nameSpan = document.createElement('span');
+          nameSpan.className = 'item-name';
+          nameSpan.title = item.outputName || item.file.name;
+          nameSpan.textContent = item.outputName || item.file.name;
+
+          const statusPill = document.createElement('span');
+          statusPill.className = 'status-pill ' + item.status;
+          statusPill.textContent = item.statusText;
+
+          nameRow.appendChild(nameSpan);
+          nameRow.appendChild(statusPill);
+
+          const meta = document.createElement('div');
+          meta.className = 'item-meta';
+
+          if (item.status === 'done' && item.outputBlob) {
+            const diffPct = item.file.size > 0
+              ? ((item.file.size - item.outputBlob.size) / item.file.size) * 100
+              : 0;
+            const pctText = diffPct >= 0.1 ? 'ลดลง ' + diffPct.toFixed(1) + '%' : 'คงความคมชัดเดิม';
+
+            meta.innerHTML =
+              '<span>เดิม: ' + formatBytes(item.file.size) + '</span>' +
+              '<span>→</span>' +
+              '<span class="new-size-strong">ใหม่: ' + formatBytes(item.outputBlob.size) + '</span>' +
+              '<span class="saving-tag">' + pctText + '</span>' +
+              (item.detailNote ? '<span>• ' + item.detailNote + '</span>' : '');
+          } else {
+            meta.innerHTML =
+              '<span>ขนาดเดิม: ' + formatBytes(item.file.size) + '</span>' +
+              (item.detailNote ? '<span>• ' + item.detailNote + '</span>' : '');
+          }
+
+          info.appendChild(nameRow);
+          info.appendChild(meta);
+
+          left.appendChild(typeBox);
+          left.appendChild(info);
+
+          const actions = document.createElement('div');
+          actions.className = 'item-actions';
+
+          if (item.status === 'done' && item.outputBlob && item.outputUrl) {
+            const dlLink = document.createElement('a');
+            dlLink.className = 'btn-sm-dl';
+            dlLink.href = item.outputUrl;
+            dlLink.download = item.outputName || item.file.name;
+            dlLink.textContent = 'ดาวน์โหลด';
+            actions.appendChild(dlLink);
+          }
+
+          const rmBtn = document.createElement('button');
+          rmBtn.type = 'button';
+          rmBtn.className = 'btn-sm-remove';
+          rmBtn.textContent = 'ลบ';
+          rmBtn.disabled = state.isProcessing;
+          rmBtn.addEventListener('click', function () {
+            removeQueueItem(item.id);
+          });
+          actions.appendChild(rmBtn);
+
+          row.appendChild(left);
+          row.appendChild(actions);
+          queueList.appendChild(row);
+        });
+      }
+
+      // =====================================================================
+      // CANVAS & TRANSPARENCY HELPERS
+      // =====================================================================
+      function canvasToBlobAsync(canvas, mimeType, quality) {
+        return new Promise(function (resolve) {
+          canvas.toBlob(function (blob) {
+            resolve(blob);
+          }, mimeType, quality);
+        });
+      }
+
+      function checkCanvasHasAlpha(ctx, width, height) {
+        try {
+          const step = Math.max(1, Math.floor(Math.max(width, height) / 100));
+          const imgData = ctx.getImageData(0, 0, width, height).data;
+          for (let y = 0; y < height; y += step) {
+            for (let x = 0; x < width; x += step) {
+              const alpha = imgData[(y * width + x) * 4 + 3];
+              if (alpha < 250) return true;
             }
           }
-
-          if (bestAtScale) {
-            bestUnder = bestAtScale;
-            break;
-          }
-
-          curW = Math.max(64, Math.round(curW * 0.78));
-          curH = Math.max(64, Math.round(curH * 0.78));
-          finalResult = await renderAtSize(curW, curH, outMime, 0.45);
-          if (finalResult.blob && finalResult.blob.size <= maxTargetBytes) {
-            bestUnder = finalResult;
-            break;
-          }
+          return false;
+        } catch (_) {
+          return false;
         }
+      }
 
-        if (bestUnder) {
-          finalResult = bestUnder;
-        }
-      } else if (!maxTargetBytes && targetW === origW && targetH === origH && formatPref === 'auto') {
-        // Prevent accidental file bloat if original small image was already tighter than re-encoded canvas
-        if (finalResult.blob && finalResult.blob.size > item.file.size) {
+      // =====================================================================
+      // 1. IMAGE PROCESSOR (Maximize Sharpness up to Target KB via 9-Step Binary Search)
+      // =====================================================================
+      async function processImageFile(item, maxLongEdge, targetBytes, formatPref, onProgress) {
+        const bitmap = await createImageBitmap(item.file);
+        const origW = bitmap.width;
+        const origH = bitmap.height;
+
+        const needsResize = Boolean(maxLongEdge && Math.max(origW, origH) > maxLongEdge);
+        const lowerName = (item.file.name || '').toLowerCase();
+        const inputMime = item.file.type || (lowerName.endsWith('.png') ? 'image/png' : (lowerName.endsWith('.webp') ? 'image/webp' : 'image/jpeg'));
+        const forcedFormat = formatPref !== 'auto' && formatPref !== inputMime;
+
+        // Rule: Return untouched if already <= targetBytes and no px resize / format change requested
+        if (!needsResize && !forcedFormat && (!targetBytes || item.file.size <= targetBytes)) {
           if (typeof bitmap.close === 'function') bitmap.close();
-          item.newDimensions = `${origW}×${origH} px`;
+          item.detailNote = origW + '×' + origH + ' px';
           return { blob: item.file, name: item.file.name };
         }
-      }
 
-      if (typeof bitmap.close === 'function') bitmap.close();
+        let targetW = origW;
+        let targetH = origH;
+        if (needsResize) {
+          const ratio = maxLongEdge / Math.max(origW, origH);
+          targetW = Math.max(1, Math.round(origW * ratio));
+          targetH = Math.max(1, Math.round(origH * ratio));
+        }
 
-      const extMap = {
-        'image/jpeg': '.jpg',
-        'image/webp': '.webp',
-        'image/png': '.png',
-      };
-      const baseName = item.file.name.replace(/\.[^/.]+$/, '');
-      item.newDimensions = `${finalResult.width}×${finalResult.height} px`;
+        // Probe transparency if PNG
+        const probeCanvas = document.createElement('canvas');
+        probeCanvas.width = targetW;
+        probeCanvas.height = targetH;
+        const probeCtx = probeCanvas.getContext('2d');
+        probeCtx.drawImage(bitmap, 0, 0, targetW, targetH);
+        const isPng = inputMime === 'image/png' || lowerName.endsWith('.png');
+        const hasAlpha = isPng ? checkCanvasHasAlpha(probeCtx, targetW, targetH) : false;
+        probeCanvas.width = 1;
+        probeCanvas.height = 1;
 
-      return {
-        blob: finalResult.blob || item.file,
-        name: `${baseName}${extMap[outMime] || '.jpg'}`,
-      };
-    }
+        let outMime = 'image/jpeg';
+        if (formatPref === 'image/webp') {
+          outMime = 'image/webp';
+        } else if (formatPref === 'image/png') {
+          outMime = targetBytes ? (hasAlpha ? 'image/webp' : 'image/jpeg') : 'image/png';
+        } else {
+          if (isPng && hasAlpha && !targetBytes) outMime = 'image/png';
+          else if (isPng && hasAlpha && targetBytes) outMime = 'image/webp';
+          else outMime = 'image/jpeg';
+        }
 
-    // =========================================================================
-    // PROCESSOR 2: PDF (pdfjs-dist + pdf-lib) — Page rasterize & KB cap loop
-    // =========================================================================
-    async function processPdfItem(item, maxLongEdge, maxTargetBytes) {
-      if (!window.pdfjsLib || !window.PDFLib) {
-        return { blob: item.file, name: item.file.name };
-      }
+        async function renderImageAt(w, h, mime, q) {
+          const c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round(w));
+          c.height = Math.max(1, Math.round(h));
+          const ctx = c.getContext('2d');
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
+          if (mime === 'image/jpeg') {
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, c.width, c.height);
+          }
+          ctx.drawImage(bitmap, 0, 0, c.width, c.height);
+          const blob = await canvasToBlobAsync(c, mime, q);
+          const outW = c.width;
+          const outH = c.height;
+          c.width = 1;
+          c.height = 1;
+          return { blob: blob, width: outW, height: outH };
+        }
 
-      const rawBuffer = await item.file.arrayBuffer();
-      const pdfDoc = await window.pdfjsLib.getDocument({ data: rawBuffer }).promise;
-      const numPages = pdfDoc.numPages;
-      item.origDimensions = `${numPages} หน้า`;
+        let best = null;
 
-      const buildCompressedPdf = async (longEdgeCap, jpgQuality) => {
-        const outPdf = await window.PDFLib.PDFDocument.create();
-        for (let p = 1; p <= numPages; p++) {
-          const page = await pdfDoc.getPage(p);
-          const baseVp = page.getViewport({ scale: 1 });
-          const longestPt = Math.max(baseVp.width, baseVp.height);
+        if (!targetBytes) {
+          best = await renderImageAt(targetW, targetH, outMime, 0.92);
+          if (!needsResize && !forcedFormat && best.blob && best.blob.size > item.file.size) {
+            if (typeof bitmap.close === 'function') bitmap.close();
+            item.detailNote = origW + '×' + origH + ' px';
+            return { blob: item.file, name: item.file.name };
+          }
+        } else {
+          if (onProgress) onProgress('กำลังดึงความคมชัดสูงสุดให้ใกล้ ' + formatBytes(targetBytes) + '...');
+          let curW = targetW;
+          let curH = targetH;
+          let fallbackAttempt = null;
 
-          let renderScale = 1.5;
-          if (longEdgeCap && longestPt > 0) {
-            renderScale = Math.min(2.0, longEdgeCap / longestPt);
+          for (let scaleStep = 0; scaleStep < 8; scaleStep++) {
+            const maxQ = 0.992;
+            const minQ = scaleStep === 0 ? 0.32 : 0.35;
+
+            const topTry = await renderImageAt(curW, curH, outMime, maxQ);
+            if (topTry.blob && topTry.blob.size <= targetBytes) {
+              best = topTry;
+              break;
+            }
+
+            const lowTry = await renderImageAt(curW, curH, outMime, minQ);
+            fallbackAttempt = lowTry;
+
+            if (lowTry.blob && lowTry.blob.size <= targetBytes) {
+              best = lowTry;
+              let low = minQ;
+              let high = maxQ;
+
+              // 9-round Binary Search to get closest to targetBytes without exceeding
+              for (let step = 0; step < 9; step++) {
+                const mid = (low + high) / 2;
+                const cand = await renderImageAt(curW, curH, outMime, mid);
+                if (!cand.blob) break;
+                if (cand.blob.size <= targetBytes) {
+                  if (!best || cand.blob.size >= best.blob.size) {
+                    best = cand;
+                  }
+                  low = mid;
+                } else {
+                  high = mid;
+                }
+              }
+              break;
+            }
+
+            curW = Math.max(64, Math.round(curW * 0.80));
+            curH = Math.max(64, Math.round(curH * 0.80));
+            if (curW <= 64 && curH <= 64) {
+              const tiny = await renderImageAt(64, 64, outMime, 0.2);
+              best = tiny;
+              break;
+            }
           }
 
-          const vp = page.getViewport({ scale: renderScale });
-          const canvas = document.createElement('canvas');
-          canvas.width = Math.max(1, Math.round(vp.width));
-          canvas.height = Math.max(1, Math.round(vp.height));
-          const ctx = canvas.getContext('2d');
-          ctx.fillStyle = '#ffffff';
-          ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-          await page.render({ canvasContext: ctx, viewport: vp }).promise;
-          const pageBlob = await canvasToBlobAsync(canvas, 'image/jpeg', jpgQuality);
-          const jpgBytes = new Uint8Array(await pageBlob.arrayBuffer());
-          const embedded = await outPdf.embedJpg(jpgBytes);
-
-          const outPage = outPdf.addPage([baseVp.width, baseVp.height]);
-          outPage.drawImage(embedded, {
-            x: 0,
-            y: 0,
-            width: baseVp.width,
-            height: baseVp.height,
-          });
+          if (!best) best = fallbackAttempt;
         }
-        const pdfBytes = await outPdf.save();
-        return new Blob([pdfBytes], { type: 'application/pdf' });
-      };
 
-      const initialCap = maxLongEdge || 1800;
-      let pdfBlob = await buildCompressedPdf(initialCap, 0.8);
+        if (typeof bitmap.close === 'function') bitmap.close();
 
-      if (maxTargetBytes && pdfBlob.size > maxTargetBytes) {
-        const attempts = [
-          { cap: Math.min(initialCap, 1400), q: 0.62 },
-          { cap: Math.min(initialCap, 1050), q: 0.46 },
-          { cap: Math.min(initialCap, 780), q: 0.34 },
-          { cap: Math.min(initialCap, 600), q: 0.26 },
-        ];
-        for (const attempt of attempts) {
-          pdfBlob = await buildCompressedPdf(attempt.cap, attempt.q);
-          if (pdfBlob.size <= maxTargetBytes) break;
-        }
-      } else if (!maxTargetBytes && !maxLongEdge && pdfBlob.size > item.file.size) {
-        item.newDimensions = `${numPages} หน้า`;
-        return { blob: item.file, name: item.file.name };
+        const extMap = { 'image/jpeg': '.jpg', 'image/webp': '.webp', 'image/png': '.png' };
+        const baseName = item.file.name.replace(/\.[^/.]+$/, '');
+        item.detailNote = best.width + '×' + best.height + ' px';
+        return {
+          blob: (best && best.blob) ? best.blob : item.file,
+          name: baseName + (extMap[outMime] || '.jpg')
+        };
       }
 
-      item.newDimensions = `${numPages} หน้า`;
-      const baseName = item.file.name.replace(/\.[^/.]+$/, '');
-      return {
-        blob: pdfBlob,
-        name: `${baseName}_compressed.pdf`,
-      };
-    }
+      // =====================================================================
+      // 2. PDF PROCESSOR (High Print DPI 4000px/3000px + 8-Step Binary Search)
+      // =====================================================================
+      async function processPdfFile(item, maxLongEdge, targetBytes, onProgress) {
+        if (!window.pdfjsLib || !window.PDFLib) {
+          return { blob: item.file, name: item.file.name };
+        }
 
-    // =========================================================================
-    // PROCESSOR 3: SHORT VIDEO (HTML5 Video + Canvas + MediaRecorder)
-    // Runs 100% natively on GitHub Pages without needing SharedArrayBuffer!
-    // =========================================================================
-    async function processVideoItem(item, maxLongEdge, onStatusUpdate) {
-      return new Promise((resolve, reject) => {
-        const videoUrl = URL.createObjectURL(item.file);
-        const video = document.createElement('video');
-        video.src = videoUrl;
-        video.muted = true;
-        video.playsInline = true;
-        video.preload = 'auto';
+        const rawBuf = await item.file.arrayBuffer();
+        const pdfDoc = await window.pdfjsLib.getDocument({ data: rawBuf }).promise;
+        const numPages = pdfDoc.numPages;
 
-        const cleanup = () => {
-          URL.revokeObjectURL(videoUrl);
-        };
+        // Keep untouched if already <= targetBytes and no px limit set
+        if (!maxLongEdge && (!targetBytes || item.file.size <= targetBytes)) {
+          item.detailNote = numPages + ' หน้า (คมชัดต้นฉบับ)';
+          return { blob: item.file, name: item.file.name };
+        }
 
-        video.onerror = () => {
-          cleanup();
-          reject(new Error('เบราว์เซอร์ไม่สามารถถอดรหัสไฟล์วิดีโอนี้ได้'));
-        };
+        async function renderPdfPagesAtCap(longEdgeCap) {
+          const pages = [];
+          for (let p = 1; p <= numPages; p++) {
+            const page = await pdfDoc.getPage(p);
+            const vp1 = page.getViewport({ scale: 1 });
+            const longestPt = Math.max(vp1.width, vp1.height) || 842;
+            const scale = Math.min(5.0, Math.max(0.4, longEdgeCap / longestPt));
+            const vp = page.getViewport({ scale: scale });
 
-        video.onloadedmetadata = async () => {
-          try {
-            const origW = video.videoWidth || 1280;
-            const origH = video.videoHeight || 720;
-            let targetW = origW;
-            let targetH = origH;
+            const c = document.createElement('canvas');
+            c.width = Math.max(1, Math.round(vp.width));
+            c.height = Math.max(1, Math.round(vp.height));
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, c.width, c.height);
 
-            const effectiveCap = maxLongEdge || 1280;
-            const wasResized = Math.max(targetW, targetH) > effectiveCap;
-            if (wasResized) {
-              const scale = effectiveCap / Math.max(targetW, targetH);
-              targetW = Math.max(2, Math.round((targetW * scale) / 2) * 2);
-              targetH = Math.max(2, Math.round((targetH * scale) / 2) * 2);
-            }
-
-            const canvas = document.createElement('canvas');
-            canvas.width = targetW;
-            canvas.height = targetH;
-            const ctx = canvas.getContext('2d');
-
-            const canvasStream = canvas.captureStream(24);
-
-            // Preserve audio track if available on the video stream
-            try {
-              const srcStream = video.captureStream
-                ? video.captureStream()
-                : (video.mozCaptureStream ? video.mozCaptureStream() : null);
-              if (srcStream) {
-                srcStream.getAudioTracks().forEach((track) => canvasStream.addTrack(track));
-              }
-            } catch (_) {
-              // Continue silently if browser restricts muted element audio stream capture
-            }
-
-            const mimeCandidates = [
-              'video/mp4;codecs=avc1',
-              'video/mp4',
-              'video/webm;codecs=vp9,opus',
-              'video/webm;codecs=vp8,opus',
-              'video/webm',
-            ];
-            const chosenMime = mimeCandidates.find((m) => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || '';
-            if (!window.MediaRecorder || !chosenMime) {
-              cleanup();
-              reject(new Error('เบราว์เซอร์นี้ไม่รองรับ MediaRecorder สำหรับย่อวิดีโอ'));
-              return;
-            }
-
-            const pixelCount = targetW * targetH;
-            const targetVideoBps = pixelCount > 900000 ? 1450000 : 900000;
-
-            const chunks = [];
-            const recorder = new MediaRecorder(canvasStream, {
-              mimeType: chosenMime,
-              videoBitsPerSecond: targetVideoBps,
+            await page.render({ canvasContext: ctx, viewport: vp }).promise;
+            pages.push({
+              canvas: c,
+              ptW: vp1.width,
+              ptH: vp1.height,
+              pxLong: Math.max(c.width, c.height)
             });
+          }
+          return pages;
+        }
 
-            recorder.ondataavailable = (ev) => {
-              if (ev.data && ev.data.size > 0) chunks.push(ev.data);
-            };
+        async function buildPdfFromCanvases(pages, jpgQuality) {
+          const outDoc = await window.PDFLib.PDFDocument.create();
+          for (let i = 0; i < pages.length; i++) {
+            const rec = pages[i];
+            const jpgBlob = await canvasToBlobAsync(rec.canvas, 'image/jpeg', jpgQuality);
+            const jpgBytes = new Uint8Array(await jpgBlob.arrayBuffer());
+            const imgEmbed = await outDoc.embedJpg(jpgBytes);
+            const p = outDoc.addPage([rec.ptW, rec.ptH]);
+            p.drawImage(imgEmbed, { x: 0, y: 0, width: rec.ptW, height: rec.ptH });
+          }
+          const savedBytes = await outDoc.save();
+          return new Blob([savedBytes], { type: 'application/pdf' });
+        }
 
-            recorder.onerror = () => {
-              cleanup();
-              reject(new Error('เกิดข้อผิดพลาดขณะบีบอัดคลิปวิดีโอ'));
-            };
+        function freeCanvases(pages) {
+          if (!pages) return;
+          pages.forEach(function (r) {
+            r.canvas.width = 1;
+            r.canvas.height = 1;
+          });
+        }
 
-            recorder.onstop = () => {
-              cleanup();
-              const isMp4 = chosenMime.includes('mp4');
-              const ext = isMp4 ? '.mp4' : '.webm';
-              const outBlob = new Blob(chunks, { type: isMp4 ? 'video/mp4' : 'video/webm' });
+        const baseName = item.file.name.replace(/\.[^/.]+$/, '');
 
-              item.origDimensions = `${origW}×${origH} px`;
-              // Keep original if no resize happened and re-encoding turned out larger
-              if (!wasResized && outBlob.size >= item.file.size) {
-                item.newDimensions = `${origW}×${origH} px`;
-                resolve({ blob: item.file, name: item.file.name });
+        // Only px limit set, no KB/MB byte target
+        if (!targetBytes) {
+          if (onProgress) onProgress('กำลังย่อหน้า PDF ไม่เกิน ' + maxLongEdge + ' px...');
+          const pages = await renderPdfPagesAtCap(maxLongEdge);
+          const blob = await buildPdfFromCanvases(pages, 0.88);
+          const usedPx = pages[0] ? pages[0].pxLong : maxLongEdge;
+          freeCanvases(pages);
+
+          if (blob.size > item.file.size && maxLongEdge >= 3500) {
+            item.detailNote = numPages + ' หน้า';
+            return { blob: item.file, name: item.file.name };
+          }
+          item.detailNote = numPages + ' หน้า (~' + usedPx + 'px)';
+          return { blob: blob, name: baseName + '_compressed.pdf' };
+        }
+
+        // Target Bytes specified -> Start at High Print DPI (4000px for 1-5 pages, 3000px for 6-15 pages)
+        let curCapPx = maxLongEdge;
+        if (!curCapPx) {
+          if (numPages <= 5) curCapPx = 4000;
+          else if (numPages <= 15) curCapPx = 3000;
+          else curCapPx = 2200;
+        }
+
+        let bestBlob = null;
+        let bestPx = curCapPx;
+        let fallbackBlob = null;
+
+        for (let tier = 0; tier < 7; tier++) {
+          if (onProgress) {
+            onProgress('เรนเดอร์ PDF ความละเอียดสูง (' + curCapPx + 'px) จูนให้ใกล้ ' + formatBytes(targetBytes) + '...');
+          }
+          const pages = await renderPdfPagesAtCap(curCapPx);
+          const actualPx = pages[0] ? pages[0].pxLong : curCapPx;
+
+          const maxQ = 0.99;
+          const minQ = 0.35;
+
+          const topBlob = await buildPdfFromCanvases(pages, maxQ);
+          if (topBlob.size <= targetBytes) {
+            bestBlob = topBlob;
+            bestPx = actualPx;
+            freeCanvases(pages);
+            break;
+          }
+
+          const floorBlob = await buildPdfFromCanvases(pages, minQ);
+          fallbackBlob = floorBlob;
+
+          if (floorBlob.size <= targetBytes) {
+            bestBlob = floorBlob;
+            bestPx = actualPx;
+            let low = minQ;
+            let high = maxQ;
+
+            // 8-Step Binary Search on JPEG quality
+            for (let step = 0; step < 8; step++) {
+              const mid = (low + high) / 2;
+              if (onProgress) {
+                onProgress('จูนความคมชัด PDF รอบ ' + (step + 1) + '/8 ให้ใกล้ ' + formatBytes(targetBytes) + '...');
+              }
+              const cand = await buildPdfFromCanvases(pages, mid);
+              if (cand.size <= targetBytes) {
+                if (!bestBlob || cand.size >= bestBlob.size) {
+                  bestBlob = cand;
+                }
+                low = mid;
+              } else {
+                high = mid;
+              }
+            }
+            freeCanvases(pages);
+            break;
+          }
+
+          freeCanvases(pages);
+          curCapPx = Math.max(460, Math.round(curCapPx * 0.78));
+          if (curCapPx <= 460 && tier >= 4) {
+            const minPages = await renderPdfPagesAtCap(440);
+            const tinyBlob = await buildPdfFromCanvases(minPages, 0.18);
+            bestPx = minPages[0] ? minPages[0].pxLong : 440;
+            freeCanvases(minPages);
+            if (tinyBlob.size <= targetBytes) bestBlob = tinyBlob;
+            else fallbackBlob = tinyBlob;
+            break;
+          }
+        }
+
+        const finalBlob = bestBlob || fallbackBlob || item.file;
+        item.detailNote = numPages + ' หน้า (' + bestPx + 'px)';
+        return { blob: finalBlob, name: baseName + '_compressed.pdf' };
+      }
+
+      // =====================================================================
+      // 3. VIDEO METADATA & TRANSCODER (All browser-decodable videos -> Email MB Cap)
+      // =====================================================================
+      function probeVideoMeta(file) {
+        return new Promise(function (resolve, reject) {
+          const url = URL.createObjectURL(file);
+          const v = document.createElement('video');
+          v.preload = 'metadata';
+          v.src = url;
+          v.onloadedmetadata = function () {
+            const dur = (Number.isFinite(v.duration) && v.duration > 0) ? v.duration : 5;
+            const w = v.videoWidth || 1280;
+            const h = v.videoHeight || 720;
+            URL.revokeObjectURL(url);
+            resolve({ duration: dur, width: w, height: h });
+          };
+          v.onerror = function () {
+            URL.revokeObjectURL(url);
+            reject(new Error('เบราว์เซอร์ไม่สามารถเปิดอ่านไฟล์วิดีโอสกุลนี้ได้'));
+          };
+        });
+      }
+
+      function chooseVideoEdgeForBitrate(videoBps, origLong) {
+        let cap = 1920;
+        if (videoBps >= 2200000) cap = 1920;     // 1080p
+        else if (videoBps >= 950000) cap = 1280; // 720p
+        else if (videoBps >= 420000) cap = 854;  // 480p
+        else cap = 640;                          // 360p
+        return Math.min(origLong, cap);
+      }
+
+      function recordCompressedVideoPass(file, videoBps, audioBps, maxEdgeCap, onProgressPct) {
+        return new Promise(function (resolve, reject) {
+          const url = URL.createObjectURL(file);
+          const video = document.createElement('video');
+          video.src = url;
+          video.playsInline = true;
+          video.preload = 'auto';
+
+          let audioCtx = null;
+          function cleanup() {
+            URL.revokeObjectURL(url);
+            if (audioCtx && audioCtx.state !== 'closed') {
+              audioCtx.close().catch(function () {});
+            }
+          }
+
+          video.onerror = function () {
+            cleanup();
+            reject(new Error('ไม่สามารถถอดรหัสภาพของไฟล์วิดีโอนี้บนเบราว์เซอร์ได้'));
+          };
+
+          video.onloadedmetadata = async function () {
+            try {
+              const origW = video.videoWidth || 1280;
+              const origH = video.videoHeight || 720;
+              const origLong = Math.max(origW, origH);
+
+              let outW = origW;
+              let outH = origH;
+              if (origLong > maxEdgeCap) {
+                const sc = maxEdgeCap / origLong;
+                outW = Math.max(2, Math.round((origW * sc) / 2) * 2);
+                outH = Math.max(2, Math.round((origH * sc) / 2) * 2);
+              } else {
+                outW = Math.max(2, Math.round(origW / 2) * 2);
+                outH = Math.max(2, Math.round(origH / 2) * 2);
+              }
+
+              const canvas = document.createElement('canvas');
+              canvas.width = outW;
+              canvas.height = outH;
+              const ctx = canvas.getContext('2d');
+
+              const stream = canvas.captureStream(24);
+
+              // Route audio silently into MediaStreamDestination without playing out loud
+              let capturedAudio = false;
+              try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (AudioCtx) {
+                  audioCtx = new AudioCtx();
+                  if (audioCtx.state === 'suspended') await audioCtx.resume();
+                  const srcNode = audioCtx.createMediaElementSource(video);
+                  const destNode = audioCtx.createMediaStreamDestination();
+                  srcNode.connect(destNode);
+                  const tracks = destNode.stream.getAudioTracks();
+                  if (tracks.length > 0) {
+                    tracks.forEach(function (t) { stream.addTrack(t); });
+                    capturedAudio = true;
+                  }
+                }
+              } catch (_) {
+                capturedAudio = false;
+              }
+
+              if (!capturedAudio) {
+                video.muted = true;
+              }
+
+              const candidates = [
+                'video/mp4;codecs=avc1,mp4a.40.2',
+                'video/mp4;codecs=avc1',
+                'video/mp4',
+                'video/webm;codecs=vp9,opus',
+                'video/webm;codecs=vp8,opus',
+                'video/webm'
+              ];
+              const chosenMime = candidates.find(function (m) {
+                return window.MediaRecorder && MediaRecorder.isTypeSupported(m);
+              }) || '';
+
+              if (!chosenMime) {
+                cleanup();
+                reject(new Error('เบราว์เซอร์นี้ไม่รองรับการบีบอัดวิดีโอ MediaRecorder'));
                 return;
               }
 
-              item.newDimensions = `${targetW}×${targetH} px`;
-              const baseName = item.file.name.replace(/\.[^/.]+$/, '');
-              resolve({
-                blob: outBlob,
-                name: `${baseName}_compressed${ext}`,
-              });
-            };
-
-            let animId = null;
-            const drawLoop = () => {
-              if (!video.paused && !video.ended) {
-                ctx.drawImage(video, 0, 0, targetW, targetH);
-                if (video.duration && Number.isFinite(video.duration) && onStatusUpdate) {
-                  const pct = Math.min(99, Math.round((video.currentTime / video.duration) * 100));
-                  onStatusUpdate(`กำลังย่อวิดีโอ ${pct}%`);
-                }
-                animId = requestAnimationFrame(drawLoop);
+              const recOpts = {
+                mimeType: chosenMime,
+                videoBitsPerSecond: videoBps
+              };
+              if (stream.getAudioTracks().length > 0 && audioBps > 0) {
+                recOpts.audioBitsPerSecond = audioBps;
               }
-            };
 
-            video.onended = () => {
-              if (animId) cancelAnimationFrame(animId);
-              if (recorder.state !== 'inactive') recorder.stop();
-            };
+              const chunks = [];
+              const recorder = new MediaRecorder(stream, recOpts);
 
-            recorder.start(250);
-            await video.play();
-            drawLoop();
-          } catch (err) {
-            cleanup();
-            reject(err);
-          }
-        };
-      });
-    }
+              recorder.ondataavailable = function (ev) {
+                if (ev.data && ev.data.size > 0) chunks.push(ev.data);
+              };
 
-    // =========================================================================
-    // BATCH EXECUTION + PASS 2 PROPORTIONAL UNZIPPED MB GUARD
-    // =========================================================================
-    processBtn.addEventListener('click', async () => {
-      if (state.isProcessing || state.items.length === 0) return;
+              recorder.onerror = function () {
+                cleanup();
+                reject(new Error('เกิดข้อผิดพลาดขณะบันทึกไฟล์วิดีโอที่ย่อแล้ว'));
+              };
 
-      hideAlert();
-      state.isProcessing = true;
-      renderSummaryAndButtons();
-      progressSection.classList.remove('hidden');
+              recorder.onstop = function () {
+                cleanup();
+                const isMp4 = chosenMime.indexOf('mp4') !== -1;
+                const ext = isMp4 ? '.mp4' : '.webm';
+                const blob = new Blob(chunks, { type: isMp4 ? 'video/mp4' : 'video/webm' });
+                resolve({ blob: blob, ext: ext, outW: outW, outH: outH });
+              };
 
-      const maxLongEdgeVal = parseInt(maxLongEdgeInput.value, 10);
-      const validMaxLongEdge = Number.isFinite(maxLongEdgeVal) && maxLongEdgeVal >= 64 ? maxLongEdgeVal : null;
+              let rafId = null;
+              function paintFrame() {
+                if (!video.paused && !video.ended) {
+                  ctx.drawImage(video, 0, 0, outW, outH);
+                  if (video.duration && Number.isFinite(video.duration) && onProgressPct) {
+                    const pct = Math.min(99, Math.round((video.currentTime / video.duration) * 100));
+                    onProgressPct(pct);
+                  }
+                  rafId = requestAnimationFrame(paintFrame);
+                }
+              }
 
-      const maxKbVal = parseFloat(maxFileKbInput.value);
-      const validMaxBytesPerFile = Number.isFinite(maxKbVal) && maxKbVal > 0 ? maxKbVal * 1024 : null;
+              video.onended = function () {
+                if (rafId) cancelAnimationFrame(rafId);
+                if (recorder.state !== 'inactive') recorder.stop();
+              };
 
-      const maxTotalMbVal = parseFloat(maxTotalMbInput.value);
-      const validTotalLimitBytes = Number.isFinite(maxTotalMbVal) && maxTotalMbVal > 0 ? maxTotalMbVal * 1024 * 1024 : null;
-
-      const formatPref = imageFormatSelect.value;
-      const totalCount = state.items.length;
-
-      // Pass 1: Process every queued item
-      for (let i = 0; i < totalCount; i++) {
-        const item = state.items[i];
-        if (item.outputUrl) {
-          URL.revokeObjectURL(item.outputUrl);
-          item.outputUrl = null;
-        }
-        item.status = 'processing';
-        item.statusText = 'กำลังย่อ...';
-        renderQueue();
-
-        const pct = Math.round((i / totalCount) * 100);
-        progressLabel.textContent = `กำลังประมวลผลไฟล์ ${i + 1}/${totalCount}: ${item.file.name}`;
-        progressPercent.textContent = `${pct}%`;
-        progressBar.style.width = `${pct}%`;
-
-        try {
-          let result;
-          if (item.category === 'image') {
-            result = await processImageItem(item, validMaxLongEdge, validMaxBytesPerFile, formatPref);
-          } else if (item.category === 'pdf') {
-            result = await processPdfItem(item, validMaxLongEdge, validMaxBytesPerFile);
-          } else {
-            result = await processVideoItem(item, validMaxLongEdge, (videoMsg) => {
-              item.statusText = videoMsg;
-              progressLabel.textContent = `ไฟล์ ${i + 1}/${totalCount} (${item.file.name}): ${videoMsg}`;
-              renderQueue();
-            });
-          }
-
-          item.outputBlob = result.blob;
-          item.outputName = result.name;
-          if (item.category === 'image') {
-            item.outputUrl = URL.createObjectURL(result.blob);
-          }
-          item.status = 'done';
-          item.statusText = 'เสร็จสิ้น';
-        } catch (err) {
-          item.status = 'error';
-          item.statusText = 'ไม่สำเร็จ';
-          showAlert(
-            'warn',
-            `ประมวลผลไฟล์ไม่สำเร็จ (${item.file.name})`,
-            err && err.message ? err.message : 'เกิดข้อผิดพลาดระหว่างประมวลผลไฟล์นี้'
-          );
-        }
-
-        renderQueue();
-        renderSummaryAndButtons();
+              recorder.start(250);
+              await video.play();
+              paintFrame();
+            } catch (err) {
+              cleanup();
+              reject(err);
+            }
+          };
+        });
       }
 
-      // Pass 2: Enforce Total Batch Limit (MB) strictly on UNZIPPED sum
-      if (validTotalLimitBytes !== null) {
-        const firstPassSum = getUnzippedProcessedBytes();
+      async function compressVideoToBudget(item, meta, budgetBytes, onStatus) {
+        // If already within budgetBytes, keep original crisp video untouched!
+        if (budgetBytes && item.file.size <= budgetBytes) {
+          item.detailNote = meta.width + '×' + meta.height + ' px (' + meta.duration.toFixed(1) + 's • ไม่เกินเพดาน)';
+          return { blob: item.file, name: item.file.name };
+        }
 
-        if (firstPassSum > validTotalLimitBytes) {
-          const fixedVideoBytes = state.items
-            .filter((it) => it.status === 'done' && it.category === 'video' && it.outputBlob)
-            .reduce((s, it) => s + it.outputBlob.size, 0);
+        const origLong = Math.max(meta.width, meta.height);
+        let videoBps = 1500000;
+        let audioBps = 96000;
+        let edgeCap = Math.min(origLong, 1280);
 
-          const adjustableItems = state.items.filter(
-            (it) => it.status === 'done' && (it.category === 'image' || it.category === 'pdf') && it.outputBlob
-          );
+        if (budgetBytes) {
+          // 90% safety margin so container overhead never pushes clip above budgetBytes
+          const totalBits = budgetBytes * 8 * 0.90;
+          const totalBps = Math.floor(totalBits / Math.max(0.5, meta.duration));
 
-          const remainingBudget = validTotalLimitBytes - fixedVideoBytes;
+          if (totalBps >= 550000) audioBps = 96000;
+          else if (totalBps >= 280000) audioBps = 64000;
+          else audioBps = 48000;
 
-          if (adjustableItems.length > 0 && remainingBudget > 40 * 1024) {
-            const currentAdjSum = adjustableItems.reduce((s, it) => s + it.outputBlob.size, 0);
-            const scaleRatio = (remainingBudget / currentAdjSum) * 0.92;
+          videoBps = Math.max(95000, totalBps - audioBps);
+          edgeCap = chooseVideoEdgeForBitrate(videoBps, origLong);
+        } else {
+          // Blank MB field: only compress videos larger than 25 MB at balanced 720p ~1.5 Mbps
+          if (item.file.size <= 25 * 1024 * 1024) {
+            item.detailNote = meta.width + '×' + meta.height + ' px (' + meta.duration.toFixed(1) + 's)';
+            return { blob: item.file, name: item.file.name };
+          }
+        }
 
-            progressLabel.textContent = `ยอดรวมเกิน ${maxTotalMbVal} MB — กำลังบีบอัดรูป/PDF รอบสองตามสัดส่วนให้อัตโนมัติ...`;
-            progressBar.style.width = '92%';
-            progressPercent.textContent = '92%';
+        const labelCap = budgetBytes ? formatBytes(budgetBytes) : 'สมดุล 720p';
+        let pass = await recordCompressedVideoPass(item.file, videoBps, audioBps, edgeCap, function (pct) {
+          if (onStatus) onStatus('บีบอัดวิดีโอให้อยู่ในงบ ' + labelCap + ' (' + pct + '%)');
+        });
 
-            for (const adjItem of adjustableItems) {
-              const targetItemBytes = Math.max(16 * 1024, Math.floor(adjItem.outputBlob.size * scaleRatio));
-              adjItem.status = 'processing';
-              adjItem.statusText = 'คุมงบรวม...';
+        // Automatic second pass if encoder slightly overshot the allocated budgetBytes
+        if (budgetBytes && pass.blob.size > budgetBytes) {
+          const adjustFactor = (budgetBytes / pass.blob.size) * 0.87;
+          const retryVideoBps = Math.max(80000, Math.floor(videoBps * adjustFactor));
+          const retryAudioBps = retryVideoBps < 200000 ? 48000 : audioBps;
+          const retryEdge = chooseVideoEdgeForBitrate(retryVideoBps, pass.outW);
+
+          pass = await recordCompressedVideoPass(item.file, retryVideoBps, retryAudioBps, retryEdge, function (pct) {
+            if (onStatus) onStatus('จูนขนาดวิดีโอซ้ำให้ไม่เกิน ' + labelCap + ' แน่นอน (' + pct + '%)');
+          });
+        }
+
+        if (!budgetBytes && pass.blob.size >= item.file.size) {
+          item.detailNote = meta.width + '×' + meta.height + ' px';
+          return { blob: item.file, name: item.file.name };
+        }
+
+        const baseName = item.file.name.replace(/\.[^/.]+$/, '');
+        item.detailNote = pass.outW + '×' + pass.outH + ' px (' + meta.duration.toFixed(1) + 's)';
+        return {
+          blob: pass.blob,
+          name: baseName + '_compressed' + pass.ext
+        };
+      }
+
+      // =====================================================================
+      // MASTER BATCH PIPELINE (Smart Combined Email MB Allocation!)
+      // =====================================================================
+      processAllBtn.addEventListener('click', async function () {
+        if (state.isProcessing || state.items.length === 0) return;
+
+        hideAlert();
+        state.isProcessing = true;
+        updateSummaryAndButtons();
+        progressWrap.classList.add('show');
+
+        const pxVal = parseInt(maxPxInput.value, 10);
+        const maxLongEdge = (Number.isFinite(pxVal) && pxVal >= 64) ? pxVal : null;
+
+        const kbVal = parseFloat(maxKbInput.value);
+        const maxBytesPerDocImg = (Number.isFinite(kbVal) && kbVal > 0) ? kbVal * 1024 : null;
+
+        const totalMbVal = parseFloat(maxTotalMbInput.value);
+        const totalCapBytes = (Number.isFinite(totalMbVal) && totalMbVal > 0)
+          ? Math.floor(totalMbVal * 1024 * 1024)
+          : null;
+
+        const formatPref = formatSelect.value;
+
+        // Clean previous output URLs
+        state.items.forEach(function (it) {
+          if (it.outputUrl) {
+            URL.revokeObjectURL(it.outputUrl);
+            it.outputUrl = null;
+          }
+          it.outputBlob = null;
+          it.status = 'waiting';
+          it.statusText = 'รอคิว...';
+        });
+        renderQueue();
+
+        const docImgItems = state.items.filter(function (it) { return it.category === 'image' || it.category === 'pdf'; });
+        const videoItems = state.items.filter(function (it) { return it.category === 'video'; });
+        const totalCount = state.items.length;
+        let completedSteps = 0;
+
+        function setGlobalProgress(text, fraction) {
+          const pct = Math.min(100, Math.max(0, Math.round(fraction * 100)));
+          progressText.textContent = text;
+          progressPct.textContent = pct + '%';
+          progressFill.style.width = pct + '%';
+        }
+
+        // STEP A: Process all Images & PDFs first
+        for (let i = 0; i < docImgItems.length; i++) {
+          const item = docImgItems[i];
+          item.status = 'processing';
+          item.statusText = 'กำลังประมวลผล...';
+          renderQueue();
+          setGlobalProgress('กำลังย่อไฟล์ ' + item.file.name, completedSteps / totalCount);
+
+          try {
+            const res = item.category === 'image'
+              ? await processImageFile(item, maxLongEdge, maxBytesPerDocImg, formatPref, function (msg) {
+                  item.statusText = msg;
+                  setGlobalProgress(item.file.name + ': ' + msg, (completedSteps + 0.5) / totalCount);
+                  renderQueue();
+                })
+              : await processPdfFile(item, maxLongEdge, maxBytesPerDocImg, function (msg) {
+                  item.statusText = msg;
+                  setGlobalProgress(item.file.name + ': ' + msg, (completedSteps + 0.5) / totalCount);
+                  renderQueue();
+                });
+
+            item.outputBlob = res.blob;
+            item.outputName = res.name;
+            item.outputUrl = URL.createObjectURL(res.blob);
+            item.status = 'done';
+            item.statusText = 'เสร็จสิ้น';
+          } catch (err) {
+            item.status = 'error';
+            item.statusText = 'ไม่สำเร็จ';
+            showAlert('warn', 'ประมวลผลไม่สำเร็จ: ' + item.file.name, err.message || 'เกิดข้อผิดพลาด');
+          }
+
+          completedSteps++;
+          renderQueue();
+          updateSummaryAndButtons();
+        }
+
+        // STEP B: If Total Combined MB is set, check if Images + PDFs exceeded budget
+        // (or took > 55% of total budget when videos are also present) and tighten proportionally!
+        if (totalCapBytes !== null && docImgItems.length > 0) {
+          const doneDocs = docImgItems.filter(function (it) { return it.status === 'done' && it.outputBlob; });
+          const currentDocSum = doneDocs.reduce(function (s, it) { return s + it.outputBlob.size; }, 0);
+
+          const maxAllowedForDocs = videoItems.length > 0
+            ? Math.floor(totalCapBytes * 0.55)
+            : totalCapBytes;
+
+          if (currentDocSum > maxAllowedForDocs && doneDocs.length > 0) {
+            const scaleRatio = (maxAllowedForDocs / currentDocSum) * 0.95;
+            for (let i = 0; i < doneDocs.length; i++) {
+              const dItem = doneDocs[i];
+              const itemCap = Math.max(18 * 1024, Math.floor(dItem.outputBlob.size * scaleRatio));
+              dItem.status = 'processing';
+              dItem.statusText = 'จัดสรรงบรวม MB...';
               renderQueue();
 
               try {
-                const reResult = adjItem.category === 'image'
-                  ? await processImageItem(adjItem, validMaxLongEdge, targetItemBytes, formatPref)
-                  : await processPdfItem(adjItem, validMaxLongEdge, targetItemBytes);
+                const reRes = dItem.category === 'image'
+                  ? await processImageFile(dItem, maxLongEdge, itemCap, formatPref)
+                  : await processPdfFile(dItem, maxLongEdge, itemCap);
 
-                if (adjItem.outputUrl) URL.revokeObjectURL(adjItem.outputUrl);
-                adjItem.outputBlob = reResult.blob;
-                adjItem.outputName = reResult.name;
-                if (adjItem.category === 'image') {
-                  adjItem.outputUrl = URL.createObjectURL(reResult.blob);
-                }
-                adjItem.status = 'done';
-                adjItem.statusText = 'เสร็จสิ้น (คุมงบรวม)';
+                if (dItem.outputUrl) URL.revokeObjectURL(dItem.outputUrl);
+                dItem.outputBlob = reRes.blob;
+                dItem.outputName = reRes.name;
+                dItem.outputUrl = URL.createObjectURL(reRes.blob);
+                dItem.status = 'done';
+                dItem.statusText = 'เสร็จสิ้น (คุมงบ MB)';
               } catch (_) {
-                adjItem.status = 'done';
-                adjItem.statusText = 'เสร็จสิ้น';
+                dItem.status = 'done';
+                dItem.statusText = 'เสร็จสิ้น';
               }
               renderQueue();
             }
           }
         }
-      }
 
-      progressPercent.textContent = '100%';
-      progressBar.style.width = '100%';
-      progressLabel.textContent = 'ประมวลผลครบทุกไฟล์เรียบร้อยแล้ว';
+        // STEP C: Smart Video Combined MB Budget Allocation (1 video gets full 25 MB; 5 videos share 25 MB by duration!)
+        if (videoItems.length > 0) {
+          const videoMetas = [];
+          let validVideos = [];
 
-      state.isProcessing = false;
-      renderQueue();
-      renderSummaryAndButtons();
+          for (let i = 0; i < videoItems.length; i++) {
+            const vItem = videoItems[i];
+            try {
+              const meta = await probeVideoMeta(vItem.file);
+              videoMetas.push({ item: vItem, meta: meta });
+              validVideos.push({ item: vItem, meta: meta });
+            } catch (err) {
+              vItem.status = 'error';
+              vItem.statusText = 'เปิดไฟล์ไม่ได้';
+              showAlert('warn', 'ไฟล์วิดีโอนี้เบราว์เซอร์ไม่รองรับ: ' + vItem.file.name, err.message);
+              completedSteps++;
+              renderQueue();
+            }
+          }
 
-      const finalUnzippedBytes = getUnzippedProcessedBytes();
-      const finalMbStr = formatMB(finalUnzippedBytes);
+          if (validVideos.length > 0) {
+            const usedByDocsBytes = docImgItems
+              .filter(function (it) { return it.status === 'done' && it.outputBlob; })
+              .reduce(function (s, it) { return s + it.outputBlob.size; }, 0);
 
-      if (validTotalLimitBytes !== null) {
-        if (finalUnzippedBytes <= validTotalLimitBytes) {
-          showAlert(
-            'success',
-            `ผ่านเกณฑ์รวมไม่เกิน ${maxTotalMbVal} MB เรียบร้อย!`,
-            `ขนาดไฟล์ผลลัพธ์แยกชิ้นรวมกันทั้งหมด = ${finalMbStr} MB (ไม่นับขนาด ZIP) กด "ดาวน์โหลดแยกทีละไฟล์ทั้งหมด" เพื่อส่งแนบแยกชิ้นได้ทันทีครับ`
-          );
-        } else {
-          showAlert(
-            'warn',
-            `ขนาดไฟล์แยกชิ้นรวมกัน (${finalMbStr} MB) ยังเกินเพดาน ${maxTotalMbVal} MB`,
-            `บีบอัดรอบสองเต็มพิกัดแล้วแต่จำนวนไฟล์หรือคลิปวิดีโอยังเกิน ${maxTotalMbVal} MB แนะนำให้แบ่งส่งเป็น 2 รอบครับ`
-          );
+            const remainingVideoPoolBytes = totalCapBytes !== null
+              ? Math.max(512 * 1024, totalCapBytes - usedByDocsBytes)
+              : null;
+
+            const originalVideoSumBytes = validVideos.reduce(function (s, v) { return s + v.item.file.size; }, 0);
+
+            // Fast path: If Total MB is set and ALL original videos combined ALREADY fit inside remainingVideoPoolBytes -> keep 100% untouched!
+            if (remainingVideoPoolBytes !== null && originalVideoSumBytes <= remainingVideoPoolBytes) {
+              validVideos.forEach(function (entry) {
+                const vItem = entry.item;
+                vItem.outputBlob = vItem.file;
+                vItem.outputName = vItem.file.name;
+                vItem.outputUrl = URL.createObjectURL(vItem.file);
+                vItem.detailNote = entry.meta.width + '×' + entry.meta.height + ' px (รวมกันไม่เกินเพดาน คงต้นฉบับชัด 100%)';
+                vItem.status = 'done';
+                vItem.statusText = 'เสร็จสิ้น';
+                completedSteps++;
+              });
+              renderQueue();
+              updateSummaryAndButtons();
+            } else {
+              // Allocate video pool across clips proportionally by duration!
+              // 1 video + 25 MB -> gets 100% of 25 MB.
+              // 5 videos + 25 MB -> shared by duration so sum of all 5 <= 25 MB!
+              const totalDuration = validVideos.reduce(function (s, v) { return s + v.meta.duration; }, 0) || 1;
+              let remainingPoolDynamic = remainingVideoPoolBytes;
+              let remainingDurationDynamic = totalDuration;
+
+              for (let i = 0; i < validVideos.length; i++) {
+                const vItem = validVideos[i].item;
+                const vMeta = validVideos[i].meta;
+
+                let clipBudgetBytes = null;
+                if (remainingPoolDynamic !== null) {
+                  const shareRatio = vMeta.duration / Math.max(0.1, remainingDurationDynamic);
+                  // Slight 98% cushion so rounding never exceeds totalCapBytes
+                  clipBudgetBytes = Math.max(256 * 1024, Math.floor(remainingPoolDynamic * shareRatio * 0.985));
+                }
+
+                vItem.status = 'processing';
+                vItem.statusText = 'กำลังบีบอัดวิดีโอ...';
+                renderQueue();
+
+                try {
+                  const vRes = await compressVideoToBudget(vItem, vMeta, clipBudgetBytes, function (msg) {
+                    vItem.statusText = msg;
+                    setGlobalProgress(vItem.file.name + ': ' + msg, (completedSteps + 0.5) / totalCount);
+                    renderQueue();
+                  });
+
+                  vItem.outputBlob = vRes.blob;
+                  vItem.outputName = vRes.name;
+                  vItem.outputUrl = URL.createObjectURL(vRes.blob);
+                  vItem.status = 'done';
+                  vItem.statusText = 'เสร็จสิ้น';
+
+                  // Deduct actual output size so subsequent clips utilize exact remaining room!
+                  if (remainingPoolDynamic !== null) {
+                    remainingPoolDynamic = Math.max(256 * 1024, remainingPoolDynamic - vRes.blob.size);
+                    remainingDurationDynamic = Math.max(0.1, remainingDurationDynamic - vMeta.duration);
+                  }
+                } catch (err) {
+                  vItem.status = 'error';
+                  vItem.statusText = 'ไม่สำเร็จ';
+                  showAlert('warn', 'บีบอัดวิดีโอไม่สำเร็จ: ' + vItem.file.name, err.message || 'เกิดข้อผิดพลาด');
+                }
+
+                completedSteps++;
+                renderQueue();
+                updateSummaryAndButtons();
+              }
+            }
+          }
         }
-      } else {
-        showAlert(
-          'success',
-          'ประมวลผลเสร็จสมบูรณ์',
-          `ขนาดไฟล์หลังย่อรวมทั้งหมด (ไม่นับ ZIP) = ${finalMbStr} MB พร้อมดาวน์โหลดใช้งานได้เลยครับ`
-        );
-      }
-    });
 
-    // Staggered Individual Download of All Processed Files
-    downloadIndividualAllBtn.addEventListener('click', async () => {
-      const doneItems = state.items.filter((i) => i.status === 'done' && i.outputBlob);
-      if (doneItems.length === 0) return;
+        setGlobalProgress('ประมวลผลครบทุกไฟล์เรียบร้อยแล้ว', 1);
+        state.isProcessing = false;
+        updateSummaryAndButtons();
+      });
 
-      downloadIndividualAllBtn.disabled = true;
-      const origHtml = downloadIndividualAllBtn.innerHTML;
-      downloadIndividualAllBtn.textContent = `กำลังทยอยดาวน์โหลด ${doneItems.length} ไฟล์...`;
+      // =====================================================================
+      // DOWNLOAD HANDLERS (Separate Individual Files & Combined ZIP)
+      // =====================================================================
+      downloadSeparateBtn.addEventListener('click', async function () {
+        const doneItems = state.items.filter(function (it) { return it.status === 'done' && it.outputUrl; });
+        if (doneItems.length === 0) return;
 
-      for (let i = 0; i < doneItems.length; i++) {
-        const item = doneItems[i];
-        triggerBlobDownload(item.outputBlob, item.outputName || item.file.name);
-        await new Promise((r) => setTimeout(r, 300));
-      }
+        for (let i = 0; i < doneItems.length; i++) {
+          const item = doneItems[i];
+          const a = document.createElement('a');
+          a.href = item.outputUrl;
+          a.download = item.outputName || item.file.name;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          await new Promise(function (r) { setTimeout(r, 280); });
+        }
+      });
 
-      downloadIndividualAllBtn.innerHTML = origHtml;
-      renderSummaryAndButtons();
-    });
+      downloadZipBtn.addEventListener('click', async function () {
+        const doneItems = state.items.filter(function (it) { return it.status === 'done' && it.outputBlob; });
+        if (doneItems.length === 0 || !window.JSZip) return;
 
-    // Download All as ZIP via JSZip
-    downloadZipBtn.addEventListener('click', async () => {
-      const doneItems = state.items.filter((i) => i.status === 'done' && i.outputBlob);
-      if (doneItems.length === 0 || !window.JSZip) return;
-
-      const origHtml = downloadZipBtn.innerHTML;
-      try {
         downloadZipBtn.disabled = true;
+        const origLabel = downloadZipBtn.textContent;
         downloadZipBtn.textContent = 'กำลังสร้างไฟล์ ZIP...';
 
-        const zip = new window.JSZip();
-        const usedNames = new Set();
+        try {
+          const zip = new window.JSZip();
+          const usedNames = {};
 
-        for (const item of doneItems) {
-          let fileName = item.outputName || item.file.name;
-          if (usedNames.has(fileName)) {
-            const dot = fileName.lastIndexOf('.');
-            const stem = dot > 0 ? fileName.slice(0, dot) : fileName;
-            const ext = dot > 0 ? fileName.slice(dot) : '';
-            let n = 2;
-            while (usedNames.has(`${stem}_${n}${ext}`)) n += 1;
-            fileName = `${stem}_${n}${ext}`;
-          }
-          usedNames.add(fileName);
-          zip.file(fileName, item.outputBlob);
+          doneItems.forEach(function (item) {
+            let finalName = item.outputName || item.file.name;
+            if (usedNames[finalName]) {
+              const dot = finalName.lastIndexOf('.');
+              const base = dot !== -1 ? finalName.slice(0, dot) : finalName;
+              const ext = dot !== -1 ? finalName.slice(dot) : '';
+              finalName = base + '_' + usedNames[finalName] + ext;
+              usedNames[item.outputName || item.file.name]++;
+            } else {
+              usedNames[finalName] = 1;
+            }
+            zip.file(finalName, item.outputBlob);
+          });
+
+          const zipBlob = await zip.generateAsync({ type: 'blob' });
+          const zipUrl = URL.createObjectURL(zipBlob);
+          const a = document.createElement('a');
+          a.href = zipUrl;
+          a.download = 'compressed_files_' + Date.now() + '.zip';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function () { URL.revokeObjectURL(zipUrl); }, 3000);
+        } catch (err) {
+          showAlert('warn', 'สร้างไฟล์ ZIP ไม่สำเร็จ', err.message || 'กรุณาลองกดดาวน์โหลดแยกทีละไฟล์แทนครับ');
+        } finally {
+          downloadZipBtn.textContent = origLabel;
+          updateSummaryAndButtons();
         }
+      });
 
-        const zipBlob = await zip.generateAsync({ type: 'blob' });
-        triggerBlobDownload(zipBlob, `resized_batch_${new Date().toISOString().slice(0, 10)}.zip`);
-      } catch (err) {
-        showAlert('error', 'สร้างไฟล์ ZIP ไม่สำเร็จ', err && err.message ? err.message : 'เกิดข้อผิดพลาดระหว่างสร้างไฟล์ ZIP');
-      } finally {
-        downloadZipBtn.innerHTML = origHtml;
-        renderSummaryAndButtons();
+      // =====================================================================
+      // BOTTOM RESET BUTTONS (Keep Toggles & Custom Numbers vs Full Reset)
+      // =====================================================================
+      function clearQueueKeepSettings() {
+        if (state.isProcessing) {
+          showAlert('warn', 'กำลังประมวลผลอยู่', 'กรุณารอให้ไฟล์ชุดปัจจุบันทำงานเสร็จก่อนเริ่มงานใหม่ครับ');
+          return;
+        }
+        state.items.forEach(function (it) {
+          if (it.previewUrl) URL.revokeObjectURL(it.previewUrl);
+          if (it.outputUrl) URL.revokeObjectURL(it.outputUrl);
+        });
+        state.items = [];
+        progressWrap.classList.remove('show');
+        progressFill.style.width = '0%';
+        renderQueue();
+        updateSummaryAndButtons();
+        document.getElementById('topAnchor').scrollIntoView({ behavior: 'smooth' });
+        showAlert('success', 'พร้อมเริ่มงานชุดใหม่แล้ว', 'ล้างไฟล์เดิมเรียบร้อย โดยยังคงสวิตช์และตัวเลขที่คุณตั้งไว้เหมือนเดิมครับ');
       }
-    });
 
-    // Helper: Clear only files & memory, leaving switches and custom numbers untouched
-    function clearQueueFilesInternal() {
-      for (const item of state.items) {
-        revokeItemUrls(item);
-      }
-      state.items = [];
-      fileInput.value = '';
+      startNewJobBtn.addEventListener('click', clearQueueKeepSettings);
 
-      progressSection.classList.add('hidden');
-      progressBar.style.width = '0%';
-      progressPercent.textContent = '0%';
-      progressLabel.textContent = 'กำลังเตรียมประมวลผล...';
+      fullResetBottomBtn.addEventListener('click', function () {
+        if (state.isProcessing) return;
+        clearQueueKeepSettings();
+        resetSettingsOnly();
+        showAlert('info', 'รีเซ็ตทั้งหมดเรียบร้อย', 'ล้างทั้งคิวไฟล์เดิมและค่าตัวเลขที่ตั้งไว้ทั้งหมดกลับเป็นค่าเริ่มต้นแล้วครับ');
+      });
 
+      // Initial render
+      updateToggleVisuals();
       renderQueue();
-      renderSummaryAndButtons();
-    }
-
-    // Bottom "เริ่มงานใหม่ (ล้างไฟล์เดิม คงค่าที่ติ๊กไว้)" Button
-    startNewBatchBtn.addEventListener('click', () => {
-      if (state.isProcessing) return;
-      clearQueueFilesInternal();
-      showAlert(
-        'info',
-        'เริ่มงานใหม่เรียบร้อย (คงสวิตช์และค่าที่ตั้งไว้เดิม)',
-        'ล้างไฟล์ชุดเก่าและคืนหน่วยความจำ RAM แล้ว ลากไฟล์ชุดใหม่มาวางได้เลยโดยไม่ต้องตั้งค่าใหม่ครับ'
-      );
-      pageTopHeader.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
-
-    // Initial Render
-    syncToggleSwitchVisuals();
-    renderQueue();
-    renderSummaryAndButtons();
+      updateSummaryAndButtons();
+    })();
   </script>
 </body>
 </html>

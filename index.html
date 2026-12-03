@@ -73,10 +73,10 @@
         </div>
         <div>
           <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
-            ย่อขนาด &amp; บีบอัดรูปภาพและ PDF แบบกลุ่ม
+            ย่อขนาด &amp; บีบอัดรูปภาพ PDF และวิดีโอสั้นแบบกลุ่ม
           </h1>
           <p class="text-xs sm:text-sm text-slate-500">
-            รองรับ 100–200+ ไฟล์ต่อครั้ง • เลือกค่าเองได้ • ค่าเริ่มต้นไฟล์รูปภาพปลายทางคือ <span class="font-semibold text-indigo-600">JPEG (.jpg)</span>
+            รองรับ 100–200+ ไฟล์ต่อครั้ง • เลือกค่าเองได้ • รูปภาพเริ่มต้นเป็น <span class="font-semibold text-indigo-600">JPEG (.jpg)</span> • วิดีโอรองรับเฉพาะคลิปสั้น/ไฟล์เบา (.mp4, .webm)
           </p>
         </div>
       </div>
@@ -110,10 +110,10 @@
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
         <div>
           <h2 class="text-base sm:text-lg font-semibold text-slate-900">
-            1. เลือกไฟล์รูปภาพและ PDF แบบกลุ่ม (100–200+ ไฟล์)
+            1. เลือกไฟล์รูปภาพ PDF และวิดีโอสั้นแบบกลุ่ม
           </h2>
           <p class="text-xs sm:text-sm text-slate-500">
-            รองรับ JPG/JPEG, PNG, WebP, GIF และ PDF • เว็บจะทยอยประมวลผลทีละไฟล์เพื่อลดการใช้หน่วยความจำ (RAM)
+            รูปภาพ (JPG/JPEG, PNG, WebP), เอกสาร (PDF) และวิดีโอสั้น/เบา (.mp4, .webm แนะนำไม่เกิน ~50–100 MB/ไฟล์) • ประมวลผลทีละไฟล์บนเครื่อง
           </p>
         </div>
         <div id="selectionSummary" class="text-xs sm:text-sm font-medium text-indigo-700 bg-indigo-50 px-3 py-1.5 rounded-xl self-start sm:self-auto">
@@ -126,14 +126,14 @@
         id="dropZone"
         role="button"
         tabindex="0"
-        aria-label="พื้นที่วางหรือเลือกไฟล์รูปภาพและ PDF"
+        aria-label="พื้นที่วางหรือเลือกไฟล์รูปภาพ PDF และวิดีโอ"
         class="border-2 border-dashed border-slate-300 hover:border-indigo-500 focus:border-indigo-500 focus:outline-none rounded-2xl bg-slate-50/70 hover:bg-indigo-50/40 transition-all p-6 sm:p-10 text-center cursor-pointer"
       >
         <input
           id="fileInput"
           type="file"
           multiple
-          accept="image/*,application/pdf,.pdf,.jpg,.jpeg,.png,.webp,.gif"
+          accept="image/*,application/pdf,video/mp4,video/webm,.pdf,.jpg,.jpeg,.png,.webp,.gif,.mp4,.webm"
           class="hidden"
         />
         <div class="mx-auto w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center mb-3">
@@ -142,11 +142,23 @@
           </svg>
         </div>
         <p class="text-sm sm:text-base font-semibold text-slate-800">
-          ลากไฟล์รูปภาพและ PDF มาวางที่นี่ หรือ <span class="text-indigo-600 underline">คลิกเพื่อเลือกหลายไฟล์พร้อมกัน</span>
+          ลากไฟล์รูปภาพ PDF หรือวิดีโอสั้นมาวางที่นี่ หรือ <span class="text-indigo-600 underline">คลิกเพื่อเลือกหลายไฟล์พร้อมกัน</span>
         </p>
         <p class="text-xs text-slate-500 mt-1.5">
-          Tip: เลือกไฟล์พร้อมกันได้ทีเดียวหลายร้อยไฟล์ ระบบจะค่อย ๆ ทำทีละไฟล์ไม่ให้เครื่องค้าง
+          คำแนะนำ: วิดีโอ (.mp4, .webm) ควรเป็นคลิปสั้นและขนาดไม่ใหญ่ (แนะนำไม่เกิน ~50–100 MB ต่อไฟล์) เพื่อลดโอกาสเบราว์เซอร์ค้างหรือใช้แรมเกิน
         </p>
+      </div>
+
+      <!-- Concise Usage Guidelines & Supported Formats Note -->
+      <div class="mt-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs text-slate-600 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <span class="font-semibold text-slate-800">นามสกุลที่รองรับ:</span>
+          รูปภาพ (.jpg, .jpeg, .png, .webp), เอกสาร (.pdf), วิดีโอสั้น (.mp4, .webm)
+        </div>
+        <div>
+          <span class="font-semibold text-slate-800">คำแนะนำขนาด:</span>
+          วิดีโอแนะนำสั้น/ไม่เกิน ~50–100 MB ต่อไฟล์ • ทำในเครื่อง 100% (ไฟล์วิดีโอยาว/ใหญ่มากควรใช้โปรแกรมบนเครื่อง)
+        </div>
       </div>
 
       <!-- Quick Action Bar for Selected Files -->
@@ -198,10 +210,37 @@
         <div class="p-4 rounded-2xl bg-sky-50/70 border border-sky-200/90">
           <div class="flex items-center justify-between gap-2 mb-1.5">
             <label for="maxLongEdgeInput" class="text-sm font-semibold text-sky-950">
-              จำกัดด้านยาวต่อรูป (px)
+              จำกัดด้านยาวสูงสุด (px)
             </label>
             <span class="text-[11px] font-semibold text-sky-700 bg-white px-2 py-0.5 rounded-md border border-sky-200">
-              เฉพาะรูปภาพ
+              รูปภาพ &amp; วิดีโอ
+            </span>
+          </div>
+          <div class="relative">
+            <input
+              id="maxLongEdgeInput"
+              type="number"
+              min="50"
+              max="20000"
+              step="1"
+              placeholder="เช่น 3500 หรือ 1280"
+              class="w-full rounded-xl border border-sky-200 bg-white px-3.5 py-2.5 pr-12 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:border-sky-600 focus:ring-2 focus:ring-sky-500/20 focus:outline-none"
+            />
+            <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-sky-600">px</span>
+          </div>
+          <p class="text-xs text-sky-900/80 mt-1.5">
+            ย่อด้านยาวของรูปหรือวิดีโอ (เช่น <span class="font-semibold text-sky-950">3500</span> รูป / <span class="font-semibold text-sky-950">1280</span> วิดีโอ) คงสัดส่วนเดิม เว้นว่างได้
+          </p>
+        </div>
+
+        <!-- Card 2: Max File Size per File (Teal / Emerald Theme) -->
+        <div class="p-4 rounded-2xl bg-teal-50/75 border border-teal-200/90">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <label for="maxFileKbInput" class="text-sm font-semibold text-teal-950">
+              จำกัดขนาดต่อไฟล์ (KB)
+            </label>
+            <span class="text-[11px] font-semibold text-teal-700 bg-white px-2 py-0.5 rounded-md border border-teal-200">
+              รูป, PDF &amp; วิดีโอ
             </span>
           </div>
           <div class="relative">
@@ -349,6 +388,7 @@
           <li>หาก PDF มีขนาดไม่เกินเพดาน KB ที่ตั้งไว้แล้ว ระบบจะคืนไฟล์ PDF ต้นฉบับให้ทันที</li>
           <li>หากต้องย่อ PDF ระบบจะบีบอัดรูปภาพที่ฝังอยู่ภายในหน้าเอกสารให้เล็กลง โดยคงขนาดหน้ากระดาษ (เช่น A4 คงเป็น A4), จำนวนหน้า, ตัวอักษร และเส้นเวกเตอร์เดิมไว้</li>
           <li>หากตั้งเพดานต่ำมาก (เช่น 90 KB สำหรับ PDF หลายหน้า) จนทำไม่ได้ที่คุณภาพที่เลือก ให้เว็บแจ้งขนาดจริงที่ทำได้เพื่อประกอบการตัดสินใจ</li>
+          <li><span class="font-semibold">วิดีโอ (.mp4, .webm):</span> รองรับเฉพาะคลิปสั้น/ขนาดไม่ใหญ่ (แนะนำไม่เกิน ~50–100 MB) ย่อขนาดและบีบอัดในเบราว์เซอร์; หากเบราว์เซอร์ไม่รองรับการบันทึก/เข้ารหัสหรือคลิปยาวเกินไป ระบบจะแจ้งเตือนและคืนไฟล์ต้นฉบับอย่างปลอดภัย</li>
         </ul>
       </div>
 
@@ -547,7 +587,7 @@
         ทำงานแบบ Client-side เต็มรูปแบบในเบราว์เซอร์ของผู้ใช้งานแต่ละคน (ตั้งค่าแยกกันได้ตามเครื่องของแต่ละคน)
       </div>
       <div>
-        รองรับรูปภาพ (JPG, PNG, WebP, GIF) และเอกสาร PDF
+        รองรับรูปภาพ (JPG, PNG, WebP), เอกสาร PDF และวิดีโอสั้น (.mp4, .webm)
       </div>
     </div>
   </footer>
@@ -715,6 +755,11 @@
       return /\.(jpe?g|png|webp|gif|bmp)$/i.test(file.name);
     }
 
+    function isVideoFile(file) {
+      if (file.type && file.type.startsWith('video/')) return true;
+      return /\.(mp4|webm)$/i.test(file.name);
+    }
+
     // --- Helper: Extension from MIME ---
     function mimeToExt(mime) {
       switch (mime) {
@@ -763,19 +808,25 @@
 
     function addFilesToSelection(fileList) {
       if (!fileList || fileList.length === 0) return;
-      const incoming = Array.from(fileList).filter((f) => isImageFile(f) || isPdfFile(f));
+      const incoming = Array.from(fileList).filter((f) => isImageFile(f) || isPdfFile(f) || isVideoFile(f));
       const skippedCount = fileList.length - incoming.length;
 
       if (incoming.length > 0) {
         appState.selectedFiles = appState.selectedFiles.concat(incoming);
         updateSelectedSummary();
-        if (skippedCount > 0) {
-          showMessage('warn', `เพิ่มแล้ว ${incoming.length} ไฟล์ (ข้าม ${skippedCount} ไฟล์ที่ไม่ใช่รูปภาพหรือ PDF)`);
+        const largeVideos = incoming.filter((f) => isVideoFile(f) && f.size > 100 * 1024 * 1024);
+        if (largeVideos.length > 0) {
+          showMessage(
+            'warn',
+            `เพิ่มแล้ว ${incoming.length} ไฟล์ แต่มีวิดีโอขนาดเกิน 100 MB (${largeVideos.length} ไฟล์) — แนะนำใช้คลิปสั้น/ไฟล์เบากว่านี้เพื่อลดโอกาสเบราว์เซอร์ค้าง`
+          );
+        } else if (skippedCount > 0) {
+          showMessage('warn', `เพิ่มแล้ว ${incoming.length} ไฟล์ (ข้าม ${skippedCount} ไฟล์ที่ไม่ใช่รูปภาพ PDF หรือวิดีโอ .mp4/.webm)`);
         } else {
           showMessage('info', `เพิ่มไฟล์แล้ว ${incoming.length} ไฟล์ (รวมทั้งหมด ${appState.selectedFiles.length} ไฟล์)`);
         }
       } else {
-        showMessage('warn', 'ไม่พบไฟล์รูปภาพหรือ PDF ในรายการที่เลือก');
+        showMessage('warn', 'ไม่พบไฟล์รูปภาพ PDF หรือวิดีโอ (.mp4, .webm) ในรายการที่เลือก');
       }
     }
 
@@ -1402,6 +1453,263 @@
     }
 
     /**
+     * Process a short/lightweight video (.mp4, .webm) in the browser using
+     * HTMLVideoElement + Canvas + MediaRecorder with graceful fallback if unsupported
+     * or if the clip is too large/long for reliable browser encoding.
+     */
+    async function processVideoFile(file, rules) {
+      const softVideoLimitBytes = 100 * 1024 * 1024; // ~100 MB guideline for browser safety
+      const videoUrl = URL.createObjectURL(file);
+
+      const videoEl = document.createElement('video');
+      videoEl.src = videoUrl;
+      videoEl.muted = true;
+      videoEl.playsInline = true;
+      videoEl.preload = 'metadata';
+
+      try {
+        await new Promise((resolve, reject) => {
+          const onLoaded = () => {
+            cleanup();
+            resolve();
+          };
+          const onError = () => {
+            cleanup();
+            reject(new Error('ไม่สามารถอ่านข้อมูลเมตาของไฟล์วิดีโอได้'));
+          };
+          const cleanup = () => {
+            videoEl.removeEventListener('loadedmetadata', onLoaded);
+            videoEl.removeEventListener('error', onError);
+          };
+          videoEl.addEventListener('loadedmetadata', onLoaded);
+          videoEl.addEventListener('error', onError);
+        });
+
+        const origW = videoEl.videoWidth || 0;
+        const origH = videoEl.videoHeight || 0;
+        const durationSec = Number.isFinite(videoEl.duration) ? videoEl.duration : 0;
+        const origDimText =
+          origW > 0 && origH > 0
+            ? `${origW}×${origH} px${durationSec > 0 ? ` (${durationSec.toFixed(1)}s)` : ''}`
+            : 'วิดีโอ';
+
+        // Graceful guard if video is very large or very long in browser
+        if (file.size > softVideoLimitBytes || durationSec > 180) {
+          URL.revokeObjectURL(videoUrl);
+          return {
+            sourceFile: file,
+            fileName: file.name,
+            mimeType: file.type || 'video/mp4',
+            blob: file,
+            originalSize: file.size,
+            finalSize: file.size,
+            dimsBefore: origDimText,
+            dimsAfter: origDimText,
+            status: 'warn',
+            statusText:
+              'วิดีโอมีขนาดใหญ่หรือยาวเกินเกณฑ์แนะนำสำหรับเบราว์เซอร์ (แนะนำคลิปสั้นและไม่เกิน ~100 MB) คืนไฟล์ต้นฉบับเพื่อความปลอดภัย',
+          };
+        }
+
+        // If already within KB limit and no maxLongEdge resize required, keep original
+        const scaledDims = computeScaledDimensions(origW || 1280, origH || 720, rules.maxLongEdge);
+        const alreadyFitsKb = !rules.maxFileBytes || file.size <= rules.maxFileBytes;
+        if (alreadyFitsKb && !scaledDims.scaled) {
+          URL.revokeObjectURL(videoUrl);
+          return {
+            sourceFile: file,
+            fileName: file.name,
+            mimeType: file.type || 'video/mp4',
+            blob: file,
+            originalSize: file.size,
+            finalSize: file.size,
+            dimsBefore: origDimText,
+            dimsAfter: origDimText,
+            status: 'ok',
+            statusText: 'ขนาดและมิติวิดีโออยู่ในเกณฑ์แล้ว คืนไฟล์ต้นฉบับ',
+          };
+        }
+
+        // Check MediaRecorder + captureStream support
+        const supportsRecorder =
+          typeof window.MediaRecorder !== 'undefined' &&
+          typeof HTMLCanvasElement.prototype.captureStream === 'function';
+
+        if (!supportsRecorder || origW <= 0 || origH <= 0 || durationSec <= 0) {
+          URL.revokeObjectURL(videoUrl);
+          return {
+            sourceFile: file,
+            fileName: file.name,
+            mimeType: file.type || 'video/mp4',
+            blob: file,
+            originalSize: file.size,
+            finalSize: file.size,
+            dimsBefore: origDimText,
+            dimsAfter: origDimText,
+            status: 'warn',
+            statusText:
+              'เบราว์เซอร์นี้ไม่รองรับการเข้ารหัส/ย่อวิดีโอในเครื่องโดยตรง คืนไฟล์ต้นฉบับไว้ (แนะนำใช้โปรแกรมย่อวิดีโอบนเครื่อง)',
+          };
+        }
+
+        const candidateMimes = [
+          'video/webm;codecs=vp9,opus',
+          'video/webm;codecs=vp8,opus',
+          'video/webm',
+          'video/mp4',
+        ];
+        const chosenMime = candidateMimes.find((m) => MediaRecorder.isTypeSupported(m));
+        if (!chosenMime) {
+          URL.revokeObjectURL(videoUrl);
+          return {
+            sourceFile: file,
+            fileName: file.name,
+            mimeType: file.type || 'video/mp4',
+            blob: file,
+            originalSize: file.size,
+            finalSize: file.size,
+            dimsBefore: origDimText,
+            dimsAfter: origDimText,
+            status: 'warn',
+            statusText:
+              'ไม่พบตัวเข้ารหัสวิดีโอที่รองรับในเบราว์เซอร์นี้ คืนไฟล์ต้นฉบับไว้เพื่อความปลอดภัย',
+          };
+        }
+
+        // Compute target video bitrate if maxFileBytes is specified
+        let targetBitrate = 1_200_000; // ~1.2 Mbps default for lightweight web/document use
+        let outW = scaledDims.width;
+        let outH = scaledDims.height;
+
+        if (rules.maxFileBytes) {
+          // Leave ~12% container headroom; convert bytes to bits per second
+          const safeBits = Math.max(120_000, rules.maxFileBytes * 8 * 0.88);
+          targetBitrate = Math.min(targetBitrate, Math.max(150_000, Math.floor(safeBits / Math.max(1, durationSec))));
+
+          if (rules.overLimitMode === 'allow_downscale' && targetBitrate < 450_000) {
+            const extraScale = Math.max(0.5, Math.sqrt(targetBitrate / 500_000));
+            outW = Math.max(240, Math.round(outW * extraScale));
+            outH = Math.max(180, Math.round(outH * extraScale));
+          }
+        }
+
+        // Ensure even dimensions for codecs
+        outW = outW % 2 === 0 ? outW : outW - 1;
+        outH = outH % 2 === 0 ? outH : outH - 1;
+
+        const canvas = document.createElement('canvas');
+        canvas.width = outW;
+        canvas.height = outH;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          URL.revokeObjectURL(videoUrl);
+          throw new Error('ไม่สามารถสร้าง Canvas สำหรับย่อวิดีโอได้');
+        }
+
+        const stream = canvas.captureStream(24);
+        const chunks = [];
+        const recorder = new MediaRecorder(stream, {
+          mimeType: chosenMime,
+          videoBitsPerSecond: targetBitrate,
+        });
+
+        recorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) chunks.push(e.data);
+        };
+
+        const recordedPromise = new Promise((resolve, reject) => {
+          recorder.onstop = () => resolve();
+          recorder.onerror = () => reject(new Error('เกิดข้อผิดพลาดระหว่างบันทึกวิดีโอที่บีบอัด'));
+        });
+
+        recorder.start(250);
+        videoEl.currentTime = 0;
+        await videoEl.play();
+
+        await new Promise((resolve) => {
+          const drawFrame = () => {
+            if (videoEl.ended || videoEl.paused || appState.cancelRequested) {
+              resolve();
+              return;
+            }
+            ctx.drawImage(videoEl, 0, 0, outW, outH);
+            requestAnimationFrame(drawFrame);
+          };
+          videoEl.onended = () => resolve();
+          requestAnimationFrame(drawFrame);
+        });
+
+        if (recorder.state !== 'inactive') {
+          recorder.stop();
+        }
+        await recordedPromise;
+
+        canvas.width = 0;
+        canvas.height = 0;
+        URL.revokeObjectURL(videoUrl);
+
+        const baseMime = chosenMime.split(';')[0];
+        const ext = baseMime.includes('webm') ? '.webm' : '.mp4';
+        const dotIdx = file.name.lastIndexOf('.');
+        const baseName = dotIdx > 0 ? file.name.slice(0, dotIdx) : file.name;
+        const encodedBlob = new Blob(chunks, { type: baseMime });
+
+        // If encoded result is somehow larger than original, keep original to avoid bloating size
+        const finalBlob = encodedBlob.size > 0 && encodedBlob.size < file.size ? encodedBlob : file;
+        const usedOriginal = finalBlob === file;
+        const finalName = usedOriginal ? file.name : `${baseName}-compressed${ext}`;
+        const afterDimText = usedOriginal
+          ? origDimText
+          : `${outW}×${outH} px${durationSec > 0 ? ` (${durationSec.toFixed(1)}s)` : ''}`;
+
+        const exceedsKb = Boolean(rules.maxFileBytes && finalBlob.size > rules.maxFileBytes);
+        if (exceedsKb) {
+          return {
+            sourceFile: file,
+            fileName: finalName,
+            mimeType: usedOriginal ? file.type || 'video/mp4' : baseMime,
+            blob: finalBlob,
+            originalSize: file.size,
+            finalSize: finalBlob.size,
+            dimsBefore: origDimText,
+            dimsAfter: afterDimText,
+            status: 'warn',
+            statusText: `บีบอัดวิดีโอแล้วแต่ยังเกินเพดาน ${formatBytes(rules.maxFileBytes)} (ขนาดจริง ${formatBytes(finalBlob.size)}) — ลองลดความยาวคลิปหรือเพิ่มเพดานขนาด`,
+          };
+        }
+
+        return {
+          sourceFile: file,
+          fileName: finalName,
+          mimeType: usedOriginal ? file.type || 'video/mp4' : baseMime,
+          blob: finalBlob,
+          originalSize: file.size,
+          finalSize: finalBlob.size,
+          dimsBefore: origDimText,
+          dimsAfter: afterDimText,
+          status: 'ok',
+          statusText: usedOriginal
+            ? 'คงไฟล์วิดีโอต้นฉบับ (ขนาดเดิมเล็กกว่าผลเข้ารหัสใหม่อยู่แล้ว)'
+            : 'ย่อและบีบอัดวิดีโอสั้นในเครื่องเรียบร้อยแล้ว',
+        };
+      } catch (err) {
+        URL.revokeObjectURL(videoUrl);
+        return {
+          sourceFile: file,
+          fileName: file.name,
+          mimeType: file.type || 'video/mp4',
+          blob: file,
+          originalSize: file.size,
+          finalSize: file.size,
+          dimsBefore: 'วิดีโอ',
+          dimsAfter: 'วิดีโอ',
+          status: 'warn',
+          statusText: `ย่อวิดีโอไม่สำเร็จ (${err.message || 'ข้อจำกัดของเบราว์เซอร์'}) คืนไฟล์ต้นฉบับไว้`,
+        };
+      }
+    }
+
+    /**
      * Actively enforce total batch size limit (in MB) across processed files.
      * - Estimates realistic ZIP total (sum of output blobs + minor container overhead).
      * - Iteratively compresses/downscales images (especially when overLimitMode === 'allow_downscale')
@@ -1567,6 +1875,8 @@
             record = await processPdfFile(file, rules);
           } else if (isImageFile(file)) {
             record = await processImageFile(file, rules);
+          } else if (isVideoFile(file)) {
+            record = await processVideoFile(file, rules);
           } else {
             record = {
               sourceFile: file,

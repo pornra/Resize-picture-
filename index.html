@@ -3,56 +3,68 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ย่อ &amp; บีบอัดรูปภาพ PDF และวิดีโอสั้นแบบกลุ่ม</title>
+  <title>ระบบย่อ &amp; บีบอัดไฟล์แบบกลุ่ม (รูปภาพ, PDF, วิดีโอสั้น)</title>
 
   <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- Google Fonts: Inter & Noto Sans Thai -->
+  <!-- Google Fonts: Prompt & Noto Sans Thai -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&family=Prompt:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   />
 
-  <!-- Client-side libraries: pdf.js, pdf-lib, JSZip, and FFmpeg -->
+  <!-- Client-Side Libraries: pdf.js, pdf-lib, JSZip -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-  <script src="https://unpkg.com/@ffmpeg/ffmpeg@0.11.6/dist/ffmpeg.min.js"></script>
 
   <script>
     tailwind.config = {
       theme: {
         extend: {
           fontFamily: {
-            sans: ['"Noto Sans Thai"', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            sans: ['Prompt', '"Noto Sans Thai"', 'system-ui', '-apple-system', 'sans-serif'],
           },
         },
       },
     };
   </script>
+
+  <style>
+    /* Subtle highlight flash when a quick preset populates a custom input card */
+    @keyframes cardPulse {
+      0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.35); }
+      50% { transform: scale(1.01); box-shadow: 0 0 0 6px rgba(79, 70, 229, 0); }
+      100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(79, 70, 229, 0); }
+    }
+    .preset-flash {
+      animation: cardPulse 0.55s ease-out;
+    }
+  </style>
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
-  <!-- Top Notice Bar -->
+<body class="bg-slate-100 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+  <!-- Top Security & Mode Status Strip -->
   <div class="bg-slate-900 text-slate-200 text-xs px-4 py-2">
     <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
-      <span>
-        ประมวลผลในเบราว์เซอร์ของคุณ 100% • ข้อมูลไม่ถูกส่งออกนอกเครื่อง • ปลอดภัยและรวดเร็วสำหรับทีม
+      <span class="flex items-center gap-1.5">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>
+        ประมวลผลบนเบราว์เซอร์ 100% • ไฟล์ไม่ถูกอัปโหลดขึ้นเซิร์ฟเวอร์ภายนอก
       </span>
-      <span id="presetStatusBanner" class="font-semibold text-amber-300">
-        โหมดมาตรฐาน (ปรับค่าเองหรือติ๊กตัวช่วยด้านล่างได้)
+      <span id="presetStatusBanner" class="font-medium text-amber-300">
+        โหมดกำหนดค่าอิสระ (ติ๊กสวิตช์ด่วนหรือกรอกตัวเลข Custom ได้เอง)
       </span>
     </div>
   </div>
 
-  <!-- Application Header & Concise Upload Guidelines -->
-  <header class="bg-white border-b border-slate-200">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-4">
+  <!-- Main Header -->
+  <header id="pageTopHeader" class="bg-white border-b border-slate-200 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
       <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div class="flex items-start sm:items-center gap-3.5">
-          <div class="w-11 h-11 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+          <div class="w-12 h-12 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm">
             <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
             </svg>
@@ -62,39 +74,25 @@
               ระบบย่อขนาด &amp; บีบอัดไฟล์แบบกลุ่มสำหรับทีม
             </h1>
             <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
-              จัดการรูปภาพ เอกสาร PDF และวิดีโอสั้นให้พร้อมส่งอีเมลหรือแนบลง Google Sheets ได้ในคลิกเดียว
+              ย่อรูปภาพ เอกสาร PDF และวิดีโอสั้นให้พร้อมแนบส่ง Gmail หรือใส่รูปลง Google Sheets แบบไม่เด้ง Error
             </p>
           </div>
         </div>
 
-        <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-medium self-start md:self-auto">
+        <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold self-start md:self-auto">
           <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
-          <span>ประมวลผลบนเครื่อง • คุมเพดานขนาดจริงแม่นยำ</span>
+          <span>พร้อมใช้งานบน GitHub Pages 100%</span>
         </div>
-      </div>
-
-      <!-- Concise Format & RAM Guidelines Banner -->
-      <div class="flex flex-wrap items-center gap-2 text-xs bg-slate-50 border border-slate-200 rounded-2xl px-3.5 py-2.5">
-        <span class="font-bold text-slate-700">ไฟล์ที่รองรับ:</span>
-        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-blue-50 text-blue-800 border border-blue-200 font-medium">
-          รูปภาพ: JPG, PNG, WebP
-        </span>
-        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-medium">
-          เอกสาร: PDF
-        </span>
-        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-purple-50 text-purple-800 border border-purple-200 font-medium">
-          วิดีโอสั้น: MP4, WebM (แนะนำคลิปสั้น / ไม่เกิน 50–100 MB เพื่อถนอม RAM เบราว์เซอร์)
-        </span>
       </div>
     </div>
   </header>
 
-  <!-- Main Content -->
+  <!-- Main Workspace -->
   <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-    <!-- Custom Message Box (Never uses alert/confirm) -->
-    <div id="alertBox" class="hidden rounded-2xl border p-4 text-sm transition-all shadow-sm" role="alert">
+    <!-- Custom Message Banner (No alert() or confirm() used anywhere) -->
+    <div id="alertBox" class="hidden rounded-2xl border p-4 text-sm shadow-sm transition-all" role="alert">
       <div class="flex items-start justify-between gap-3">
         <div class="flex items-start gap-3">
           <span id="alertIcon" class="mt-0.5 shrink-0"></span>
@@ -106,37 +104,38 @@
         <button
           type="button"
           id="closeAlertBtn"
-          aria-label="ปิดข้อความแจ้งเตือน"
-          class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-white/80 hover:bg-white border border-black/5 transition-colors shrink-0"
+          class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-white/80 hover:bg-white border border-black/10 transition-colors shrink-0"
         >
           ปิด
         </button>
       </div>
     </div>
 
-    <!-- Step 1: Upload Zone -->
+    <!-- ===================================================================== -->
+    <!-- ZONE 1: UPLOAD FILES                                                  -->
+    <!-- ===================================================================== -->
     <section id="uploadSection" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
         <div>
-          <h2 class="text-base sm:text-lg font-semibold text-slate-900">
-            1. เลือกหรือลากไฟล์มาวางแบบกลุ่ม
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">
+            1. เลือกหรือลากไฟล์มาวาง
           </h2>
           <p class="text-xs sm:text-sm text-slate-500">
-            สามารถเลือกพร้อมกันหลายไฟล์ได้ ทั้งรูปภาพ เอกสาร PDF และวิดีโอสั้น
+            เลือกพร้อมกันหลายไฟล์ได้ ทั้งรูปภาพ เอกสาร PDF และคลิปวิดีโอสั้น
           </p>
         </div>
-        <div id="selectedSummaryBadge" class="text-xs font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200 px-3 py-1.5 rounded-xl self-start sm:self-auto">
+        <div id="selectedSummaryBadge" class="text-xs font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200 px-3.5 py-1.5 rounded-xl self-start sm:self-auto">
           ยังไม่ได้เลือกไฟล์ (0 ไฟล์ • 0.00 MB)
         </div>
       </div>
 
-      <!-- Dropzone -->
+      <!-- Drag & Drop Area -->
       <div
         id="dropZone"
         role="button"
         tabindex="0"
-        aria-label="พื้นที่สำหรับลากหรือคลิกเลือกไฟล์"
-        class="border-2 border-dashed border-indigo-200 hover:border-indigo-400 focus:border-indigo-500 focus:outline-none rounded-2xl bg-indigo-50/30 hover:bg-indigo-50/60 p-6 sm:p-9 text-center cursor-pointer transition-colors"
+        aria-label="คลิกหรือลากไฟล์มาวางเพื่ออัปโหลด"
+        class="border-2 border-dashed border-indigo-300 hover:border-indigo-500 focus:border-indigo-600 focus:outline-none rounded-2xl bg-indigo-50/30 hover:bg-indigo-50/60 p-6 sm:p-8 text-center cursor-pointer transition-all"
       >
         <input
           id="fileInput"
@@ -145,222 +144,343 @@
           accept=".jpg,.jpeg,.png,.webp,.pdf,.mp4,.webm,image/jpeg,image/png,image/webp,application/pdf,video/mp4,video/webm"
           class="hidden"
         />
-        <div class="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center mx-auto mb-3">
+        <div class="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center mx-auto mb-3 shadow-inner">
           <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
           </svg>
         </div>
         <p class="text-sm sm:text-base font-semibold text-slate-800">
-          ลากไฟล์ทั้งหมดมาวางที่นี่ หรือ <span class="text-indigo-600 underline">คลิกเพื่อเลือกไฟล์จากเครื่อง</span>
+          ลากไฟล์ทั้งหมดมาวางที่นี่ หรือ <span class="text-indigo-600 underline decoration-2 underline-offset-2">คลิกเลือกไฟล์จากเครื่อง</span>
         </p>
         <p class="text-xs text-slate-500 mt-1.5">
-          รองรับ <span class="font-semibold text-slate-700">JPG, PNG, WebP, PDF</span> และวิดีโอสั้น <span class="font-semibold text-slate-700">MP4, WebM</span> (แนะนำคลิปไม่เกิน 50–100 MB)
+          เลือกคละประเภทในรอบเดียวได้เลย ระบบแยกวิธีบีบอัดให้อัตโนมัติ
         </p>
+      </div>
+
+      <!-- Concise Format & RAM Safety Guidelines -->
+      <div class="mt-4 flex flex-wrap items-center gap-2 text-xs bg-slate-50 border border-slate-200/90 rounded-xl px-3.5 py-2.5">
+        <span class="font-semibold text-slate-700">นามสกุลที่รองรับ:</span>
+        <span class="px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-800 border border-blue-200 font-medium">
+          รูปภาพ: JPG, PNG, WebP
+        </span>
+        <span class="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-medium">
+          เอกสาร: PDF
+        </span>
+        <span class="px-2.5 py-0.5 rounded-full bg-purple-50 text-purple-800 border border-purple-200 font-medium">
+          วิดีโอสั้น: MP4, WebM (แนะนำคลิปสั้น ไม่เกิน ~80–100 MB ต่อคลิป เพื่อกันเบราว์เซอร์ค้าง)
+        </span>
       </div>
     </section>
 
-    <!-- Step 2: Quick Presets & Distinct Color-Coded Setting Cards -->
+    <!-- ===================================================================== -->
+    <!-- ZONE 2: DISTINCT QUICK SWITCHES (TOP) vs CUSTOM INPUT CARDS (BOTTOM)  -->
+    <!-- ===================================================================== -->
     <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-5">
-        <div>
-          <h2 class="text-base sm:text-lg font-semibold text-slate-900">
-            2. ตัวช่วยตั้งค่าด่วน - ติ๊กหรือไม่ติ๊กก็ได้
-          </h2>
-          <p class="text-xs sm:text-sm text-slate-500">
-            ติ๊กเลือกตามงานที่ใช้บ่อยเพื่อให้ระบบกรอกตัวเลขให้อัตโนมัติ หรือพิมพ์ปรับค่าเองด้านล่างได้เลย
-          </p>
+      <!-- SUB-ZONE 2A: Quick Toggle Switches inside a Soft Indigo-Slate Tray -->
+      <div class="rounded-2xl bg-slate-100/90 border border-slate-200/90 p-4 sm:p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3.5">
+          <div class="flex items-start sm:items-center gap-2.5">
+            <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 sm:mt-0">
+              2
+            </span>
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900 leading-snug">
+                2. ตัวช่วยตั้งค่าด่วน — ติ๊กหรือไม่ติ๊กก็ได้
+              </h2>
+              <p class="text-xs text-slate-500">
+                กดเปิดสวิตช์งานที่ใช้บ่อยเพื่อให้ระบบกรอกตัวเลขด้านล่างให้อัตโนมัติ (เปิดพร้อมกัน 2 อัน หรือไม่เปิดเลยก็ได้)
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            id="resetSettingsTopBtn"
+            class="text-xs font-semibold text-slate-600 hover:text-rose-700 bg-white hover:bg-rose-50 border border-slate-300 hover:border-rose-200 px-3 py-1.5 rounded-xl shadow-sm transition-colors self-start sm:self-auto shrink-0"
+          >
+            ล้างค่าที่ตั้งไว้ทั้งหมด
+          </button>
         </div>
-        <button
-          type="button"
-          id="resetSettingsTopBtn"
-          class="text-xs font-semibold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-xl transition-colors self-start sm:self-auto"
-        >
-          ล้างค่าที่ตั้งไว้ทั้งหมด
-        </button>
+
+        <!-- Compact Toggle Switches Row (Distinct Pill/Switch Look — NOT like text inputs!) -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+          <!-- Toggle Switch 1: Gmail 25 MB -->
+          <label
+            id="gmailSwitchCard"
+            for="gmailPresetCheckbox"
+            class="group relative flex items-center justify-between gap-3 px-4 py-3 rounded-full sm:rounded-2xl border-2 border-slate-200/90 bg-white hover:border-indigo-300 cursor-pointer select-none shadow-sm transition-all"
+          >
+            <input id="gmailPresetCheckbox" type="checkbox" class="sr-only" />
+
+            <div class="flex items-center gap-3 min-w-0">
+              <!-- Switch Track & Thumb + Checkmark -->
+              <div
+                id="gmailSwitchTrack"
+                class="w-11 h-6 rounded-full bg-slate-300 p-0.5 transition-colors duration-200 flex items-center shrink-0"
+              >
+                <div
+                  id="gmailSwitchThumb"
+                  class="w-5 h-5 rounded-full bg-white shadow transform transition-transform duration-200 flex items-center justify-center"
+                >
+                  <svg id="gmailSwitchCheck" class="w-3 h-3 text-indigo-600 opacity-0 transition-opacity" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                  </svg>
+                </div>
+              </div>
+
+              <!-- Icon & Compact Text -->
+              <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-100 hidden sm:flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                </svg>
+              </div>
+
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="text-xs sm:text-sm font-bold text-slate-900">
+                    ไว้สำหรับส่ง Gmail (รวมไม่เกิน 25 MB)
+                  </span>
+                  <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+                    นับแยกชิ้นไม่รวม ZIP
+                  </span>
+                </div>
+                <p class="text-[11px] sm:text-xs text-slate-500 truncate">
+                  กรอกงบรวม 25 MB อัตโนมัติ ส่งไฟล์แยกชิ้นให้ซัพไม่เกินลิมิต
+                </p>
+              </div>
+            </div>
+
+            <!-- Right Status Pill -->
+            <span
+              id="gmailActiveBadge"
+              class="hidden shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-600 text-white shadow-sm"
+            >
+              เปิดใช้งาน
+            </span>
+          </label>
+
+          <!-- Toggle Switch 2: Google Sheets <= 3500px -->
+          <label
+            id="sheetsSwitchCard"
+            for="sheetsPresetCheckbox"
+            class="group relative flex items-center justify-between gap-3 px-4 py-3 rounded-full sm:rounded-2xl border-2 border-slate-200/90 bg-white hover:border-indigo-300 cursor-pointer select-none shadow-sm transition-all"
+          >
+            <input id="sheetsPresetCheckbox" type="checkbox" class="sr-only" />
+
+            <div class="flex items-center gap-3 min-w-0">
+              <!-- Switch Track & Thumb + Checkmark -->
+              <div
+                id="sheetsSwitchTrack"
+                class="w-11 h-6 rounded-full bg-slate-300 p-0.5 transition-colors duration-200 flex items-center shrink-0"
+              >
+                <div
+                  id="sheetsSwitchThumb"
+                  class="w-5 h-5 rounded-full bg-white shadow transform transition-transform duration-200 flex items-center justify-center"
+                >
+                  <svg id="sheetsSwitchCheck" class="w-3 h-3 text-indigo-600 opacity-0 transition-opacity" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                  </svg>
+                </div>
+              </div>
+
+              <!-- Icon & Compact Text -->
+              <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-100 hidden sm:flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                </svg>
+              </div>
+
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="text-xs sm:text-sm font-bold text-slate-900">
+                    ย่อเพื่อใส่รูปลง Google Sheets
+                  </span>
+                  <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200">
+                    ไม่เกิน 3500px
+                  </span>
+                </div>
+                <p class="text-[11px] sm:text-xs text-slate-500 truncate">
+                  กรอกด้านยาว 3500 px อัตโนมัติ แทรกรูปลงชีตผ่านฉลุยไม่เด้ง Error
+                </p>
+              </div>
+            </div>
+
+            <!-- Right Status Pill -->
+            <span
+              id="sheetsActiveBadge"
+              class="hidden shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-600 text-white shadow-sm"
+            >
+              เปิดใช้งาน
+            </span>
+          </label>
+        </div>
       </div>
 
-      <!-- Optional Quick-Preset Checkboxes -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
-        <!-- Checkbox 1: Gmail 25 MB (Unzipped sum) -->
-        <label
-          for="gmailPresetCheckbox"
-          class="flex items-start gap-3.5 p-4 rounded-2xl border border-indigo-200 bg-indigo-50/50 hover:bg-indigo-50/90 cursor-pointer transition-colors"
-        >
-          <input
-            id="gmailPresetCheckbox"
-            type="checkbox"
-            class="mt-1 h-4 w-4 rounded border-indigo-400 text-indigo-600 focus:ring-indigo-500 cursor-pointer shrink-0"
-          />
-          <div class="space-y-1">
-            <div class="text-sm font-bold text-indigo-950 flex flex-wrap items-center gap-2">
-              <span>ไว้สำหรับส่ง Gmail (รวมไม่เกิน 25 MB)</span>
-              <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white text-indigo-700 border border-indigo-200">
-                นับแยกชิ้นไม่รวม ZIP
+      <!-- =================================================================== -->
+      <!-- VISUAL DIVIDER: Explicit Horizontal Line + Center Pill              -->
+      <!-- =================================================================== -->
+      <div class="relative my-7 flex items-center justify-center" aria-hidden="true">
+        <div class="w-full border-t-2 border-dashed border-slate-300"></div>
+        <span class="absolute bg-white px-4 py-1 rounded-full border border-slate-300 text-[11px] sm:text-xs font-bold tracking-wide text-slate-600 shadow-sm">
+          หรือปรับแต่งตัวเลขเอง (CUSTOM)
+        </span>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- SUB-ZONE 2B: CUSTOM INPUT CARDS                                     -->
+      <!-- =================================================================== -->
+      <div>
+        <!-- Prominent CUSTOM Header -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span class="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-slate-900 text-white text-xs font-extrabold tracking-wider uppercase shadow-sm">
+              <svg class="w-3.5 h-3.5 text-amber-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+              </svg>
+              CUSTOM
+            </span>
+            <h3 class="text-base sm:text-lg font-bold text-slate-900">
+              กำหนดค่าเองแบบ Custom
+            </h3>
+          </div>
+          <p class="text-xs text-slate-500">
+            พิมพ์กำหนดตัวเลขเองได้อิสระทุกช่อง (ช่องไหนไม่ต้องการจำกัดให้เว้นว่างไว้)
+          </p>
+        </div>
+
+        <!-- 4 Color-Coded Input Cards (100% Matched Units & Titles) -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Card 1: Blue (px) -->
+          <div id="pxInputCard" class="p-4 sm:p-5 rounded-2xl bg-blue-50/75 border-2 border-blue-200 transition-all">
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <label for="maxLongEdgeInput" class="text-sm sm:text-base font-bold text-blue-950">
+                จำกัดด้านยาวสูงสุด (px)
+              </label>
+              <span class="text-[11px] font-semibold text-blue-700 bg-white px-2.5 py-0.5 rounded-full border border-blue-200 shrink-0">
+                รูป, PDF &amp; วิดีโอ
               </span>
             </div>
-            <p class="text-xs text-indigo-900/85 leading-relaxed">
-              กำหนดเพดานขนาดไฟล์ผลลัพธ์ทุกชิ้นรวมกันไม่เกิน 25 MB (นับขนาดไฟล์จริงแยกชิ้น ไม่นับขนาดตอนบีบเป็น ZIP เพื่อให้แตกไฟล์ส่งแยกชิ้นได้ไม่เกิน 25 MB)
-            </p>
-          </div>
-        </label>
-
-        <!-- Checkbox 2: Google Sheets <= 3500px -->
-        <label
-          for="sheetsPresetCheckbox"
-          class="flex items-start gap-3.5 p-4 rounded-2xl border border-blue-200 bg-blue-50/50 hover:bg-blue-50/90 cursor-pointer transition-colors"
-        >
-          <input
-            id="sheetsPresetCheckbox"
-            type="checkbox"
-            class="mt-1 h-4 w-4 rounded border-blue-400 text-blue-600 focus:ring-blue-500 cursor-pointer shrink-0"
-          />
-          <div class="space-y-1">
-            <div class="text-sm font-bold text-blue-950 flex flex-wrap items-center gap-2">
-              <span>ย่อเพื่อใส่รูปลง Google Sheets</span>
-              <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white text-blue-700 border border-blue-200">
-                ไม่เกิน 3500px
+            <div class="relative">
+              <input
+                id="maxLongEdgeInput"
+                type="number"
+                min="64"
+                max="20000"
+                placeholder="พิมพ์ตัวเลข เช่น 3500 หรือ 1600"
+                class="w-full rounded-xl border-2 border-blue-300 bg-white px-3.5 py-2.5 pr-14 text-sm sm:text-base font-semibold text-slate-900 placeholder:text-slate-400 placeholder:font-normal shadow-inner focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20 focus:outline-none"
+              />
+              <span class="absolute right-3 top-1/2 -translate-y-1/2 px-2 py-0.5 rounded-md bg-blue-100 text-xs font-extrabold text-blue-800">
+                px
               </span>
             </div>
-            <p class="text-xs text-blue-900/85 leading-relaxed">
-              ตั้งค่าจำกัดด้านยาวสูงสุด 3500 px อัตโนมัติ ช่วยลดขนาดรูปใหญ่ให้แนบลง Google Sheets ได้ผ่านฉลุยไม่เด้ง Error
+            <p class="text-xs text-blue-900/80 mt-2 leading-relaxed">
+              ย่อเฉพาะไฟล์ที่ด้านยาวเกินค่านี้โดยคงสัดส่วนเดิม (ไม่ขยายภาพเล็กให้แตก) เว้นว่างได้
             </p>
           </div>
-        </label>
-      </div>
 
-      <!-- Distinct Color-Coded Setting Cards: Blue (px) & Emerald (KB) -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-        <!-- Card 1: Blue Theme (px) -->
-        <div class="p-4 sm:p-5 rounded-2xl bg-blue-50/70 border border-blue-200">
-          <div class="flex items-center justify-between gap-2 mb-2.5">
-            <label for="maxLongEdgeInput" class="text-sm sm:text-base font-bold text-blue-950">
-              จำกัดด้านยาวสูงสุด (px)
-            </label>
-            <span class="text-xs font-semibold text-blue-700 bg-white px-2.5 py-0.5 rounded-full border border-blue-200 shrink-0">
-              รูป, PDF &amp; วิดีโอ
-            </span>
+          <!-- Card 2: Emerald (KB) -->
+          <div id="kbInputCard" class="p-4 sm:p-5 rounded-2xl bg-emerald-50/75 border-2 border-emerald-200 transition-all">
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <label for="maxFileKbInput" class="text-sm sm:text-base font-bold text-emerald-950">
+                จำกัดขนาดต่อไฟล์ (KB)
+              </label>
+              <span class="text-[11px] font-semibold text-emerald-700 bg-white px-2.5 py-0.5 rounded-full border border-emerald-200 shrink-0">
+                รูป &amp; PDF
+              </span>
+            </div>
+            <div class="relative">
+              <input
+                id="maxFileKbInput"
+                type="number"
+                min="5"
+                max="500000"
+                placeholder="พิมพ์ตัวเลข เช่น 90 หรือ 500"
+                class="w-full rounded-xl border-2 border-emerald-300 bg-white px-3.5 py-2.5 pr-14 text-sm sm:text-base font-semibold text-slate-900 placeholder:text-slate-400 placeholder:font-normal shadow-inner focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20 focus:outline-none"
+              />
+              <span class="absolute right-3 top-1/2 -translate-y-1/2 px-2 py-0.5 rounded-md bg-emerald-100 text-xs font-extrabold text-emerald-800">
+                KB
+              </span>
+            </div>
+            <p class="text-xs text-emerald-900/80 mt-2 leading-relaxed">
+              วนปรับคุณภาพและตรวจสอบขนาดไฟล์จริงหลังบีบอัดให้ไม่เกิน KB ที่ตั้งไว้ เว้นว่างได้
+            </p>
           </div>
-          <div class="relative">
-            <input
-              id="maxLongEdgeInput"
-              type="number"
-              min="64"
-              max="20000"
-              placeholder="เช่น 3500"
-              class="w-full rounded-xl border border-blue-200 bg-white px-3.5 py-2.5 pr-12 text-sm font-semibold text-slate-900 placeholder:text-blue-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20 focus:outline-none"
-            />
-            <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-blue-700">px</span>
-          </div>
-          <p class="text-xs text-blue-900/85 mt-2 leading-relaxed">
-            ย่อด้านยาวลงตามค่าที่ตั้ง (เช่น <span class="font-semibold">3500</span> หรือ <span class="font-semibold">1500</span>) และคงสัดส่วนเดิม เว้นว่างได้
-          </p>
-        </div>
 
-        <!-- Card 2: Emerald Theme (KB) -->
-        <div class="p-4 sm:p-5 rounded-2xl bg-emerald-50/70 border border-emerald-200">
-          <div class="flex items-center justify-between gap-2 mb-2.5">
-            <label for="maxFileKbInput" class="text-sm sm:text-base font-bold text-emerald-950">
-              จำกัดขนาดต่อไฟล์ (KB)
-            </label>
-            <span class="text-xs font-semibold text-emerald-700 bg-white px-2.5 py-0.5 rounded-full border border-emerald-200 shrink-0">
-              รูป &amp; PDF
-            </span>
+          <!-- Card 3: Amber (MB Total Unzipped) -->
+          <div id="mbInputCard" class="p-4 sm:p-5 rounded-2xl bg-amber-50/75 border-2 border-amber-200 transition-all">
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <label for="maxTotalMbInput" class="text-sm sm:text-base font-bold text-amber-950">
+                จำกัดขนาดรวมทุกไฟล์ (MB) — นับแยกชิ้นไม่รวม ZIP
+              </label>
+              <span class="text-[11px] font-semibold text-amber-800 bg-white px-2.5 py-0.5 rounded-full border border-amber-200 shrink-0">
+                กรอกเองได้ / ซิงก์ Gmail
+              </span>
+            </div>
+            <div class="relative">
+              <input
+                id="maxTotalMbInput"
+                type="number"
+                min="0.1"
+                max="2000"
+                step="0.1"
+                placeholder="พิมพ์ตัวเลข เช่น 25 หรือ 10"
+                class="w-full rounded-xl border-2 border-amber-300 bg-white px-3.5 py-2.5 pr-14 text-sm sm:text-base font-semibold text-slate-900 placeholder:text-slate-400 placeholder:font-normal shadow-inner focus:border-amber-600 focus:ring-2 focus:ring-amber-500/20 focus:outline-none"
+              />
+              <span class="absolute right-3 top-1/2 -translate-y-1/2 px-2 py-0.5 rounded-md bg-amber-100 text-xs font-extrabold text-amber-900">
+                MB
+              </span>
+            </div>
+            <p class="text-xs text-amber-900/80 mt-2 leading-relaxed">
+              คิดจากขนาดไฟล์ผลลัพธ์แยกชิ้นบวกกันตรงๆ (ไม่นับขนาด ZIP) หากเกินเพดานจะบีบอัดรูป/PDF รอบสองให้อัตโนมัติ
+            </p>
           </div>
-          <div class="relative">
-            <input
-              id="maxFileKbInput"
-              type="number"
-              min="5"
-              max="500000"
-              placeholder="เช่น 90 หรือ 500"
-              class="w-full rounded-xl border border-emerald-200 bg-white px-3.5 py-2.5 pr-12 text-sm font-semibold text-slate-900 placeholder:text-emerald-500/80 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20 focus:outline-none"
-            />
-            <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-emerald-700">KB</span>
-          </div>
-          <p class="text-xs text-emerald-900/85 mt-2 leading-relaxed">
-            เช่น <span class="font-semibold">90</span> KB หรือ <span class="font-semibold">500</span> KB ต่อไฟล์ ตรวจสอบขนาดจริงหลังบีบอัด เว้นว่างได้
-          </p>
-        </div>
-      </div>
 
-      <!-- Total Batch Limit Row & Output Image Format -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <!-- Total Batch Limit (MB) — Amber/Indigo subtle card -->
-        <div class="md:col-span-2 p-4 rounded-2xl bg-amber-50/60 border border-amber-200">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-            <label for="maxTotalMbInput" class="text-sm font-bold text-amber-950">
-              จำกัดขนาดรวมทุกไฟล์ (MB) — นับแยกชิ้นไม่รวม ZIP
-            </label>
-            <span class="text-xs font-semibold text-amber-800 bg-white px-2.5 py-0.5 rounded-full border border-amber-200">
-              ซิงก์กับตัวเลือก Gmail 25 MB
-            </span>
-          </div>
-          <div class="relative">
-            <input
-              id="maxTotalMbInput"
-              type="number"
-              min="0.1"
-              max="2000"
-              step="0.1"
-              placeholder="เช่น 25"
-              class="w-full rounded-xl border border-amber-300 bg-white px-3.5 py-2.5 pr-12 text-sm font-semibold text-slate-900 placeholder:text-amber-500/75 focus:border-amber-600 focus:ring-2 focus:ring-amber-500/20 focus:outline-none"
-            />
-            <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-amber-800">MB</span>
-          </div>
-          <p class="text-xs text-amber-900/85 mt-2 leading-relaxed">
-            คำนวณจากผลรวมของไฟล์หลังย่อทุกชิ้นตรง ๆ (ไม่ใช้ขนาดไฟล์ ZIP) หากผลรวมยังเกินเพดาน ระบบจะช่วยบีบอัดรูป/PDF ซ้ำให้อัตโนมัติเพื่อให้ส่งแยกชิ้นผ่านได้จริง
-          </p>
-        </div>
-
-        <!-- Output Image Format -->
-        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col justify-between">
-          <div>
-            <div class="flex items-center justify-between gap-2 mb-2">
-              <label for="imageFormatSelect" class="text-sm font-bold text-slate-900">
+          <!-- Card 4: Slate (Output Image Format) -->
+          <div class="p-4 sm:p-5 rounded-2xl bg-slate-100/90 border-2 border-slate-200 transition-all">
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <label for="imageFormatSelect" class="text-sm sm:text-base font-bold text-slate-900">
                 นามสกุลรูปภาพส่งออก
               </label>
-              <span class="text-xs font-semibold text-slate-600 bg-white px-2 py-0.5 rounded-full border border-slate-200">
+              <span class="text-[11px] font-semibold text-slate-700 bg-white px-2.5 py-0.5 rounded-full border border-slate-200 shrink-0">
                 รูปภาพ
               </span>
             </div>
             <select
               id="imageFormatSelect"
-              class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium text-slate-900 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
+              class="w-full rounded-xl border-2 border-slate-300 bg-white px-3.5 py-2.5 text-sm sm:text-base font-semibold text-slate-900 shadow-inner focus:border-slate-600 focus:ring-2 focus:ring-slate-500/20 focus:outline-none"
             >
               <option value="auto" selected>อัตโนมัติ (JPG / คง PNG โปร่งใส)</option>
-              <option value="image/jpeg">แปลงเป็น JPG (.jpg) ทั้งหมด</option>
-              <option value="image/webp">แปลงเป็น WebP (.webp) ขนาดเล็ก</option>
-              <option value="image/png">คง PNG (.png) เน้นคมชัด</option>
+              <option value="image/jpeg">บังคับ JPG (.jpg ลดขนาดดีที่สุด)</option>
+              <option value="image/webp">บังคับ WebP (.webp คมชัดไฟล์เล็ก)</option>
+              <option value="image/png">คง PNG (.png เน้นรายละเอียด)</option>
             </select>
+            <p class="text-xs text-slate-600 mt-2 leading-relaxed">
+              กรณีตั้งเพดาน KB หรือ MB ไว้ ระบบอาจสลับเป็น JPG/WebP เมื่อจำเป็นเพื่อให้คุมขนาดผ่านเกณฑ์จริง
+            </p>
           </div>
-          <p class="text-xs text-slate-500 mt-2 leading-relaxed">
-            หากกำหนดขนาด KB ไว้ ระบบจะสลับบีบอัดเป็น JPG/WebP เมื่อจำเป็นเพื่อคุมขนาดให้ไม่เกินเพดาน
-          </p>
         </div>
       </div>
 
-      <!-- Primary Process Action & Live Progress -->
-      <div class="mt-6 pt-5 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div class="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            id="processBtn"
-            disabled
-            class="w-full sm:w-auto px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white text-sm font-bold shadow-sm transition-colors inline-flex items-center justify-center gap-2"
-          >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-            </svg>
-            <span>เริ่มประมวลผลไฟล์ทั้งหมด</span>
-          </button>
-        </div>
+      <!-- Primary Process & Download Action Bar -->
+      <div class="mt-6 pt-5 border-t border-slate-200 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <button
+          type="button"
+          id="processBtn"
+          disabled
+          class="w-full lg:w-auto px-6 py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white text-sm font-bold shadow-sm transition-colors inline-flex items-center justify-center gap-2"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+          <span>เริ่มประมวลผลไฟล์ทั้งหมด</span>
+        </button>
 
-        <div class="flex flex-wrap items-center gap-2.5">
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
           <button
             type="button"
             id="downloadIndividualAllBtn"
             disabled
-            class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors inline-flex items-center justify-center gap-1.5"
+            class="px-4 py-3 rounded-xl bg-sky-600 hover:bg-sky-700 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors inline-flex items-center justify-center gap-1.5"
           >
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
@@ -372,7 +492,7 @@
             type="button"
             id="downloadZipBtn"
             disabled
-            class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors inline-flex items-center justify-center gap-1.5"
+            class="px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors inline-flex items-center justify-center gap-1.5"
           >
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
@@ -382,71 +502,74 @@
         </div>
       </div>
 
-      <!-- Progress Bar -->
+      <!-- Progress Indicator -->
       <div id="progressSection" class="hidden mt-5 pt-4 border-t border-slate-100">
         <div class="flex items-center justify-between text-xs font-semibold text-slate-700 mb-1.5 gap-2">
           <span id="progressLabel" class="truncate">กำลังเตรียมประมวลผล...</span>
           <span id="progressPercent" class="shrink-0">0%</span>
         </div>
-        <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
+        <div class="w-full h-2.5 rounded-full bg-slate-200 overflow-hidden">
           <div id="progressBar" class="h-full bg-indigo-600 transition-all duration-200" style="width: 0%"></div>
         </div>
       </div>
     </section>
 
-    <!-- Step 3: Batch Summary Bar & Queue Results -->
+    <!-- ===================================================================== -->
+    <!-- ZONE 3: QUEUE LIST & UNZIPPED BATCH TOTAL SUMMARY                     -->
+    <!-- ===================================================================== -->
     <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
       <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 pb-4 border-b border-slate-100">
         <div>
-          <h2 class="text-base sm:text-lg font-semibold text-slate-900">
-            3. รายการไฟล์และสรุปขนาดผลลัพธ์
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">
+            3. รายการคิวไฟล์ &amp; สรุปขนาดผลลัพธ์แยกชิ้น
           </h2>
           <p class="text-xs sm:text-sm text-slate-500">
-            เปรียบเทียบขนาดและสัดส่วนก่อน–หลังย่อ พร้อมตรวจเพดานขนาดรวมแยกชิ้น
+            แสดงขนาดเดิม → ขนาดใหม่ เปอร์เซ็นต์ที่ลดลง และยอดรวมขนาดแยกชิ้นทั้งหมด (ไม่รวม ZIP)
           </p>
         </div>
 
-        <!-- Live Batch Summary Pill -->
         <div class="flex flex-wrap items-center gap-2">
           <div id="batchSummaryStats" class="text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-slate-700">
-            รวม <span class="font-bold text-slate-900">0</span> ไฟล์ • ต้นฉบับ <span class="font-semibold">0.00 MB</span> → หลังย่อ (ไม่รวม ZIP) <span class="font-bold text-slate-900">0.00 MB</span>
+            รวม <span class="font-bold text-slate-900">0</span> ไฟล์ • เดิม <span class="font-semibold">0.00 MB</span> → หลังย่อแยกชิ้น <span class="font-bold text-indigo-700">0.00 MB</span>
           </div>
           <span id="batchBudgetBadge" class="hidden text-xs font-bold px-3 py-2 rounded-xl border"></span>
         </div>
       </div>
 
-      <div id="emptyQueueState" class="rounded-2xl border border-dashed border-slate-200 bg-slate-50/60 p-8 text-center text-sm text-slate-500">
-        ยังไม่มีไฟล์ในคิว — ลากไฟล์มาวางด้านบนเพื่อเริ่มต้นใช้งาน
+      <div id="emptyQueueState" class="rounded-2xl border border-dashed border-slate-200 bg-slate-50/70 p-8 text-center text-sm text-slate-500">
+        ยังไม่มีไฟล์ในคิว — เลือกหรือลากไฟล์มาวางในข้อ 1 ด้านบนเพื่อเริ่มต้น
       </div>
 
       <div id="fileListContainer" class="space-y-3 hidden"></div>
     </section>
 
-    <!-- Bottom "เริ่มงานใหม่" (Keep Presets, Clear Files Only) Section -->
-    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+    <!-- ===================================================================== -->
+    <!-- BOTTOM RESET ACTION: CLEAR FILES ONLY, KEEP PRESETS & CUSTOM NUMBERS  -->
+    <!-- ===================================================================== -->
+    <section class="bg-white rounded-2xl border-2 border-rose-100 shadow-sm p-5 sm:p-6">
       <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
-          <h2 class="text-base font-bold text-slate-900">
-            ทำชุดถัดไปต่อได้เลยโดยไม่ต้องตั้งค่าใหม่
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">
+            ทำไฟล์ชุดถัดไปต่อได้ทันทีโดยไม่ต้องตั้งค่าซ้ำ
           </h2>
           <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
-            ปุ่มนี้จะล้างเฉพาะไฟล์เก่าและผลลัพธ์เพื่อคืนพื้นที่ RAM แต่<span class="font-semibold text-slate-700">คงช่องที่ติ๊กและตัวเลข px / KB / MB เดิมไว้ให้ครบ</span>
+            ปุ่มด้านขวานี้จะล้างเฉพาะไฟล์เก่าและคืนหน่วยความจำ RAM แล้วเลื่อนขึ้นบนสุด <span class="font-semibold text-slate-800">โดยคงสถานะสวิตช์ที่ติ๊กและตัวเลข Custom ทุกช่องไว้เหมือนเดิม</span>
           </p>
           <button
             type="button"
             id="resetSettingsBottomLink"
             class="mt-2 inline-block text-xs font-semibold text-slate-500 hover:text-rose-600 underline underline-offset-2 transition-colors"
           >
-            ล้างค่าที่ตั้งไว้ทั้งหมดด้วย (รีเซ็ตช่องติ๊กและตัวเลข)
+            ต้องการรีเซ็ตค่าที่ตั้งไว้ทั้งหมดด้วย (ล้างทั้งไฟล์และตัวเลขทั้งหมด)
           </button>
         </div>
 
         <button
           type="button"
           id="startNewBatchBtn"
-          class="w-full md:w-auto px-6 py-3.5 rounded-xl bg-rose-600 hover:bg-rose-700 active:bg-rose-800 text-white text-sm font-bold shadow-sm transition-colors inline-flex items-center justify-center gap-2 shrink-0"
+          class="w-full md:w-auto px-6 py-4 rounded-2xl bg-rose-600 hover:bg-rose-700 active:bg-rose-800 text-white text-sm sm:text-base font-bold shadow-md transition-colors inline-flex items-center justify-center gap-2.5 shrink-0"
         >
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
           </svg>
           <span>เริ่มงานใหม่ (ล้างไฟล์เดิม คงค่าที่ติ๊กไว้)</span>
@@ -456,7 +579,7 @@
   </main>
 
   <footer class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 text-center text-xs text-slate-400">
-    ทำงานในเบราว์เซอร์แบบ Client-Side • รองรับ JPG, PNG, WebP, PDF และวิดีโอสั้น MP4, WebM
+    ประมวลผลฝั่งผู้ใช้งาน (Client-Side 100%) • รองรับ JPG, PNG, WebP, PDF และวิดีโอสั้น MP4, WebM
   </footer>
 
   <script>
@@ -466,57 +589,72 @@
         'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
     }
 
-    // Constants for RAM protection
+    // Video RAM safety thresholds
     const WARN_VIDEO_MB = 80;
     const HARD_MAX_VIDEO_MB = 180;
 
-    // Application state
+    // Application State
     const state = {
       items: [], // { id, file, category, thumbUrl, origDimensions, newDimensions, status, statusText, outputBlob, outputUrl, outputName }
       isProcessing: false,
-      ffmpegInstance: null,
-      ffmpegLoaded: false,
     };
 
     // DOM Elements
-    const uploadSection = document.getElementById('uploadSection');
+    const pageTopHeader = document.getElementById('pageTopHeader');
     const dropZone = document.getElementById('dropZone');
     const fileInput = document.getElementById('fileInput');
     const selectedSummaryBadge = document.getElementById('selectedSummaryBadge');
     const presetStatusBanner = document.getElementById('presetStatusBanner');
 
+    // Quick Toggle Switch Elements
     const gmailPresetCheckbox = document.getElementById('gmailPresetCheckbox');
+    const gmailSwitchCard = document.getElementById('gmailSwitchCard');
+    const gmailSwitchTrack = document.getElementById('gmailSwitchTrack');
+    const gmailSwitchThumb = document.getElementById('gmailSwitchThumb');
+    const gmailSwitchCheck = document.getElementById('gmailSwitchCheck');
+    const gmailActiveBadge = document.getElementById('gmailActiveBadge');
+
     const sheetsPresetCheckbox = document.getElementById('sheetsPresetCheckbox');
+    const sheetsSwitchCard = document.getElementById('sheetsSwitchCard');
+    const sheetsSwitchTrack = document.getElementById('sheetsSwitchTrack');
+    const sheetsSwitchThumb = document.getElementById('sheetsSwitchThumb');
+    const sheetsSwitchCheck = document.getElementById('sheetsSwitchCheck');
+    const sheetsActiveBadge = document.getElementById('sheetsActiveBadge');
+
+    // Custom Input Elements & Cards
+    const pxInputCard = document.getElementById('pxInputCard');
+    const mbInputCard = document.getElementById('mbInputCard');
     const maxLongEdgeInput = document.getElementById('maxLongEdgeInput');
     const maxFileKbInput = document.getElementById('maxFileKbInput');
     const maxTotalMbInput = document.getElementById('maxTotalMbInput');
     const imageFormatSelect = document.getElementById('imageFormatSelect');
 
+    // Action Buttons
     const resetSettingsTopBtn = document.getElementById('resetSettingsTopBtn');
     const resetSettingsBottomLink = document.getElementById('resetSettingsBottomLink');
-
     const processBtn = document.getElementById('processBtn');
     const downloadIndividualAllBtn = document.getElementById('downloadIndividualAllBtn');
     const downloadZipBtn = document.getElementById('downloadZipBtn');
     const startNewBatchBtn = document.getElementById('startNewBatchBtn');
 
+    // Progress & Queue Elements
     const progressSection = document.getElementById('progressSection');
     const progressLabel = document.getElementById('progressLabel');
     const progressPercent = document.getElementById('progressPercent');
     const progressBar = document.getElementById('progressBar');
-
     const batchSummaryStats = document.getElementById('batchSummaryStats');
     const batchBudgetBadge = document.getElementById('batchBudgetBadge');
     const emptyQueueState = document.getElementById('emptyQueueState');
     const fileListContainer = document.getElementById('fileListContainer');
 
+    // Alert Banner Elements
     const alertBox = document.getElementById('alertBox');
     const alertIcon = document.getElementById('alertIcon');
     const alertTitle = document.getElementById('alertTitle');
     const alertMessage = document.getElementById('alertMessage');
     const closeAlertBtn = document.getElementById('closeAlertBtn');
 
-    // Formatting utilities
+    // Helper: Format bytes cleanly
     function formatBytes(bytes) {
       if (!Number.isFinite(bytes) || bytes <= 0) return '0 B';
       if (bytes < 1024) return `${bytes} B`;
@@ -537,7 +675,13 @@
         .replace(/"/g, '&quot;');
     }
 
-    // Non-blocking message box
+    function flashElement(el) {
+      el.classList.remove('preset-flash');
+      void el.offsetWidth;
+      el.classList.add('preset-flash');
+    }
+
+    // Custom Alert Box
     function showAlert(type, title, message) {
       alertBox.classList.remove(
         'hidden',
@@ -571,77 +715,116 @@
 
     closeAlertBtn.addEventListener('click', hideAlert);
 
-    // Preset banner sync
-    function updatePresetBanner() {
-      const active = [];
+    // Sync Visual Appearance of Compact Toggle Switches + Top Banner
+    function syncToggleSwitchVisuals() {
+      // Switch 1: Gmail 25 MB
       if (gmailPresetCheckbox.checked) {
-        active.push('ส่ง Gmail ≤ 25 MB (นับแยกชิ้น)');
+        gmailSwitchCard.classList.remove('border-slate-200/90', 'bg-white');
+        gmailSwitchCard.classList.add('border-indigo-600', 'bg-indigo-50/40', 'ring-2', 'ring-indigo-500/20');
+        gmailSwitchTrack.classList.remove('bg-slate-300');
+        gmailSwitchTrack.classList.add('bg-indigo-600');
+        gmailSwitchThumb.classList.add('translate-x-5');
+        gmailSwitchCheck.classList.remove('opacity-0');
+        gmailActiveBadge.classList.remove('hidden');
+      } else {
+        gmailSwitchCard.classList.add('border-slate-200/90', 'bg-white');
+        gmailSwitchCard.classList.remove('border-indigo-600', 'bg-indigo-50/40', 'ring-2', 'ring-indigo-500/20');
+        gmailSwitchTrack.classList.add('bg-slate-300');
+        gmailSwitchTrack.classList.remove('bg-indigo-600');
+        gmailSwitchThumb.classList.remove('translate-x-5');
+        gmailSwitchCheck.classList.add('opacity-0');
+        gmailActiveBadge.classList.add('hidden');
       }
+
+      // Switch 2: Google Sheets 3500px
       if (sheetsPresetCheckbox.checked) {
-        active.push('ใส่รูป Google Sheets ≤ 3500px');
+        sheetsSwitchCard.classList.remove('border-slate-200/90', 'bg-white');
+        sheetsSwitchCard.classList.add('border-indigo-600', 'bg-indigo-50/40', 'ring-2', 'ring-indigo-500/20');
+        sheetsSwitchTrack.classList.remove('bg-slate-300');
+        sheetsSwitchTrack.classList.add('bg-indigo-600');
+        sheetsSwitchThumb.classList.add('translate-x-5');
+        sheetsSwitchCheck.classList.remove('opacity-0');
+        sheetsActiveBadge.classList.remove('hidden');
+      } else {
+        sheetsSwitchCard.classList.add('border-slate-200/90', 'bg-white');
+        sheetsSwitchCard.classList.remove('border-indigo-600', 'bg-indigo-50/40', 'ring-2', 'ring-indigo-500/20');
+        sheetsSwitchTrack.classList.add('bg-slate-300');
+        sheetsSwitchTrack.classList.remove('bg-indigo-600');
+        sheetsSwitchThumb.classList.remove('translate-x-5');
+        sheetsSwitchCheck.classList.add('opacity-0');
+        sheetsActiveBadge.classList.add('hidden');
       }
-      presetStatusBanner.textContent = active.length > 0
-        ? `เปิดใช้ตัวช่วย: ${active.join(' • ')}`
-        : 'โหมดมาตรฐาน (ปรับค่าเองหรือติ๊กตัวช่วยด้านล่างได้)';
+
+      const activeModes = [];
+      if (gmailPresetCheckbox.checked) activeModes.push('ส่ง Gmail ≤ 25 MB (แยกชิ้น)');
+      if (sheetsPresetCheckbox.checked) activeModes.push('ใส่รูป Google Sheets ≤ 3500px');
+
+      presetStatusBanner.textContent = activeModes.length > 0
+        ? `สวิตช์ด่วนที่เปิดอยู่: ${activeModes.join(' • ')}`
+        : 'โหมดกำหนดค่าอิสระ (ติ๊กสวิตช์ด่วนหรือกรอกตัวเลข Custom ได้เอง)';
     }
 
-    // Checkbox 1: Gmail 25 MB
+    // Toggle Switch Event Listeners
     gmailPresetCheckbox.addEventListener('change', () => {
       if (gmailPresetCheckbox.checked) {
         maxTotalMbInput.value = '25';
-      } else if (maxTotalMbInput.value === '25') {
+        flashElement(mbInputCard);
+      } else if (maxTotalMbInput.value.trim() === '25') {
         maxTotalMbInput.value = '';
       }
-      updatePresetBanner();
+      syncToggleSwitchVisuals();
       renderSummaryAndButtons();
     });
 
-    // Checkbox 2: Google Sheets 3500px
     sheetsPresetCheckbox.addEventListener('change', () => {
       if (sheetsPresetCheckbox.checked) {
         maxLongEdgeInput.value = '3500';
-      } else if (maxLongEdgeInput.value === '3500') {
+        flashElement(pxInputCard);
+      } else if (maxLongEdgeInput.value.trim() === '3500') {
         maxLongEdgeInput.value = '';
       }
-      updatePresetBanner();
+      syncToggleSwitchVisuals();
     });
 
+    // Custom Input Sync: Automatically uncheck switch if edited away from preset value
     maxLongEdgeInput.addEventListener('input', () => {
-      if (maxLongEdgeInput.value !== '3500') {
-        sheetsPresetCheckbox.checked = false;
-      } else {
-        sheetsPresetCheckbox.checked = true;
-      }
-      updatePresetBanner();
+      const val = maxLongEdgeInput.value.trim();
+      sheetsPresetCheckbox.checked = (val === '3500');
+      syncToggleSwitchVisuals();
     });
 
     maxTotalMbInput.addEventListener('input', () => {
-      if (maxTotalMbInput.value !== '25') {
-        gmailPresetCheckbox.checked = false;
-      } else {
-        gmailPresetCheckbox.checked = true;
-      }
-      updatePresetBanner();
+      const val = maxTotalMbInput.value.trim();
+      gmailPresetCheckbox.checked = (val === '25');
+      syncToggleSwitchVisuals();
       renderSummaryAndButtons();
     });
 
-    // Clear all settings explicitly
-    function clearAllSettings() {
+    // Reset Settings Only (Top button)
+    function clearAllSettingsOnly() {
       gmailPresetCheckbox.checked = false;
       sheetsPresetCheckbox.checked = false;
       maxLongEdgeInput.value = '';
       maxFileKbInput.value = '';
       maxTotalMbInput.value = '';
       imageFormatSelect.value = 'auto';
-      updatePresetBanner();
+      syncToggleSwitchVisuals();
       renderSummaryAndButtons();
-      showAlert('info', 'ล้างค่าที่ตั้งไว้ทั้งหมดแล้ว', 'รีเซ็ตช่องติ๊กและตัวเลข px, KB และ MB เป็นค่าว่างเรียบร้อยครับ');
+      showAlert('info', 'ล้างค่าที่ตั้งไว้ทั้งหมดแล้ว', 'ปิดสวิตช์ด่วนและล้างตัวเลขช่อง Custom ทุกช่องเรียบร้อยครับ');
     }
 
-    resetSettingsTopBtn.addEventListener('click', clearAllSettings);
-    resetSettingsBottomLink.addEventListener('click', clearAllSettings);
+    resetSettingsTopBtn.addEventListener('click', clearAllSettingsOnly);
 
-    // Detect category
+    // Full Reset (Bottom link: clears both files and settings)
+    resetSettingsBottomLink.addEventListener('click', () => {
+      if (state.isProcessing) return;
+      clearQueueFilesInternal();
+      clearAllSettingsOnly();
+      showAlert('info', 'รีเซ็ตทั้งไฟล์และค่าที่ตั้งไว้ทั้งหมดแล้ว', 'ล้างคิวไฟล์เดิมและรีเซ็ตตัวเลขทุกช่องกลับเป็นค่าเริ่มต้นเรียบร้อยครับ');
+      pageTopHeader.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    // Detect file category
     function detectCategory(file) {
       const name = (file.name || '').toLowerCase();
       if (name.endsWith('.jpg') || name.endsWith('.jpeg') || name.endsWith('.png') || name.endsWith('.webp') || file.type.startsWith('image/')) {
@@ -656,7 +839,6 @@
       return null;
     }
 
-    // Revoke item URLs safely to free browser RAM
     function revokeItemUrls(item) {
       if (item.thumbUrl) {
         URL.revokeObjectURL(item.thumbUrl);
@@ -668,7 +850,6 @@
       }
     }
 
-    // Read original image dimensions asynchronously for helpful display
     function probeImageDimensions(item) {
       if (item.category !== 'image' || !item.thumbUrl) return;
       const img = new Image();
@@ -679,7 +860,7 @@
       img.src = item.thumbUrl;
     }
 
-    // Handle uploaded files
+    // Handle file selection / drop
     function handleIncomingFiles(fileList) {
       if (!fileList || fileList.length === 0) return;
       hideAlert();
@@ -723,27 +904,25 @@
         };
 
         state.items.push(newItem);
-        if (category === 'image') {
-          probeImageDimensions(newItem);
-        }
+        if (category === 'image') probeImageDimensions(newItem);
         added += 1;
       }
 
       if (unsupported > 0 || hugeVideoRejected > 0 || warnVideoCount > 0) {
-        const notes = [];
-        if (unsupported > 0) notes.push(`ข้ามไฟล์ที่ไม่รองรับ ${unsupported} รายการ`);
-        if (hugeVideoRejected > 0) notes.push(`ข้ามวิดีโอที่ใหญ่เกิน ${HARD_MAX_VIDEO_MB} MB จำนวน ${hugeVideoRejected} รายการเพื่อป้องกันเบราว์เซอร์ค้าง`);
-        if (warnVideoCount > 0) notes.push(`มีวิดีโอขนาดเกิน ${WARN_VIDEO_MB} MB (${warnVideoCount} รายการ) อาจใช้เวลาประมวลผลนานขึ้น`);
-        showAlert('warn', 'ตรวจสอบไฟล์ที่นำเข้า', notes.join(' • '));
+        const msgParts = [];
+        if (unsupported > 0) msgParts.push(`ข้ามไฟล์ที่ไม่รองรับ ${unsupported} ไฟล์`);
+        if (hugeVideoRejected > 0) msgParts.push(`ข้ามวิดีโอที่เกิน ${HARD_MAX_VIDEO_MB} MB จำนวน ${hugeVideoRejected} ไฟล์เพื่อกันเบราว์เซอร์ค้าง`);
+        if (warnVideoCount > 0) msgParts.push(`มีคลิปเกิน ${WARN_VIDEO_MB} MB (${warnVideoCount} ไฟล์) อาจใช้เวลาย่อนานขึ้นเล็กน้อย`);
+        showAlert('warn', 'แจ้งเตือนรายการไฟล์ที่นำเข้า', msgParts.join(' • '));
       } else if (added > 0) {
-        showAlert('success', `เพิ่มไฟล์เข้าคิวแล้ว ${added} รายการ`, 'ตรวจสอบตัวเลือกตั้งค่าแล้วกด "เริ่มประมวลผลไฟล์ทั้งหมด" ได้เลยครับ');
+        showAlert('success', `เพิ่มไฟล์เข้าคิวแล้ว ${added} ไฟล์`, 'เลือกสวิตช์ด่วนหรือกรอกตัวเลข Custom แล้วกด "เริ่มประมวลผลไฟล์ทั้งหมด" ได้เลยครับ');
       }
 
       renderQueue();
       renderSummaryAndButtons();
     }
 
-    // Upload listeners
+    // Drag & Drop Listeners
     dropZone.addEventListener('click', () => {
       if (!state.isProcessing) fileInput.click();
     });
@@ -755,38 +934,36 @@
     });
     dropZone.addEventListener('dragover', (e) => {
       e.preventDefault();
-      dropZone.classList.add('border-indigo-500', 'bg-indigo-50');
+      dropZone.classList.add('border-indigo-600', 'bg-indigo-50');
     });
     dropZone.addEventListener('dragleave', () => {
-      dropZone.classList.remove('border-indigo-500', 'bg-indigo-50');
+      dropZone.classList.remove('border-indigo-600', 'bg-indigo-50');
     });
     dropZone.addEventListener('drop', (e) => {
       e.preventDefault();
-      dropZone.classList.remove('border-indigo-500', 'bg-indigo-50');
-      if (!state.isProcessing) {
-        handleIncomingFiles(e.dataTransfer.files);
-      }
+      dropZone.classList.remove('border-indigo-600', 'bg-indigo-50');
+      if (!state.isProcessing) handleIncomingFiles(e.dataTransfer.files);
     });
     fileInput.addEventListener('change', (e) => {
       handleIncomingFiles(e.target.files);
       fileInput.value = '';
     });
 
-    // Calculate totals strictly from unzipped output blobs
+    // Strict Unzipped Byte Calculations
     function getTotalOriginalBytes() {
-      return state.items.reduce((sum, i) => sum + i.file.size, 0);
+      return state.items.reduce((sum, item) => sum + item.file.size, 0);
     }
 
     function getUnzippedProcessedBytes() {
-      return state.items.reduce((sum, i) => {
-        if (i.status === 'done' && i.outputBlob) {
-          return sum + i.outputBlob.size;
+      return state.items.reduce((sum, item) => {
+        if (item.status === 'done' && item.outputBlob) {
+          return sum + item.outputBlob.size;
         }
         return sum;
       }, 0);
     }
 
-    // Render summary bar and buttons
+    // Update Summary & Action Button States
     function renderSummaryAndButtons() {
       const origBytes = getTotalOriginalBytes();
       const outBytes = getUnzippedProcessedBytes();
@@ -797,7 +974,15 @@
           ? `เลือกแล้ว ${state.items.length} ไฟล์ • รวม ${formatMB(origBytes)} MB`
           : 'ยังไม่ได้เลือกไฟล์ (0 ไฟล์ • 0.00 MB)';
 
-      batchSummaryStats.innerHTML = `รวม <span class="font-bold text-slate-900">${state.items.length}</span> ไฟล์ • ต้นฉบับ <span class="font-semibold">${formatMB(origBytes)} MB</span> → หลังย่อ (ไม่รวม ZIP) <span class="font-bold text-indigo-700">${formatMB(outBytes)} MB</span>`;
+      let totalSavingHtml = '';
+      if (doneItems.length > 0 && origBytes > 0) {
+        const diffPct = Math.round(((origBytes - outBytes) / origBytes) * 100);
+        if (diffPct > 0) {
+          totalSavingHtml = ` <span class="text-emerald-700 font-bold">(ลดลง ${diffPct}%)</span>`;
+        }
+      }
+
+      batchSummaryStats.innerHTML = `รวม <span class="font-bold text-slate-900">${state.items.length}</span> ไฟล์ • เดิม <span class="font-semibold">${formatMB(origBytes)} MB</span> → หลังย่อแยกชิ้น <span class="font-bold text-indigo-700">${formatMB(outBytes)} MB</span>${totalSavingHtml}`;
 
       const maxTotalMb = parseFloat(maxTotalMbInput.value);
       if (Number.isFinite(maxTotalMb) && maxTotalMb > 0 && doneItems.length > 0) {
@@ -805,14 +990,14 @@
         const passed = outBytes <= limitBytes;
         batchBudgetBadge.classList.remove(
           'hidden',
-          'bg-emerald-50', 'text-emerald-800', 'border-emerald-200',
-          'bg-rose-50', 'text-rose-800', 'border-rose-200'
+          'bg-emerald-50', 'text-emerald-800', 'border-emerald-300',
+          'bg-rose-50', 'text-rose-800', 'border-rose-300'
         );
         if (passed) {
-          batchBudgetBadge.classList.add('bg-emerald-50', 'text-emerald-800', 'border-emerald-200');
-          batchBudgetBadge.textContent = `ผ่านเกณฑ์ ≤ ${maxTotalMb} MB (${formatMB(outBytes)} MB)`;
+          batchBudgetBadge.classList.add('bg-emerald-50', 'text-emerald-800', 'border-emerald-300');
+          batchBudgetBadge.textContent = `ผ่านเกณฑ์ส่งแยกชิ้น ≤ ${maxTotalMb} MB`;
         } else {
-          batchBudgetBadge.classList.add('bg-rose-50', 'text-rose-800', 'border-rose-200');
+          batchBudgetBadge.classList.add('bg-rose-50', 'text-rose-800', 'border-rose-300');
           batchBudgetBadge.textContent = `เกินเพดาน ${maxTotalMb} MB (${formatMB(outBytes)} MB)`;
         }
       } else {
@@ -824,7 +1009,7 @@
       downloadZipBtn.disabled = state.isProcessing || doneItems.length === 0;
     }
 
-    // Render queue cards
+    // Render Queue List with Before -> After Size & Percentage Saved
     function renderQueue() {
       if (state.items.length === 0) {
         emptyQueueState.classList.remove('hidden');
@@ -844,7 +1029,7 @@
         }[item.category] || '';
 
         const statusClasses = {
-          pending: 'bg-slate-100 text-slate-700',
+          pending: 'bg-slate-200/80 text-slate-700',
           processing: 'bg-indigo-100 text-indigo-800 animate-pulse',
           done: 'bg-emerald-100 text-emerald-800',
           error: 'bg-rose-100 text-rose-800',
@@ -862,20 +1047,26 @@
         const origDimStr = item.origDimensions ? ` (${escapeHtml(item.origDimensions)})` : '';
         const newDimStr = item.newDimensions ? ` (${escapeHtml(item.newDimensions)})` : '';
 
-        const afterPart = item.status === 'done' && item.outputBlob
-          ? ` → หลังย่อ: <span class="font-bold text-emerald-700">${formatBytes(item.outputBlob.size)}</span>${newDimStr}`
-          : '';
+        let afterSummaryHtml = '';
+        if (item.status === 'done' && item.outputBlob) {
+          const savedRatio = ((item.file.size - item.outputBlob.size) / Math.max(1, item.file.size)) * 100;
+          const pctBadge = savedRatio >= 0.5
+            ? `<span class="ml-1.5 inline-block px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-bold text-[11px]">ลดลง ${savedRatio.toFixed(1)}%</span>`
+            : `<span class="ml-1.5 inline-block px-2 py-0.5 rounded-md bg-slate-200 text-slate-700 font-semibold text-[11px]">คงขนาดเหมาะสม</span>`;
+
+          afterSummaryHtml = ` → ใหม่: <span class="font-bold text-emerald-700">${formatBytes(item.outputBlob.size)}</span>${newDimStr}${pctBadge}`;
+        }
 
         const downloadSingleBtn = item.status === 'done' && item.outputBlob
           ? `<button type="button" data-download-id="${item.id}" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition-colors">ดาวน์โหลด</button>`
           : '';
 
         const removeBtn = !state.isProcessing
-          ? `<button type="button" data-remove-id="${item.id}" aria-label="ลบไฟล์ออกจากคิว" class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-rose-50 text-slate-500 hover:text-rose-600 border border-slate-200 text-xs font-semibold transition-colors">ลบ</button>`
+          ? `<button type="button" data-remove-id="${item.id}" class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-rose-50 text-slate-500 hover:text-rose-600 border border-slate-200 text-xs font-semibold transition-colors">ลบ</button>`
           : '';
 
         return `
-          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-3.5 sm:p-4 rounded-2xl border border-slate-200 bg-slate-50/50 hover:bg-slate-50 transition-colors">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-3.5 sm:p-4 rounded-2xl border border-slate-200 bg-slate-50/60 hover:bg-slate-50 transition-colors">
             <div class="flex items-center gap-3.5 min-w-0">
               ${visualPreview}
               <div class="min-w-0 space-y-1">
@@ -884,8 +1075,8 @@
                   <span class="text-sm font-semibold text-slate-900 truncate max-w-xs sm:max-w-md">${escapeHtml(item.outputName || item.file.name)}</span>
                   <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${statusClasses}">${escapeHtml(item.statusText)}</span>
                 </div>
-                <p class="text-xs text-slate-500">
-                  ต้นฉบับ: <span class="font-medium text-slate-700">${formatBytes(item.file.size)}</span>${origDimStr}${afterPart}
+                <p class="text-xs text-slate-500 leading-relaxed">
+                  เดิม: <span class="font-medium text-slate-700">${formatBytes(item.file.size)}</span>${origDimStr}${afterSummaryHtml}
                 </p>
               </div>
             </div>
@@ -897,7 +1088,7 @@
         `;
       }).join('');
 
-      // Attach individual download & remove events
+      // Attach listeners
       fileListContainer.querySelectorAll('[data-download-id]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const target = state.items.find((i) => i.id === btn.getAttribute('data-download-id'));
@@ -933,17 +1124,17 @@
       setTimeout(() => URL.revokeObjectURL(url), 2500);
     }
 
-    // Check if PNG image actually uses transparency
+    // Check PNG transparency
     function canvasHasTransparency(ctx, width, height) {
       try {
         const sampleW = Math.min(width, 256);
         const sampleH = Math.min(height, 256);
-        const tempCanvas = document.createElement('canvas');
-        tempCanvas.width = sampleW;
-        tempCanvas.height = sampleH;
-        const tempCtx = tempCanvas.getContext('2d');
-        tempCtx.drawImage(ctx.canvas, 0, 0, sampleW, sampleH);
-        const data = tempCtx.getImageData(0, 0, sampleW, sampleH).data;
+        const temp = document.createElement('canvas');
+        temp.width = sampleW;
+        temp.height = sampleH;
+        const tCtx = temp.getContext('2d');
+        tCtx.drawImage(ctx.canvas, 0, 0, sampleW, sampleH);
+        const data = tCtx.getImageData(0, 0, sampleW, sampleH).data;
         for (let i = 3; i < data.length; i += 4) {
           if (data[i] < 250) return true;
         }
@@ -959,7 +1150,9 @@
       });
     }
 
-    // Core Image Processor: respects maxLongEdge and strictly meets maxTargetBytes via binary-search quality + scale stepping
+    // =========================================================================
+    // PROCESSOR 1: IMAGE (JPG, PNG, WebP) — Exact px resize & iterative KB cap
+    // =========================================================================
     async function processImageItem(item, maxLongEdge, maxTargetBytes, formatPref) {
       const bitmap = await createImageBitmap(item.file);
       const origW = bitmap.width;
@@ -970,12 +1163,11 @@
       let targetH = origH;
 
       if (maxLongEdge && Math.max(targetW, targetH) > maxLongEdge) {
-        const ratio = maxLongEdge / Math.max(targetW, targetH);
-        targetW = Math.max(1, Math.round(targetW * ratio));
-        targetH = Math.max(1, Math.round(targetH * ratio));
+        const scale = maxLongEdge / Math.max(targetW, targetH);
+        targetW = Math.max(1, Math.round(targetW * scale));
+        targetH = Math.max(1, Math.round(targetH * scale));
       }
 
-      // Draw initial resized canvas to inspect transparency
       const probeCanvas = document.createElement('canvas');
       probeCanvas.width = targetW;
       probeCanvas.height = targetH;
@@ -1020,7 +1212,7 @@
 
       let finalResult = await renderAtSize(targetW, targetH, outMime, 0.88);
 
-      // Strict target byte loop: binary search quality, then progressive downscale if still over target
+      // Iterative binary search + progressive downscale when KB cap is specified
       if (maxTargetBytes && finalResult.blob && finalResult.blob.size > maxTargetBytes) {
         if (outMime === 'image/png') {
           outMime = hasAlpha ? 'image/webp' : 'image/jpeg';
@@ -1030,10 +1222,10 @@
         let curH = targetH;
         let bestUnder = null;
 
-        for (let scaleAttempt = 0; scaleAttempt < 6; scaleAttempt++) {
-          let low = 0.14;
-          let high = 0.9;
-          let bestAtThisScale = null;
+        for (let scalePass = 0; scalePass < 7; scalePass++) {
+          let low = 0.12;
+          let high = 0.90;
+          let bestAtScale = null;
 
           for (let qStep = 0; qStep < 7; qStep++) {
             const mid = (low + high) / 2;
@@ -1041,22 +1233,21 @@
             if (!candidate.blob) break;
 
             if (candidate.blob.size <= maxTargetBytes) {
-              bestAtThisScale = candidate;
-              low = mid; // try higher quality while staying <= limit
+              bestAtScale = candidate;
+              low = mid;
             } else {
               high = mid;
             }
           }
 
-          if (bestAtThisScale) {
-            bestUnder = bestAtThisScale;
+          if (bestAtScale) {
+            bestUnder = bestAtScale;
             break;
           }
 
-          // Even lowest quality at this dimension exceeded maxTargetBytes -> step dimensions down
           curW = Math.max(64, Math.round(curW * 0.78));
           curH = Math.max(64, Math.round(curH * 0.78));
-          finalResult = await renderAtSize(curW, curH, outMime, 0.5);
+          finalResult = await renderAtSize(curW, curH, outMime, 0.45);
           if (finalResult.blob && finalResult.blob.size <= maxTargetBytes) {
             bestUnder = finalResult;
             break;
@@ -1065,6 +1256,13 @@
 
         if (bestUnder) {
           finalResult = bestUnder;
+        }
+      } else if (!maxTargetBytes && targetW === origW && targetH === origH && formatPref === 'auto') {
+        // Prevent accidental file bloat if original small image was already tighter than re-encoded canvas
+        if (finalResult.blob && finalResult.blob.size > item.file.size) {
+          if (typeof bitmap.close === 'function') bitmap.close();
+          item.newDimensions = `${origW}×${origH} px`;
+          return { blob: item.file, name: item.file.name };
         }
       }
 
@@ -1084,7 +1282,9 @@
       };
     }
 
-    // Core PDF Processor: renders pages via pdfjs-dist & rebuilds compressed PDF via pdf-lib
+    // =========================================================================
+    // PROCESSOR 2: PDF (pdfjs-dist + pdf-lib) — Page rasterize & KB cap loop
+    // =========================================================================
     async function processPdfItem(item, maxLongEdge, maxTargetBytes) {
       if (!window.pdfjsLib || !window.PDFLib) {
         return { blob: item.file, name: item.file.name };
@@ -1135,17 +1335,20 @@
       const initialCap = maxLongEdge || 1800;
       let pdfBlob = await buildCompressedPdf(initialCap, 0.8);
 
-      // Step down quality & resolution if maxTargetBytes is requested
       if (maxTargetBytes && pdfBlob.size > maxTargetBytes) {
         const attempts = [
           { cap: Math.min(initialCap, 1400), q: 0.62 },
-          { cap: Math.min(initialCap, 1050), q: 0.48 },
-          { cap: Math.min(initialCap, 800), q: 0.36 },
+          { cap: Math.min(initialCap, 1050), q: 0.46 },
+          { cap: Math.min(initialCap, 780), q: 0.34 },
+          { cap: Math.min(initialCap, 600), q: 0.26 },
         ];
         for (const attempt of attempts) {
           pdfBlob = await buildCompressedPdf(attempt.cap, attempt.q);
           if (pdfBlob.size <= maxTargetBytes) break;
         }
+      } else if (!maxTargetBytes && !maxLongEdge && pdfBlob.size > item.file.size) {
+        item.newDimensions = `${numPages} หน้า`;
+        return { blob: item.file, name: item.file.name };
       }
 
       item.newDimensions = `${numPages} หน้า`;
@@ -1156,10 +1359,13 @@
       };
     }
 
-    // Fallback Video Compressor using HTML5 <video> + <canvas> + MediaRecorder (Works on GitHub Pages without SharedArrayBuffer!)
-    async function compressVideoWithMediaRecorder(file, maxLongEdge, onProgressText) {
+    // =========================================================================
+    // PROCESSOR 3: SHORT VIDEO (HTML5 Video + Canvas + MediaRecorder)
+    // Runs 100% natively on GitHub Pages without needing SharedArrayBuffer!
+    // =========================================================================
+    async function processVideoItem(item, maxLongEdge, onStatusUpdate) {
       return new Promise((resolve, reject) => {
-        const videoUrl = URL.createObjectURL(file);
+        const videoUrl = URL.createObjectURL(item.file);
         const video = document.createElement('video');
         video.src = videoUrl;
         video.muted = true;
@@ -1172,7 +1378,7 @@
 
         video.onerror = () => {
           cleanup();
-          reject(new Error('ไม่สามารถอ่านไฟล์วิดีโอนี้ในเบราว์เซอร์ได้'));
+          reject(new Error('เบราว์เซอร์ไม่สามารถถอดรหัสไฟล์วิดีโอนี้ได้'));
         };
 
         video.onloadedmetadata = async () => {
@@ -1183,7 +1389,8 @@
             let targetH = origH;
 
             const effectiveCap = maxLongEdge || 1280;
-            if (Math.max(targetW, targetH) > effectiveCap) {
+            const wasResized = Math.max(targetW, targetH) > effectiveCap;
+            if (wasResized) {
               const scale = effectiveCap / Math.max(targetW, targetH);
               targetW = Math.max(2, Math.round((targetW * scale) / 2) * 2);
               targetH = Math.max(2, Math.round((targetH * scale) / 2) * 2);
@@ -1196,14 +1403,16 @@
 
             const canvasStream = canvas.captureStream(24);
 
-            // Attempt capturing audio track if available
+            // Preserve audio track if available on the video stream
             try {
-              const mediaStream = video.captureStream ? video.captureStream() : (video.mozCaptureStream ? video.mozCaptureStream() : null);
-              if (mediaStream) {
-                mediaStream.getAudioTracks().forEach((track) => canvasStream.addTrack(track));
+              const srcStream = video.captureStream
+                ? video.captureStream()
+                : (video.mozCaptureStream ? video.mozCaptureStream() : null);
+              if (srcStream) {
+                srcStream.getAudioTracks().forEach((track) => canvasStream.addTrack(track));
               }
             } catch (_) {
-              // Silent fallback if audio track capture is restricted
+              // Continue silently if browser restricts muted element audio stream capture
             }
 
             const mimeCandidates = [
@@ -1216,13 +1425,12 @@
             const chosenMime = mimeCandidates.find((m) => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || '';
             if (!window.MediaRecorder || !chosenMime) {
               cleanup();
-              reject(new Error('เบราว์เซอร์ไม่รองรับ MediaRecorder สำหรับบีบอัดวิดีโอ'));
+              reject(new Error('เบราว์เซอร์นี้ไม่รองรับ MediaRecorder สำหรับย่อวิดีโอ'));
               return;
             }
 
-            // Choose conservative bitrate based on resolution
             const pixelCount = targetW * targetH;
-            const targetVideoBps = pixelCount > 900000 ? 1500000 : 950000;
+            const targetVideoBps = pixelCount > 900000 ? 1450000 : 900000;
 
             const chunks = [];
             const recorder = new MediaRecorder(canvasStream, {
@@ -1236,7 +1444,7 @@
 
             recorder.onerror = () => {
               cleanup();
-              reject(new Error('เกิดข้อผิดพลาดระหว่างบีบอัดวิดีโอด้วย MediaRecorder'));
+              reject(new Error('เกิดข้อผิดพลาดขณะบีบอัดคลิปวิดีโอ'));
             };
 
             recorder.onstop = () => {
@@ -1244,24 +1452,32 @@
               const isMp4 = chosenMime.includes('mp4');
               const ext = isMp4 ? '.mp4' : '.webm';
               const outBlob = new Blob(chunks, { type: isMp4 ? 'video/mp4' : 'video/webm' });
-              const baseName = file.name.replace(/\.[^/.]+$/, '');
+
+              item.origDimensions = `${origW}×${origH} px`;
+              // Keep original if no resize happened and re-encoding turned out larger
+              if (!wasResized && outBlob.size >= item.file.size) {
+                item.newDimensions = `${origW}×${origH} px`;
+                resolve({ blob: item.file, name: item.file.name });
+                return;
+              }
+
+              item.newDimensions = `${targetW}×${targetH} px`;
+              const baseName = item.file.name.replace(/\.[^/.]+$/, '');
               resolve({
                 blob: outBlob,
                 name: `${baseName}_compressed${ext}`,
-                origDim: `${origW}×${origH} px`,
-                newDim: `${targetW}×${targetH} px`,
               });
             };
 
             let animId = null;
-            const renderFrame = () => {
+            const drawLoop = () => {
               if (!video.paused && !video.ended) {
                 ctx.drawImage(video, 0, 0, targetW, targetH);
-                if (video.duration && Number.isFinite(video.duration) && onProgressText) {
+                if (video.duration && Number.isFinite(video.duration) && onStatusUpdate) {
                   const pct = Math.min(99, Math.round((video.currentTime / video.duration) * 100));
-                  onProgressText(`กำลังบีบอัดวิดีโอ (${pct}%)...`);
+                  onStatusUpdate(`กำลังย่อวิดีโอ ${pct}%`);
                 }
-                animId = requestAnimationFrame(renderFrame);
+                animId = requestAnimationFrame(drawLoop);
               }
             };
 
@@ -1272,7 +1488,7 @@
 
             recorder.start(250);
             await video.play();
-            renderFrame();
+            drawLoop();
           } catch (err) {
             cleanup();
             reject(err);
@@ -1281,71 +1497,15 @@
       });
     }
 
-    // Video Processor: tries ffmpeg.wasm when SharedArrayBuffer is available, otherwise gracefully uses Canvas + MediaRecorder
-    async function processVideoItem(item, maxLongEdge, onStatusUpdate) {
-      const canUseSharedArrayBuffer = typeof window.SharedArrayBuffer !== 'undefined';
-
-      if (canUseSharedArrayBuffer && window.FFmpeg && typeof window.FFmpeg.createFFmpeg === 'function') {
-        try {
-          if (!state.ffmpegInstance) {
-            state.ffmpegInstance = window.FFmpeg.createFFmpeg({ log: false });
-          }
-          if (!state.ffmpegLoaded) {
-            onStatusUpdate('กำลังโหลดโมดูลวิดีโอ FFmpeg...');
-            await state.ffmpegInstance.load();
-            state.ffmpegLoaded = true;
-          }
-
-          const isWebm = item.file.name.toLowerCase().endsWith('.webm');
-          const inName = isWebm ? 'input.webm' : 'input.mp4';
-          const outName = 'output.mp4';
-          const { fetchFile } = window.FFmpeg;
-
-          state.ffmpegInstance.FS('writeFile', inName, await fetchFile(item.file));
-
-          const args = ['-i', inName];
-          const cap = maxLongEdge && maxLongEdge >= 120 ? maxLongEdge : 1280;
-          const evenCap = cap % 2 === 0 ? cap : cap - 1;
-          args.push('-vf', `scale='if(gt(iw,ih),min(${evenCap},iw),-2)':'if(gt(iw,ih),-2,min(${evenCap},ih))'`);
-          args.push('-c:v', 'libx264', '-crf', '28', '-preset', 'veryfast', '-c:a', 'aac', '-b:a', '96k', outName);
-
-          onStatusUpdate('กำลังบีบอัดวิดีโอด้วย FFmpeg...');
-          await state.ffmpegInstance.run(...args);
-          const outData = state.ffmpegInstance.FS('readFile', outName);
-
-          try {
-            state.ffmpegInstance.FS('unlink', inName);
-            state.ffmpegInstance.FS('unlink', outName);
-          } catch (_) {}
-
-          const baseName = item.file.name.replace(/\.[^/.]+$/, '');
-          return {
-            blob: new Blob([outData.buffer], { type: 'video/mp4' }),
-            name: `${baseName}_compressed.mp4`,
-          };
-        } catch (_) {
-          // Fall through seamlessly to HTML5 Canvas + MediaRecorder fallback
-        }
-      }
-
-      // GitHub Pages compatible fallback (No COOP/COEP SharedArrayBuffer required)
-      const fallbackRes = await compressVideoWithMediaRecorder(item.file, maxLongEdge, onStatusUpdate);
-      item.origDimensions = fallbackRes.origDim;
-      item.newDimensions = fallbackRes.newDim;
-      return {
-        blob: fallbackRes.blob,
-        name: fallbackRes.name,
-      };
-    }
-
-    // Batch Processing Execution + Automatic Proportional Re-compression when Total Batch MB Limit is exceeded
+    // =========================================================================
+    // BATCH EXECUTION + PASS 2 PROPORTIONAL UNZIPPED MB GUARD
+    // =========================================================================
     processBtn.addEventListener('click', async () => {
       if (state.isProcessing || state.items.length === 0) return;
 
       hideAlert();
       state.isProcessing = true;
       renderSummaryAndButtons();
-
       progressSection.classList.remove('hidden');
 
       const maxLongEdgeVal = parseInt(maxLongEdgeInput.value, 10);
@@ -1360,7 +1520,7 @@
       const formatPref = imageFormatSelect.value;
       const totalCount = state.items.length;
 
-      // Pass 1: Process each item sequentially
+      // Pass 1: Process every queued item
       for (let i = 0; i < totalCount; i++) {
         const item = state.items[i];
         if (item.outputUrl) {
@@ -1383,8 +1543,10 @@
           } else if (item.category === 'pdf') {
             result = await processPdfItem(item, validMaxLongEdge, validMaxBytesPerFile);
           } else {
-            result = await processVideoItem(item, validMaxLongEdge, (msg) => {
-              progressLabel.textContent = `ไฟล์ ${i + 1}/${totalCount} (${item.file.name}): ${msg}`;
+            result = await processVideoItem(item, validMaxLongEdge, (videoMsg) => {
+              item.statusText = videoMsg;
+              progressLabel.textContent = `ไฟล์ ${i + 1}/${totalCount} (${item.file.name}): ${videoMsg}`;
+              renderQueue();
             });
           }
 
@@ -1400,7 +1562,7 @@
           item.statusText = 'ไม่สำเร็จ';
           showAlert(
             'warn',
-            `ประมวลผลบางไฟล์ไม่สำเร็จ (${item.file.name})`,
+            `ประมวลผลไฟล์ไม่สำเร็จ (${item.file.name})`,
             err && err.message ? err.message : 'เกิดข้อผิดพลาดระหว่างประมวลผลไฟล์นี้'
           );
         }
@@ -1411,9 +1573,9 @@
 
       // Pass 2: Enforce Total Batch Limit (MB) strictly on UNZIPPED sum
       if (validTotalLimitBytes !== null) {
-        let currentUnzippedSum = getUnzippedProcessedBytes();
+        const firstPassSum = getUnzippedProcessedBytes();
 
-        if (currentUnzippedSum > validTotalLimitBytes) {
+        if (firstPassSum > validTotalLimitBytes) {
           const fixedVideoBytes = state.items
             .filter((it) => it.status === 'done' && it.category === 'video' && it.outputBlob)
             .reduce((s, it) => s + it.outputBlob.size, 0);
@@ -1422,31 +1584,26 @@
             (it) => it.status === 'done' && (it.category === 'image' || it.category === 'pdf') && it.outputBlob
           );
 
-          const remainingBudgetForAdjustable = validTotalLimitBytes - fixedVideoBytes;
+          const remainingBudget = validTotalLimitBytes - fixedVideoBytes;
 
-          if (adjustableItems.length > 0 && remainingBudgetForAdjustable > 50 * 1024) {
-            const currentAdjustableSum = adjustableItems.reduce((s, it) => s + it.outputBlob.size, 0);
-            // Apply a 0.92 safety margin so total reliably lands under 25 MB
-            const scaleRatio = (remainingBudgetForAdjustable / currentAdjustableSum) * 0.92;
+          if (adjustableItems.length > 0 && remainingBudget > 40 * 1024) {
+            const currentAdjSum = adjustableItems.reduce((s, it) => s + it.outputBlob.size, 0);
+            const scaleRatio = (remainingBudget / currentAdjSum) * 0.92;
 
-            progressLabel.textContent = `ขนาดรวมเกิน ${maxTotalMbVal} MB — กำลังบีบอัดรูป/PDF เพิ่มอัตโนมัติให้ไม่เกินเพดาน...`;
+            progressLabel.textContent = `ยอดรวมเกิน ${maxTotalMbVal} MB — กำลังบีบอัดรูป/PDF รอบสองตามสัดส่วนให้อัตโนมัติ...`;
             progressBar.style.width = '92%';
             progressPercent.textContent = '92%';
 
-            for (let k = 0; k < adjustableItems.length; k++) {
-              const adjItem = adjustableItems[k];
-              const proportionalTargetBytes = Math.max(18 * 1024, Math.floor(adjItem.outputBlob.size * scaleRatio));
+            for (const adjItem of adjustableItems) {
+              const targetItemBytes = Math.max(16 * 1024, Math.floor(adjItem.outputBlob.size * scaleRatio));
               adjItem.status = 'processing';
-              adjItem.statusText = 'ปรับขนาดรวม...';
+              adjItem.statusText = 'คุมงบรวม...';
               renderQueue();
 
               try {
-                let reResult;
-                if (adjItem.category === 'image') {
-                  reResult = await processImageItem(adjItem, validMaxLongEdge, proportionalTargetBytes, formatPref);
-                } else {
-                  reResult = await processPdfItem(adjItem, validMaxLongEdge, proportionalTargetBytes);
-                }
+                const reResult = adjItem.category === 'image'
+                  ? await processImageItem(adjItem, validMaxLongEdge, targetItemBytes, formatPref)
+                  : await processPdfItem(adjItem, validMaxLongEdge, targetItemBytes);
 
                 if (adjItem.outputUrl) URL.revokeObjectURL(adjItem.outputUrl);
                 adjItem.outputBlob = reResult.blob;
@@ -1474,7 +1631,6 @@
       renderQueue();
       renderSummaryAndButtons();
 
-      // Final notification comparing exact unzipped sum vs limit
       const finalUnzippedBytes = getUnzippedProcessedBytes();
       const finalMbStr = formatMB(finalUnzippedBytes);
 
@@ -1482,46 +1638,45 @@
         if (finalUnzippedBytes <= validTotalLimitBytes) {
           showAlert(
             'success',
-            `ผ่านเพดานรวม ${maxTotalMbVal} MB เรียบร้อย!`,
-            `ขนาดไฟล์ผลลัพธ์แยกชิ้นรวมกันทั้งหมด = ${finalMbStr} MB (ไม่นับขนาด ZIP) สามารถดาวน์โหลดแยกไฟล์หรือแตกไฟล์ส่ง Gmail ได้ทันทีโดยไม่เกิน ${maxTotalMbVal} MB ครับ`
+            `ผ่านเกณฑ์รวมไม่เกิน ${maxTotalMbVal} MB เรียบร้อย!`,
+            `ขนาดไฟล์ผลลัพธ์แยกชิ้นรวมกันทั้งหมด = ${finalMbStr} MB (ไม่นับขนาด ZIP) กด "ดาวน์โหลดแยกทีละไฟล์ทั้งหมด" เพื่อส่งแนบแยกชิ้นได้ทันทีครับ`
           );
         } else {
           showAlert(
             'warn',
-            `ขนาดไฟล์รวมแยกชิ้น (${finalMbStr} MB) ยังเกินเพดาน ${maxTotalMbVal} MB`,
-            `บีบอัดสุดความสามารถแล้วแต่จำนวนไฟล์หรือขนาดวิดีโอรวมยังเกิน ${maxTotalMbVal} MB แนะนำให้แบ่งส่งเป็น 2 รอบ หรือลบไฟล์บางส่วนออกครับ`
+            `ขนาดไฟล์แยกชิ้นรวมกัน (${finalMbStr} MB) ยังเกินเพดาน ${maxTotalMbVal} MB`,
+            `บีบอัดรอบสองเต็มพิกัดแล้วแต่จำนวนไฟล์หรือคลิปวิดีโอยังเกิน ${maxTotalMbVal} MB แนะนำให้แบ่งส่งเป็น 2 รอบครับ`
           );
         }
       } else {
         showAlert(
           'success',
           'ประมวลผลเสร็จสมบูรณ์',
-          `ขนาดไฟล์ผลลัพธ์รวมทั้งหมด (ไม่นับ ZIP) = ${finalMbStr} MB พร้อมดาวน์โหลดได้เลยครับ`
+          `ขนาดไฟล์หลังย่อรวมทั้งหมด (ไม่นับ ZIP) = ${finalMbStr} MB พร้อมดาวน์โหลดใช้งานได้เลยครับ`
         );
       }
     });
 
-    // Download ALL processed files individually (ideal for teams sending separate attachments)
+    // Staggered Individual Download of All Processed Files
     downloadIndividualAllBtn.addEventListener('click', async () => {
       const doneItems = state.items.filter((i) => i.status === 'done' && i.outputBlob);
       if (doneItems.length === 0) return;
 
       downloadIndividualAllBtn.disabled = true;
-      const originalText = downloadIndividualAllBtn.innerHTML;
+      const origHtml = downloadIndividualAllBtn.innerHTML;
       downloadIndividualAllBtn.textContent = `กำลังทยอยดาวน์โหลด ${doneItems.length} ไฟล์...`;
 
       for (let i = 0; i < doneItems.length; i++) {
         const item = doneItems[i];
         triggerBlobDownload(item.outputBlob, item.outputName || item.file.name);
-        // Stagger downloads slightly so browsers don't block multi-file downloads
-        await new Promise((r) => setTimeout(r, 280));
+        await new Promise((r) => setTimeout(r, 300));
       }
 
-      downloadIndividualAllBtn.innerHTML = originalText;
+      downloadIndividualAllBtn.innerHTML = origHtml;
       renderSummaryAndButtons();
     });
 
-    // Download ALL processed files as a single ZIP
+    // Download All as ZIP via JSZip
     downloadZipBtn.addEventListener('click', async () => {
       const doneItems = state.items.filter((i) => i.status === 'done' && i.outputBlob);
       if (doneItems.length === 0 || !window.JSZip) return;
@@ -1549,19 +1704,17 @@
         }
 
         const zipBlob = await zip.generateAsync({ type: 'blob' });
-        triggerBlobDownload(zipBlob, `resized_files_${new Date().toISOString().slice(0, 10)}.zip`);
+        triggerBlobDownload(zipBlob, `resized_batch_${new Date().toISOString().slice(0, 10)}.zip`);
       } catch (err) {
-        showAlert('error', 'สร้างไฟล์ ZIP ไม่สำเร็จ', err && err.message ? err.message : 'เกิดข้อผิดพลาดขณะรวมไฟล์ ZIP');
+        showAlert('error', 'สร้างไฟล์ ZIP ไม่สำเร็จ', err && err.message ? err.message : 'เกิดข้อผิดพลาดระหว่างสร้างไฟล์ ZIP');
       } finally {
         downloadZipBtn.innerHTML = origHtml;
         renderSummaryAndButtons();
       }
     });
 
-    // Bottom "เริ่มงานใหม่" button: clears ONLY queue/blobs/progress, KEEPS checkboxes and px/KB/MB inputs intact!
-    function startNewBatchKeepPresets() {
-      if (state.isProcessing) return;
-
+    // Helper: Clear only files & memory, leaving switches and custom numbers untouched
+    function clearQueueFilesInternal() {
       for (const item of state.items) {
         revokeItemUrls(item);
       }
@@ -1575,19 +1728,22 @@
 
       renderQueue();
       renderSummaryAndButtons();
-      showAlert(
-        'info',
-        'เริ่มงานชุดใหม่เรียบร้อย (คงค่าที่ติ๊กไว้เดิม)',
-        'ล้างรายการไฟล์เก่าและคืนพื้นที่หน่วยความจำแล้ว สามารถลากไฟล์ชุดใหม่มาวางได้เลยโดยไม่ต้องตั้งค่าซ้ำครับ'
-      );
-
-      uploadSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
-    startNewBatchBtn.addEventListener('click', startNewBatchKeepPresets);
+    // Bottom "เริ่มงานใหม่ (ล้างไฟล์เดิม คงค่าที่ติ๊กไว้)" Button
+    startNewBatchBtn.addEventListener('click', () => {
+      if (state.isProcessing) return;
+      clearQueueFilesInternal();
+      showAlert(
+        'info',
+        'เริ่มงานใหม่เรียบร้อย (คงสวิตช์และค่าที่ตั้งไว้เดิม)',
+        'ล้างไฟล์ชุดเก่าและคืนหน่วยความจำ RAM แล้ว ลากไฟล์ชุดใหม่มาวางได้เลยโดยไม่ต้องตั้งค่าใหม่ครับ'
+      );
+      pageTopHeader.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
 
-    // Initial UI sync
-    updatePresetBanner();
+    // Initial Render
+    syncToggleSwitchVisuals();
     renderQueue();
     renderSummaryAndButtons();
   </script>

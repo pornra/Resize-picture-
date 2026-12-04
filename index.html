@@ -3,69 +3,50 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ระบบย่อขนาดรูปภาพ, PDF และวิดีโอแบบกลุ่ม (สำหรับส่งอีเมล & Google Sheets)</title>
-
-  <!-- Google Fonts: Prompt -->
+  <title>Batch Media Processor — ย่อรูป PDF และวิดีโอสำหรับทีมงาน</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-
-  <!-- Client-side Libraries for PDF & ZIP (GitHub Pages Compatible) -->
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&family=Prompt:wght@500;600;700&display=swap" rel="stylesheet" />
+  <!-- ไลบรารีสำหรับจัดการ PDF และไฟล์ ZIP บนฝั่งเบราว์เซอร์ -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-
   <style>
     :root {
-      --bg-page: #f3f6fb;
+      --bg-page: #f4f6fb;
       --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
       --text-main: #0f172a;
       --text-sub: #475569;
       --text-muted: #64748b;
-      --border-soft: #e2e8f0;
-      --indigo-main: #4f46e5;
-      --indigo-hover: #4338ca;
-      --indigo-soft: #eef2ff;
-      --indigo-border: #c7d2fe;
-
-      /* Card 1: Blue (px) */
-      --blue-bg: #f0f7ff;
-      --blue-border: #bae6fd;
-      --blue-strong: #0369a1;
-      --blue-title: #0c4a6e;
-      --blue-badge-bg: #e0f2fe;
-
-      /* Card 2: Emerald (KB) */
+      --border-light: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: #eef2ff;
+      --sky-bg: #f0f9ff;
+      --sky-border: #7dd3fc;
+      --sky-text: #0369a1;
       --emerald-bg: #ecfdf5;
-      --emerald-border: #a7f3d0;
-      --emerald-strong: #047857;
-      --emerald-title: #064e3b;
-      --emerald-badge-bg: #d1fae5;
-
-      /* Card 3: Amber (MB Total Email) */
+      --emerald-border: #6ee7b7;
+      --emerald-text: #047857;
       --amber-bg: #fffbeb;
-      --amber-border: #fde68a;
-      --amber-strong: #b45309;
-      --amber-title: #78350f;
-      --amber-badge-bg: #fef3c7;
-
-      /* Card 4: Slate (Image Format) */
+      --amber-border: #fcd34d;
+      --amber-text: #b45309;
       --slate-bg: #f8fafc;
       --slate-border: #cbd5e1;
-      --slate-strong: #334155;
-      --slate-title: #1e293b;
-
-      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.04);
-      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.06);
+      --slate-text: #334155;
+      --danger-bg: #fef2f2;
+      --danger-border: #fca5a5;
+      --danger-text: #b91c1c;
       --radius-xl: 20px;
       --radius-lg: 14px;
       --radius-md: 10px;
+      --shadow-card: 0 6px 24px -6px rgba(15, 23, 42, 0.06), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
     }
 
     * {
       box-sizing: border-box;
-      margin: 0;
-      padding: 0;
     }
 
     html {
@@ -73,521 +54,535 @@
     }
 
     body {
-      font-family: 'Prompt', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: var(--bg-page);
+      margin: 0;
+      padding: 20px 14px 56px;
+      font-family: 'Noto Sans Thai', 'Prompt', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-page);
       color: var(--text-main);
       line-height: 1.55;
-      padding: 24px 16px 64px;
       -webkit-font-smoothing: antialiased;
     }
 
-    .container {
-      max-width: 1020px;
+    .app-container {
+      max-width: 1040px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
-      gap: 22px;
+      gap: 20px;
     }
 
-    /* Header */
-    .app-header {
-      text-align: center;
-      padding: 8px 12px 4px;
+    /* หัวข้อหลักด้านบน */
+    .page-header {
+      background: linear-gradient(135deg, #ffffff 0%, #f8faff 100%);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-xl);
+      padding: 22px 24px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
     }
 
-    .app-badge {
+    .page-title {
+      margin: 0;
+      font-family: 'Prompt', 'Noto Sans Thai', sans-serif;
+      font-size: clamp(1.25rem, 2.5vw, 1.65rem);
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .page-subtitle {
+      margin: 4px 0 0;
+      font-size: 0.9rem;
+      color: var(--text-sub);
+    }
+
+    .env-pill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background: var(--indigo-soft);
-      color: var(--indigo-main);
-      border: 1px solid var(--indigo-border);
-      font-size: 12px;
-      font-weight: 600;
-      padding: 4px 12px;
+      padding: 7px 12px;
       border-radius: 999px;
-      margin-bottom: 10px;
-    }
-
-    .app-title {
-      font-size: clamp(22px, 3.2vw, 30px);
-      font-weight: 700;
-      color: var(--text-main);
-      letter-spacing: -0.01em;
-      margin-bottom: 6px;
-    }
-
-    .app-subtitle {
-      font-size: 14px;
-      color: var(--text-sub);
-      max-width: 720px;
-      margin: 0 auto;
-    }
-
-    /* Alert Message Box (No window.alert) */
-    .alert-box {
-      display: none;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 14px 18px;
-      border-radius: var(--radius-lg);
-      font-size: 13.5px;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .alert-box.show {
-      display: flex;
-    }
-
-    .alert-box.info {
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
-      color: #1e3a8a;
-    }
-
-    .alert-box.warn {
-      background: #fffbeb;
-      border: 1px solid #fcd34d;
-      color: #78350f;
-    }
-
-    .alert-box.success {
-      background: #ecfdf5;
-      border: 1px solid #6ee7b7;
-      color: #064e3b;
-    }
-
-    .alert-title {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 0.8rem;
       font-weight: 600;
-      margin-bottom: 2px;
+      border: 1px solid #c7d2fe;
     }
 
-    .alert-close {
-      background: transparent;
-      border: none;
-      font-family: inherit;
-      font-size: 18px;
-      line-height: 1;
-      cursor: pointer;
-      color: inherit;
-      opacity: 0.7;
-      padding: 2px 6px;
-      border-radius: 6px;
-    }
-
-    .alert-close:hover {
-      opacity: 1;
-      background: rgba(0, 0, 0, 0.05);
-    }
-
-    /* Section Card Wrapper */
+    /* การ์ดโซนหลัก */
     .section-card {
       background: var(--bg-card);
-      border: 1px solid var(--border-soft);
+      border: 1px solid var(--border-light);
       border-radius: var(--radius-xl);
-      padding: 24px;
-      box-shadow: var(--shadow-md);
+      padding: 22px;
+      box-shadow: var(--shadow-card);
     }
 
-    .section-head {
+    .section-top-bar {
       display: flex;
+      flex-wrap: wrap;
       align-items: flex-start;
       justify-content: space-between;
-      flex-wrap: wrap;
       gap: 12px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .section-title {
-      font-size: 18px;
+      margin: 0;
+      font-family: 'Prompt', 'Noto Sans Thai', sans-serif;
+      font-size: 1.08rem;
       font-weight: 700;
       color: var(--text-main);
     }
 
     .section-desc {
-      font-size: 13px;
+      margin: 3px 0 0;
+      font-size: 0.86rem;
       color: var(--text-sub);
-      margin-top: 2px;
     }
 
-    /* Zone 1: Upload Dropzone */
+    /* กล่องอัปโหลดไฟล์ */
     .dropzone {
-      border: 2px dashed #94a3b8;
-      background: #f8fafc;
-      border-radius: 16px;
-      padding: 32px 20px;
+      border: 2px dashed #93c5fd;
+      background: #f8fbff;
+      border-radius: var(--radius-lg);
+      padding: 26px 18px;
       text-align: center;
-      cursor: pointer;
       transition: all 0.2s ease;
-      position: relative;
     }
 
-    .dropzone:hover,
-    .dropzone.dragover {
-      border-color: var(--indigo-main);
-      background: #eef2ff;
-    }
-
-    .dropzone-icon {
-      width: 52px;
-      height: 52px;
-      margin: 0 auto 12px;
-      border-radius: 14px;
-      background: #ffffff;
-      border: 1px solid var(--indigo-border);
-      color: var(--indigo-main);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .dropzone-main-text {
-      font-size: 16px;
-      font-weight: 600;
-      color: var(--text-main);
-      margin-bottom: 4px;
-    }
-
-    .dropzone-sub-text {
-      font-size: 13px;
-      color: var(--text-sub);
-      margin-bottom: 14px;
-    }
-
-    .btn-browse {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--indigo-main);
-      color: #ffffff;
-      font-family: inherit;
-      font-size: 14px;
-      font-weight: 600;
-      padding: 10px 20px;
-      border-radius: 999px;
-      border: none;
-      cursor: pointer;
-      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
-      transition: background 0.15s ease, transform 0.1s ease;
-    }
-
-    .btn-browse:hover {
-      background: var(--indigo-hover);
-    }
-
-    .btn-browse:active {
-      transform: scale(0.98);
-    }
-
-    .upload-guidelines {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 14px;
-      justify-content: center;
-    }
-
-    .guide-pill {
-      font-size: 12px;
-      padding: 5px 12px;
-      border-radius: 999px;
-      font-weight: 500;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .guide-pill.img {
-      background: #eff6ff;
-      color: #1e40af;
-      border: 1px solid #bfdbfe;
-    }
-
-    .guide-pill.pdf {
-      background: #ecfdf5;
-      color: #065f46;
-      border: 1px solid #a7f3d0;
-    }
-
-    .guide-pill.vid {
-      background: #fffbeb;
-      color: #92400e;
-      border: 1px solid #fde68a;
-    }
-
-    /* Zone 2A: Quick Preset Toggle Switches Tray */
-    .presets-tray {
-      background: #f1f5f9;
-      border: 1px solid #cbd5e1;
-      border-radius: 16px;
-      padding: 18px;
-    }
-
-    .presets-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .btn-clear-settings {
-      background: #ffffff;
-      color: var(--text-sub);
-      border: 1px solid #cbd5e1;
-      font-family: inherit;
-      font-size: 12.5px;
-      font-weight: 600;
-      padding: 6px 14px;
-      border-radius: 999px;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .btn-clear-settings:hover {
-      background: #f8fafc;
-      color: #dc2626;
-      border-color: #fca5a5;
-    }
-
-    .preset-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 14px;
-    }
-
-    .toggle-card {
-      display: flex;
-      align-items: flex-start;
-      gap: 14px;
-      background: #ffffff;
-      border: 2px solid #cbd5e1;
-      border-radius: 14px;
-      padding: 14px 16px;
-      cursor: pointer;
-      transition: all 0.18s ease;
-      user-select: none;
-      position: relative;
-    }
-
-    .toggle-card:hover {
-      border-color: #94a3b8;
+    .dropzone.drag-over {
+      border-color: var(--primary);
+      background: var(--primary-soft);
       transform: translateY(-1px);
     }
 
-    .toggle-card.active {
-      background: #eef2ff;
-      border-color: var(--indigo-main);
-      box-shadow: 0 4px 14px rgba(79, 70, 229, 0.14);
+    .dropzone.has-files {
+      border-style: solid;
+      border-color: #34d399;
+      background: #f4fdf9;
     }
 
-    .toggle-card input[type="checkbox"] {
-      position: absolute;
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    /* Switch Visual */
-    .switch-track {
-      width: 44px;
-      height: 24px;
-      background: #cbd5e1;
-      border-radius: 999px;
-      position: relative;
-      flex-shrink: 0;
-      margin-top: 2px;
-      transition: background 0.2s ease;
-    }
-
-    .switch-thumb {
-      width: 18px;
-      height: 18px;
-      background: #ffffff;
-      border-radius: 50%;
-      position: absolute;
-      top: 3px;
-      left: 3px;
-      transition: transform 0.2s ease;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
-    }
-
-    .toggle-card.active .switch-track {
-      background: var(--indigo-main);
-    }
-
-    .toggle-card.active .switch-thumb {
-      transform: translateX(20px);
-    }
-
-    .toggle-body {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .toggle-top-row {
+    .drop-icon {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 10px;
+      border-radius: 14px;
+      background: var(--primary-soft);
+      color: var(--primary);
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 4px;
+      justify-content: center;
+      font-size: 1.45rem;
+      font-weight: 700;
     }
 
-    .toggle-title-wrap {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .toggle-title {
-      font-size: 14.5px;
+    .drop-main-text {
+      margin: 0;
+      font-size: 1rem;
       font-weight: 700;
       color: var(--text-main);
     }
 
-    .toggle-tag {
-      font-size: 11px;
+    .drop-sub-text {
+      margin: 4px 0 14px;
+      font-size: 0.85rem;
+      color: var(--text-sub);
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: var(--radius-md);
+      border: none;
+      background: var(--primary);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.92rem;
       font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-primary:active:not(:disabled) {
+      transform: scale(0.99);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .format-tags {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .format-tag {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+
+    .format-tag.img {
+      background: var(--sky-bg);
+      color: var(--sky-text);
+      border-color: var(--sky-border);
+    }
+
+    .format-tag.pdf {
+      background: var(--emerald-bg);
+      color: var(--emerald-text);
+      border-color: var(--emerald-border);
+    }
+
+    .format-tag.vid {
+      background: var(--amber-bg);
+      color: var(--amber-text);
+      border-color: var(--amber-border);
+    }
+
+    .ram-note {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: #f1f5f9;
+      border: 1px solid var(--border-light);
+      font-size: 0.8rem;
+      color: var(--text-sub);
+    }
+
+    /* แถบสรุปไฟล์ที่อัปโหลดแล้วในโซน 1 */
+    .uploaded-banner {
+      display: none;
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: var(--radius-lg);
+      background: #ecfdf5;
+      border: 1px solid #6ee7b7;
+      text-align: left;
+    }
+
+    .uploaded-banner.show {
+      display: block;
+    }
+
+    .uploaded-banner-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .uploaded-summary-text {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #065f46;
+    }
+
+    .uploaded-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn-mini-green {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid #10b981;
+      background: #059669;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-mini-green:hover:not(:disabled) {
+      background: #047857;
+    }
+
+    .btn-mini-outline {
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text-sub);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-mini-outline:hover:not(:disabled) {
+      background: #f8fafc;
+      color: var(--text-main);
+    }
+
+    .mini-chip-list {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      max-height: 120px;
+      overflow-y: auto;
+    }
+
+    .mini-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1px solid #a7f3d0;
+      font-size: 0.78rem;
+      color: var(--text-main);
+    }
+
+    .mini-chip-badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    .mini-chip-badge.image { background: var(--sky-bg); color: var(--sky-text); }
+    .mini-chip-badge.pdf { background: var(--emerald-bg); color: var(--emerald-text); }
+    .mini-chip-badge.video { background: var(--amber-bg); color: var(--amber-text); }
+
+    .mini-chip-name {
+      max-width: 170px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .mini-chip-size {
+      color: var(--text-muted);
+      font-size: 0.73rem;
+    }
+
+    .mini-chip-remove {
+      border: none;
+      background: transparent;
+      color: #64748b;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0 2px;
+      font-size: 0.9rem;
+      line-height: 1;
+    }
+
+    .mini-chip-remove:hover {
+      color: #dc2626;
+    }
+
+    /* โซนบน: สวิตช์ตัวช่วยด่วน (แตกต่างชัดเจนจากกล่องกรอกตัวเลข) */
+    .presets-tray {
+      background: #f1f5f9;
+      border: 1px solid #dbe2ea;
+      border-radius: var(--radius-lg);
+      padding: 14px;
+    }
+
+    .presets-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 720px) {
+      .presets-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .preset-switch-card {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      user-select: none;
+    }
+
+    .preset-switch-card:hover {
+      border-color: #818cf8;
+    }
+
+    .preset-switch-card.active {
+      background: #eef2ff;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.14);
+    }
+
+    .preset-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+    }
+
+    .preset-checkbox {
+      margin-top: 3px;
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .preset-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--text-main);
+    }
+
+    .preset-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
       padding: 2px 8px;
       border-radius: 999px;
-      background: #f1f5f9;
+      background: #e2e8f0;
       color: #334155;
-      border: 1px solid #cbd5e1;
     }
 
-    .toggle-card.active .toggle-tag {
-      background: #ffffff;
-      color: var(--indigo-main);
-      border-color: var(--indigo-border);
-    }
-
-    .active-pill {
-      display: none;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 2px 9px;
-      border-radius: 999px;
-      background: var(--indigo-main);
+    .preset-switch-card.active .preset-pill {
+      background: var(--primary);
       color: #ffffff;
     }
 
-    .toggle-card.active .active-pill {
-      display: inline-block;
-    }
-
-    .toggle-desc {
-      font-size: 12.5px;
+    .preset-desc {
+      margin: 4px 0 0;
+      font-size: 0.8rem;
       color: var(--text-sub);
-      line-height: 1.45;
     }
 
-    /* Dashed Visual Divider */
-    .zone-divider {
-      position: relative;
-      text-align: center;
-      margin: 24px 0 20px;
-    }
-
-    .zone-divider::before {
-      content: "";
-      position: absolute;
-      top: 50%;
-      left: 0;
-      right: 0;
-      border-top: 2px dashed #cbd5e1;
-      z-index: 1;
-    }
-
-    .zone-divider-label {
-      position: relative;
-      z-index: 2;
-      display: inline-block;
-      background: var(--bg-card);
-      padding: 4px 16px;
-      font-size: 12.5px;
-      font-weight: 700;
-      color: #475569;
-      border: 1px solid #cbd5e1;
+    .preset-mod-tag {
+      display: none;
+      margin-top: 6px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: #92400e;
+      background: #fef3c7;
+      border: 1px solid #fcd34d;
+      padding: 2px 8px;
       border-radius: 999px;
-      letter-spacing: 0.02em;
     }
 
-    /* Zone 2B: CUSTOM Header & 2x2 Input Grid */
-    .custom-head {
+    .preset-mod-tag.show {
+      display: inline-block;
+    }
+
+    /* เส้นคั่นแบ่งระหว่างโซนสวิตช์ กับโซน CUSTOM */
+    .zone-divider {
+      margin: 22px 0 18px;
       display: flex;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 6px;
+      gap: 12px;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 700;
     }
 
-    .badge-custom {
+    .zone-divider::before,
+    .zone-divider::after {
+      content: '';
+      flex: 1;
+      height: 1.5px;
+      border-top: 1.5px dashed #cbd5e1;
+    }
+
+    .custom-header-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .custom-badge {
       background: #0f172a;
       color: #ffffff;
-      font-size: 11.5px;
+      font-size: 0.72rem;
       font-weight: 700;
-      letter-spacing: 0.06em;
-      padding: 3px 10px;
+      letter-spacing: 0.05em;
+      padding: 3px 9px;
       border-radius: 6px;
     }
 
-    .custom-title {
-      font-size: 16.5px;
-      font-weight: 700;
-      color: var(--text-main);
-    }
-
-    .custom-sub {
-      font-size: 13px;
-      color: var(--text-sub);
-      margin-bottom: 16px;
-    }
-
+    /* การ์ดช่องกรอก CUSTOM แยกสีชัดเจน */
     .custom-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 16px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (max-width: 720px) {
+      .custom-grid {
+        grid-template-columns: 1fr;
+      }
     }
 
     .input-card {
-      border-radius: 16px;
-      padding: 18px;
-      border: 2px solid transparent;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      transition: box-shadow 0.2s ease, transform 0.2s ease;
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      border: 1.5px solid var(--border-light);
+      background: var(--bg-subtle);
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
     }
 
-    .input-card.flash-highlight {
-      box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.28);
+    .input-card.card-px {
+      background: var(--sky-bg);
+      border-color: var(--sky-border);
     }
 
-    .input-card.blue {
-      background: var(--blue-bg);
-      border-color: var(--blue-border);
-    }
-
-    .input-card.emerald {
+    .input-card.card-kb {
       background: var(--emerald-bg);
       border-color: var(--emerald-border);
     }
 
-    .input-card.amber {
+    .input-card.card-mb {
       background: var(--amber-bg);
       border-color: var(--amber-border);
     }
 
-    .input-card.slate {
+    .input-card.card-fmt {
       background: var(--slate-bg);
       border-color: var(--slate-border);
     }
 
-    .card-label-row {
+    .input-card.flash {
+      box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.24);
+      transform: translateY(-1px);
+    }
+
+    .card-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -596,292 +591,225 @@
     }
 
     .card-label {
-      font-size: 14.5px;
       font-weight: 700;
+      font-size: 0.94rem;
+      color: var(--text-main);
     }
 
-    .input-card.blue .card-label { color: var(--blue-title); }
-    .input-card.emerald .card-label { color: var(--emerald-title); }
-    .input-card.amber .card-label { color: var(--amber-title); }
-    .input-card.slate .card-label { color: var(--slate-title); }
-
-    .scope-pill {
-      font-size: 11px;
-      font-weight: 600;
-      padding: 2px 10px;
+    .card-scope {
+      font-size: 0.73rem;
+      font-weight: 700;
+      padding: 2px 9px;
       border-radius: 999px;
       background: #ffffff;
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      color: var(--text-sub);
       white-space: nowrap;
-      flex-shrink: 0;
     }
 
-    .input-card.blue .scope-pill {
-      color: var(--blue-strong);
-      border: 1px solid var(--blue-border);
-    }
-
-    .input-card.emerald .scope-pill {
-      color: var(--emerald-strong);
-      border: 1px solid var(--emerald-border);
-    }
-
-    .input-card.amber .scope-pill {
-      color: var(--amber-strong);
-      border: 1px solid var(--amber-border);
-    }
-
-    .input-card.slate .scope-pill {
-      color: var(--slate-strong);
-      border: 1px solid var(--slate-border);
-    }
-
-    .field-wrap {
-      position: relative;
+    .field-shell {
       display: flex;
       align-items: center;
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .field-shell:focus-within {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
     }
 
     .num-input,
     .select-input {
       width: 100%;
-      background: #ffffff;
+      border: none;
+      outline: none;
+      background: transparent;
+      padding: 10px 12px;
       font-family: inherit;
-      font-size: 15px;
+      font-size: 0.95rem;
       font-weight: 600;
       color: var(--text-main);
-      padding: 11px 58px 11px 14px;
-      border-radius: 12px;
-      border: 2px solid #cbd5e1;
-      outline: none;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
-    .select-input {
-      padding-right: 14px;
-      cursor: pointer;
-    }
-
-    .num-input::placeholder {
-      color: #94a3b8;
-      font-weight: 400;
-    }
-
-    .input-card.blue .num-input { border-color: #7dd3fc; }
-    .input-card.blue .num-input:focus {
-      border-color: var(--blue-strong);
-      box-shadow: 0 0 0 3px rgba(3, 105, 161, 0.15);
-    }
-
-    .input-card.emerald .num-input { border-color: #6ee7b7; }
-    .input-card.emerald .num-input:focus {
-      border-color: var(--emerald-strong);
-      box-shadow: 0 0 0 3px rgba(4, 120, 87, 0.15);
-    }
-
-    .input-card.amber .num-input { border-color: #fcd34d; }
-    .input-card.amber .num-input:focus {
-      border-color: var(--amber-strong);
-      box-shadow: 0 0 0 3px rgba(180, 83, 9, 0.15);
-    }
-
-    .input-card.slate .select-input { border-color: #cbd5e1; }
-    .input-card.slate .select-input:focus {
-      border-color: var(--slate-strong);
-      box-shadow: 0 0 0 3px rgba(51, 65, 85, 0.12);
-    }
-
-    .unit-tag {
-      position: absolute;
-      right: 10px;
-      font-size: 12.5px;
+    .unit-box {
+      padding: 0 12px;
+      height: 100%;
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.82rem;
       font-weight: 700;
-      padding: 3px 9px;
-      border-radius: 8px;
-      pointer-events: none;
+      border-left: 1px solid #e2e8f0;
+      background: #f8fafc;
+      color: var(--text-sub);
+      white-space: nowrap;
     }
 
-    .input-card.blue .unit-tag {
-      background: var(--blue-badge-bg);
-      color: var(--blue-strong);
+    .unit-toggle-btn {
+      border: none;
+      border-left: 1px solid #cbd5e1;
+      background: #d1fae5;
+      color: #065f46;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease;
     }
 
-    .input-card.emerald .unit-tag {
-      background: var(--emerald-badge-bg);
-      color: var(--emerald-strong);
+    .unit-toggle-btn:hover {
+      background: #a7f3d0;
     }
 
-    .input-card.amber .unit-tag {
-      background: var(--amber-badge-bg);
-      color: var(--amber-strong);
+    .card-hint {
+      margin: 8px 0 0;
+      font-size: 0.79rem;
+      color: var(--text-sub);
     }
 
-    .card-help {
-      font-size: 12px;
-      margin-top: 9px;
-      line-height: 1.45;
-    }
-
-    .input-card.blue .card-help { color: #0c4a6e; opacity: 0.88; }
-    .input-card.emerald .card-help { color: #064e3b; opacity: 0.88; }
-    .input-card.amber .card-help { color: #78350f; opacity: 0.92; }
-    .input-card.slate .card-help { color: #475569; }
-
-    /* Action Bar & Progress */
+    /* แถบปุ่มหลัก & ความคืบหน้า */
     .action-bar {
+      margin-top: 20px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border-light);
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      flex-wrap: wrap;
       gap: 12px;
-      margin-top: 22px;
-      padding-top: 18px;
-      border-top: 1px solid var(--border-soft);
     }
 
-    .download-group {
+    .secondary-actions {
       display: flex;
-      align-items: center;
       flex-wrap: wrap;
       gap: 10px;
     }
 
-    .btn {
+    .btn-secondary {
       display: inline-flex;
       align-items: center;
-      justify-content: center;
-      gap: 8px;
+      gap: 7px;
+      padding: 10px 15px;
+      border-radius: var(--radius-md);
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--text-main);
       font-family: inherit;
-      font-size: 14.5px;
+      font-size: 0.88rem;
       font-weight: 600;
-      padding: 12px 22px;
-      border-radius: 12px;
-      border: none;
       cursor: pointer;
       transition: all 0.15s ease;
     }
 
-    .btn:disabled {
+    .btn-secondary:hover:not(:disabled) {
+      background: #f8fafc;
+      border-color: #94a3b8;
+    }
+
+    .btn-secondary:disabled {
       opacity: 0.45;
       cursor: not-allowed;
-      transform: none !important;
-      box-shadow: none !important;
     }
 
-    .btn-primary {
-      background: var(--indigo-main);
-      color: #ffffff;
-      box-shadow: 0 4px 14px rgba(79, 70, 229, 0.28);
-    }
-
-    .btn-primary:hover:not(:disabled) {
-      background: var(--indigo-hover);
-    }
-
-    .btn-sky {
-      background: #0284c7;
-      color: #ffffff;
-    }
-
-    .btn-sky:hover:not(:disabled) {
-      background: #0369a1;
-    }
-
-    .btn-emerald {
-      background: #059669;
-      color: #ffffff;
-    }
-
-    .btn-emerald:hover:not(:disabled) {
-      background: #047857;
-    }
-
-    .progress-wrap {
+    .progress-box {
       display: none;
       margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
       background: #f8fafc;
-      border: 1px solid var(--border-soft);
-      border-radius: 12px;
-      padding: 12px 16px;
+      border: 1px solid var(--border-light);
     }
 
-    .progress-wrap.show {
+    .progress-box.show {
       display: block;
     }
 
     .progress-top {
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      font-size: 13px;
+      font-size: 0.84rem;
       font-weight: 600;
       color: var(--text-main);
-      margin-bottom: 8px;
+      margin-bottom: 7px;
     }
 
     .progress-track {
       width: 100%;
       height: 10px;
-      background: #e2e8f0;
       border-radius: 999px;
+      background: #e2e8f0;
       overflow: hidden;
     }
 
     .progress-fill {
       width: 0%;
       height: 100%;
-      background: linear-gradient(90deg, #4f46e5, #0ea5e9);
-      border-radius: 999px;
+      background: linear-gradient(90deg, #4f46e5 0%, #10b981 100%);
       transition: width 0.2s ease;
     }
 
-    /* Zone 3: Queue & Summary */
-    .summary-banner {
+    /* สรุปผลลัพธ์และคิวไฟล์ */
+    .summary-pill-group {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
       flex-wrap: wrap;
+      align-items: center;
       gap: 10px;
-      padding: 12px 16px;
-      border-radius: 12px;
-      background: #f8fafc;
-      border: 1px solid #cbd5e1;
-      font-size: 13.5px;
-      margin-bottom: 16px;
     }
 
-    .summary-status-badge {
-      font-size: 12px;
-      font-weight: 700;
-      padding: 4px 12px;
+    .summary-metrics {
+      font-size: 0.88rem;
+      color: var(--text-sub);
+    }
+
+    .status-badge {
+      padding: 5px 12px;
       border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
     }
 
-    .summary-status-badge.pass {
+    .status-badge.neutral {
+      background: #f1f5f9;
+      color: #475569;
+    }
+
+    .status-badge.pass {
       background: #d1fae5;
       color: #065f46;
-      border: 1px solid #6ee7b7;
     }
 
-    .summary-status-badge.over {
+    .status-badge.over {
       background: #fee2e2;
       color: #991b1b;
-      border: 1px solid #fca5a5;
     }
 
-    .summary-status-badge.neutral {
-      background: #e2e8f0;
-      color: #334155;
+    .over-warning-banner {
+      display: none;
+      margin-top: 12px;
+      padding: 12px 15px;
+      border-radius: var(--radius-md);
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: var(--danger-text);
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+
+    .over-warning-banner.show {
+      display: block;
     }
 
     .empty-queue {
       text-align: center;
-      padding: 32px 16px;
-      color: var(--text-muted);
-      font-size: 14px;
+      padding: 28px 14px;
       border: 1px dashed #cbd5e1;
-      border-radius: 14px;
-      background: #f8fafc;
+      border-radius: var(--radius-lg);
+      color: var(--text-muted);
+      font-size: 0.9rem;
     }
 
     .queue-list {
@@ -890,774 +818,790 @@
       gap: 10px;
     }
 
-    .queue-item {
+    .queue-row {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      flex-wrap: wrap;
       gap: 12px;
-      padding: 14px 16px;
-      border: 1px solid var(--border-soft);
-      border-radius: 14px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-light);
       background: #ffffff;
-      transition: border-color 0.15s ease;
     }
 
-    .queue-item:hover {
-      border-color: #cbd5e1;
-    }
-
-    .item-left {
+    .queue-left {
       display: flex;
       align-items: center;
       gap: 12px;
       min-width: 0;
-      flex: 1;
+      flex: 1 1 320px;
     }
 
-    .type-box {
-      width: 46px;
-      height: 46px;
-      border-radius: 12px;
+    .thumb-box {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 11.5px;
+      font-size: 0.74rem;
       font-weight: 700;
       flex-shrink: 0;
       overflow: hidden;
+      border: 1px solid var(--border-light);
     }
 
-    .type-box.image {
-      background: #e0f2fe;
-      color: #0369a1;
-      border: 1px solid #bae6fd;
-    }
+    .thumb-box.image { background: var(--sky-bg); color: var(--sky-text); }
+    .thumb-box.pdf { background: var(--emerald-bg); color: var(--emerald-text); }
+    .thumb-box.video { background: var(--amber-bg); color: var(--amber-text); }
 
-    .type-box.pdf {
-      background: #fef3c7;
-      color: #b45309;
-      border: 1px solid #fde68a;
-    }
-
-    .type-box.video {
-      background: #ede9fe;
-      color: #6d28d9;
-      border: 1px solid #ddd6fe;
-    }
-
-    .type-box img {
+    .thumb-box img {
       width: 100%;
       height: 100%;
       object-fit: cover;
     }
 
-    .item-info {
+    .queue-text {
       min-width: 0;
       flex: 1;
     }
 
-    .item-name-row {
+    .queue-name-line {
       display: flex;
-      align-items: center;
       flex-wrap: wrap;
+      align-items: center;
       gap: 8px;
-      margin-bottom: 3px;
     }
 
-    .item-name {
-      font-size: 14px;
-      font-weight: 600;
+    .queue-filename {
+      font-weight: 700;
+      font-size: 0.9rem;
       color: var(--text-main);
-      white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      max-width: 460px;
+      white-space: nowrap;
+      max-width: 380px;
     }
 
-    .status-pill {
-      font-size: 11px;
-      font-weight: 600;
-      padding: 2px 9px;
+    .pill-state {
+      font-size: 0.73rem;
+      font-weight: 700;
+      padding: 2px 8px;
       border-radius: 999px;
     }
 
-    .status-pill.waiting {
-      background: #f1f5f9;
-      color: #475569;
-    }
+    .pill-state.queued { background: #f1f5f9; color: #475569; }
+    .pill-state.processing { background: #e0e7ff; color: #3730a3; }
+    .pill-state.done { background: #d1fae5; color: #065f46; }
+    .pill-state.error { background: #fee2e2; color: #991b1b; }
 
-    .status-pill.processing {
-      background: #dbeafe;
-      color: #1d4ed8;
-    }
-
-    .status-pill.done {
-      background: #d1fae5;
-      color: #065f46;
-    }
-
-    .status-pill.error {
-      background: #fee2e2;
-      color: #991b1b;
-    }
-
-    .item-meta {
-      font-size: 12.5px;
-      color: var(--text-sub);
+    .queue-meta {
+      margin-top: 4px;
       display: flex;
-      align-items: center;
       flex-wrap: wrap;
-      gap: 6px;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--text-sub);
     }
 
-    .new-size-strong {
+    .size-after {
       font-weight: 700;
-      color: #047857;
+      color: var(--emerald-text);
     }
 
-    .saving-tag {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 1px 7px;
-      border-radius: 6px;
+    .pct-chip {
       background: #ecfdf5;
       color: #047857;
       border: 1px solid #a7f3d0;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
     }
 
-    .item-actions {
+    .queue-actions {
       display: flex;
       align-items: center;
       gap: 8px;
-      flex-shrink: 0;
     }
 
-    .btn-sm-dl {
+    .btn-dl-one {
+      padding: 7px 12px;
+      border-radius: 8px;
       background: #0f172a;
       color: #ffffff;
-      font-family: inherit;
-      font-size: 12.5px;
-      font-weight: 600;
-      padding: 7px 14px;
-      border-radius: 999px;
-      border: none;
-      cursor: pointer;
       text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
+      font-size: 0.8rem;
+      font-weight: 600;
     }
 
-    .btn-sm-dl:hover {
-      background: #334155;
+    .btn-dl-one:hover {
+      background: #1e293b;
     }
 
-    .btn-sm-remove {
-      background: #ffffff;
-      color: #64748b;
+    .btn-rm-one {
+      padding: 7px 10px;
+      border-radius: 8px;
       border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #475569;
       font-family: inherit;
-      font-size: 12.5px;
-      font-weight: 500;
-      padding: 6px 12px;
-      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
       cursor: pointer;
     }
 
-    .btn-sm-remove:hover {
-      color: #dc2626;
-      border-color: #fca5a5;
+    .btn-rm-one:hover:not(:disabled) {
       background: #fef2f2;
+      color: #b91c1c;
+      border-color: #fca5a5;
     }
 
-    /* Bottom Start New Task Footer */
-    .footer-reset-card {
-      background: linear-gradient(135deg, #1e293b, #0f172a);
-      color: #ffffff;
+    /* แถบปุ่มเริ่มงานใหม่ด้านล่างสุด */
+    .bottom-restart-card {
+      background: #ffffff;
+      border: 1.5px solid #c7d2fe;
       border-radius: var(--radius-xl);
-      padding: 24px;
+      padding: 18px 22px;
+      box-shadow: var(--shadow-card);
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 16px;
-      box-shadow: var(--shadow-md);
+      gap: 14px;
     }
 
-    .footer-reset-text h3 {
-      font-size: 17px;
+    .btn-restart-keep {
+      padding: 11px 18px;
+      border-radius: var(--radius-md);
+      border: none;
+      background: #1e293b;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.9rem;
       font-weight: 700;
-      margin-bottom: 3px;
+      cursor: pointer;
     }
 
-    .footer-reset-text p {
-      font-size: 13px;
-      color: #cbd5e1;
+    .btn-restart-keep:hover:not(:disabled) {
+      background: #0f172a;
     }
 
-    .footer-reset-buttons {
-      display: flex;
+    .btn-restart-all {
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #475569;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-restart-all:hover:not(:disabled) {
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+
+    /* โมดอลแจ้งเตือนเมื่อย่อเล็กเกินไปหรือรูปเยอะเกินไป */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 900;
       align-items: center;
-      flex-wrap: wrap;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal-box {
+      max-width: 480px;
+      width: 100%;
+      background: #ffffff;
+      border-radius: var(--radius-xl);
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+      border: 1px solid #e2e8f0;
+    }
+
+    .modal-title {
+      margin: 0 0 8px;
+      font-family: 'Prompt', 'Noto Sans Thai', sans-serif;
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: #92400e;
+    }
+
+    .modal-body {
+      margin: 0 0 18px;
+      font-size: 0.88rem;
+      color: var(--text-sub);
+      white-space: pre-line;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
       gap: 10px;
     }
 
-    .btn-start-new {
-      background: #ffffff;
-      color: #0f172a;
-      font-family: inherit;
-      font-size: 14.5px;
-      font-weight: 700;
-      padding: 12px 22px;
-      border-radius: 12px;
-      border: none;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
+    /* Toast แจ้งเตือนมุมขวาบน */
+    .toast-host {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      z-index: 950;
+      display: flex;
+      flex-direction: column;
       gap: 8px;
-      transition: transform 0.12s ease, background 0.15s ease;
+      pointer-events: none;
     }
 
-    .btn-start-new:hover {
-      background: #f1f5f9;
-      transform: translateY(-1px);
-    }
-
-    .btn-hard-reset {
-      background: rgba(255, 255, 255, 0.1);
-      color: #e2e8f0;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 500;
-      padding: 11px 16px;
-      border-radius: 12px;
-      cursor: pointer;
-    }
-
-    .btn-hard-reset:hover {
-      background: rgba(255, 255, 255, 0.18);
+    .toast-item {
+      background: #0f172a;
       color: #ffffff;
-    }
-
-    /* Responsive Mobile & Tablet */
-    @media (max-width: 768px) {
-      .preset-grid,
-      .custom-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .section-card {
-        padding: 18px;
-      }
-
-      .action-bar {
-        flex-direction: column;
-        align-items: stretch;
-      }
-
-      .download-group {
-        flex-direction: column;
-        align-items: stretch;
-      }
-
-      .btn {
-        width: 100%;
-      }
-
-      .item-name {
-        max-width: 220px;
-      }
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.2);
     }
   </style>
 </head>
 <body>
-  <div class="container" id="topAnchor">
+  <div class="toast-host" id="toastHost" aria-live="polite"></div>
 
-    <!-- Header -->
-    <header class="app-header">
-      <div class="app-badge">ประมวลผลในเครื่อง 100% • ไฟล์ไม่ถูกอัปโหลดขึ้นเซิร์ฟเวอร์</div>
-      <h1 class="app-title">ย่อขนาดรูปภาพ, PDF และวิดีโอแบบกลุ่ม</h1>
-      <p class="app-subtitle">
-        ออกแบบสำหรับส่งไฟล์แนบอีเมล (Gmail 25 MB แยกชิ้นไม่พึ่ง ZIP) และย่อรูปแนบลง Google Sheets โดยไม่เด้ง Error
-      </p>
-    </header>
-
-    <!-- Message Alert Box -->
-    <div id="alertBox" class="alert-box info" role="status">
-      <div>
-        <div id="alertTitle" class="alert-title">แจ้งเตือน</div>
-        <div id="alertDesc">รายละเอียด</div>
+  <!-- โมดอลแจ้งเตือนเมื่อย่อเล็กเกินไป (เช่น ทำ Thumbnail) หรืออัปรูปจำนวนมาก -->
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-box">
+      <h3 class="modal-title" id="modalTitle">คำแนะนำเรื่องคุณภาพและจำนวนไฟล์</h3>
+      <p class="modal-body" id="modalBody"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="modalCancelBtn">กลับไปปรับค่า</button>
+        <button type="button" class="btn-primary" id="modalConfirmBtn">ยืนยันย่อตามที่ตั้งไว้</button>
       </div>
-      <button type="button" id="alertCloseBtn" class="alert-close" aria-label="ปิดข้อความ">×</button>
     </div>
-
-    <!-- STEP 1: Single Unified Upload Zone -->
-    <section class="section-card">
-      <div class="section-head">
-        <div>
-          <h2 class="section-title">1. เลือกหรือลากไฟล์มาวาง (รวมทุกประเภทในช่องเดียว)</h2>
-          <p class="section-desc">ใส่รูปภาพ เอกสาร PDF หรือไฟล์วิดีโอหลายไฟล์พร้อมกันได้เลย</p>
-        </div>
-      </div>
-
-      <div id="dropzone" class="dropzone">
-        <input
-          id="fileInput"
-          type="file"
-          multiple
-          accept=".jpg,.jpeg,.png,.webp,.pdf,video/*,.mp4,.mov,.webm,.m4v"
-          style="display: none;"
-        />
-        <div class="dropzone-icon">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-            <polyline points="17 8 12 3 7 8"/>
-            <line x1="12" y1="3" x2="12" y2="15"/>
-          </svg>
-        </div>
-        <div class="dropzone-main-text">ลากไฟล์มาวางที่นี่ หรือคลิกปุ่มเพื่อเลือกไฟล์</div>
-        <div class="dropzone-sub-text">เลือกพร้อมกันได้หลายไฟล์ ทั้งรูปภาพ, PDF และวิดีโอทุกชนิดที่เบราว์เซอร์รองรับ</div>
-        <button type="button" id="browseBtn" class="btn-browse">
-          + เลือกไฟล์จากเครื่อง
-        </button>
-
-        <div class="upload-guidelines">
-          <span class="guide-pill img">รูปภาพ: JPG, PNG, WebP</span>
-          <span class="guide-pill pdf">เอกสาร: PDF (ดึงความคมชัดสูงสุดตามงบ KB/MB)</span>
-          <span class="guide-pill vid">วิดีโอทุกชนิด: MP4, MOV, WebM, M4V (แนะนำคลิปสั้น/ไม่ใหญ่มาก กันเบราว์เซอร์ค้าง)</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- STEP 2: Settings (Clearly Divided into Quick Presets vs CUSTOM Inputs) -->
-    <section class="section-card">
-      <!-- Top Tray: Quick Presets -->
-      <div class="presets-tray">
-        <div class="presets-header">
-          <div>
-            <h2 class="section-title">2. ตัวช่วยตั้งค่าด่วน — ติ๊กหรือไม่ติ๊กก็ได้</h2>
-            <p class="section-desc">กดเปิดสวิตช์ตามงานที่ใช้บ่อยเพื่อให้ระบบกรอกตัวเลขด้านล่างให้อัตโนมัติ</p>
-          </div>
-          <button type="button" id="clearSettingsTopBtn" class="btn-clear-settings">
-            ล้างค่าที่ตั้งไว้ทั้งหมด
-          </button>
-        </div>
-
-        <div class="preset-grid">
-          <!-- Toggle 1: Gmail 25 MB Total -->
-          <label id="gmailToggleCard" class="toggle-card" for="gmailCheckbox">
-            <input type="checkbox" id="gmailCheckbox" />
-            <div class="switch-track"><div class="switch-thumb"></div></div>
-            <div class="toggle-body">
-              <div class="toggle-top-row">
-                <div class="toggle-title-wrap">
-                  <span class="toggle-title">ไว้สำหรับส่ง Gmail (รวมไม่เกิน 25 MB)</span>
-                  <span class="toggle-tag">นับแยกชิ้นไม่รวม ZIP</span>
-                </div>
-                <span class="active-pill">เปิดใช้งาน</span>
-              </div>
-              <p class="toggle-desc">
-                ส่ง 1 วิดีโอได้เต็ม 25 MB / ส่ง 5 วิดีโอหรือหลายไฟล์รวมกัน ระบบหารเฉลี่ยให้รวมทุกชิ้นไม่เกิน 25 MB (ไม่นับขนาด ZIP)
-              </p>
-            </div>
-          </label>
-
-          <!-- Toggle 2: Google Sheets 3500px -->
-          <label id="sheetsToggleCard" class="toggle-card" for="sheetsCheckbox">
-            <input type="checkbox" id="sheetsCheckbox" />
-            <div class="switch-track"><div class="switch-thumb"></div></div>
-            <div class="toggle-body">
-              <div class="toggle-top-row">
-                <div class="toggle-title-wrap">
-                  <span class="toggle-title">ย่อเพื่อใส่รูปลง Google Sheets</span>
-                  <span class="toggle-tag">ไม่เกิน 3500px</span>
-                </div>
-                <span class="active-pill">เปิดใช้งาน</span>
-              </div>
-              <p class="toggle-desc">
-                ตั้งค่าจำกัดด้านยาวสูงสุด 3500 px อัตโนมัติ ช่วยลดขนาดรูปใหญ่ให้แทรกลง Google Sheets ได้ผ่านฉลุยไม่เด้ง Error
-              </p>
-            </div>
-          </label>
-        </div>
-      </div>
-
-      <!-- Dashed Visual Divider -->
-      <div class="zone-divider">
-        <span class="zone-divider-label">หรือปรับแต่งตัวเลขเอง (CUSTOM)</span>
-      </div>
-
-      <!-- Bottom Area: 4 Color-Coded CUSTOM Input Cards (2x2 Grid) -->
-      <div>
-        <div class="custom-head">
-          <span class="badge-custom">CUSTOM</span>
-          <h3 class="custom-title">กำหนดค่าเองแบบอิสระ (กรอกเฉพาะช่องที่ต้องการใช้)</h3>
-        </div>
-        <p class="custom-sub">
-          พิมพ์ตัวเลขเองได้เลย หรือปรับต่อจากสวิตช์ด้านบนได้ทุกช่อง (ช่องไหนไม่ต้องการจำกัดให้เว้นว่างไว้)
-        </p>
-
-        <div class="custom-grid">
-          <!-- Card 1: Blue (px — Image & PDF) -->
-          <div id="pxCard" class="input-card blue">
-            <div>
-              <div class="card-label-row">
-                <label for="maxPxInput" class="card-label">จำกัดด้านยาวสูงสุด (px)</label>
-                <span class="scope-pill">รูป &amp; PDF</span>
-              </div>
-              <div class="field-wrap">
-                <input
-                  type="number"
-                  id="maxPxInput"
-                  class="num-input"
-                  min="64"
-                  max="20000"
-                  placeholder="เช่น 3500 หรือ 1600"
-                />
-                <span class="unit-tag">px</span>
-              </div>
-            </div>
-            <p class="card-help">
-              ย่อเฉพาะรูปและ PDF ที่ด้านยาวเกินค่านี้โดยคงสัดส่วนเดิม (ไม่ขยายภาพเล็กให้แตก) เว้นว่างได้
-            </p>
-          </div>
-
-          <!-- Card 2: Emerald (KB — Image & PDF Max Sharpness up to KB) -->
-          <div id="kbCard" class="input-card emerald">
-            <div>
-              <div class="card-label-row">
-                <label for="maxKbInput" class="card-label">จำกัดขนาดต่อไฟล์ (KB)</label>
-                <span class="scope-pill">รูป &amp; PDF</span>
-              </div>
-              <div class="field-wrap">
-                <input
-                  type="number"
-                  id="maxKbInput"
-                  class="num-input"
-                  min="10"
-                  max="500000"
-                  placeholder="เช่น 800 หรือ 500"
-                />
-                <span class="unit-tag">KB</span>
-              </div>
-            </div>
-            <p class="card-help">
-              ดึงความคมชัดสูงสุดให้ขนาดไฟล์เข้าใกล้เลขที่กรอกมากที่สุด โดยไม่เกินเพดาน KB ที่ตั้งไว้ เว้นว่างได้
-            </p>
-          </div>
-
-          <!-- Card 3: Amber (MB Total Combined — Controls Videos + PDFs + Images for Email) -->
-          <div id="mbCard" class="input-card amber">
-            <div>
-              <div class="card-label-row">
-                <label for="maxTotalMbInput" class="card-label">จำกัดขนาดรวมทุกไฟล์ (MB) — นับแยกชิ้นไม่รวม ZIP</label>
-                <span class="scope-pill">รูป, PDF &amp; วิดีโอทุกชนิด</span>
-              </div>
-              <div class="field-wrap">
-                <input
-                  type="number"
-                  id="maxTotalMbInput"
-                  class="num-input"
-                  min="0.5"
-                  max="2000"
-                  step="0.5"
-                  placeholder="เช่น 25"
-                />
-                <span class="unit-tag">MB</span>
-              </div>
-            </div>
-            <p class="card-help">
-              ใช้คุมขนาดส่งอีเมลทั้งรูป PDF และวิดีโอทุกชนิด (เช่น ตั้ง 25 MB: ถ้ามี 1 วิดีโอได้เต็มไม่เกิน 25 MB / ถ้ามี 5 วิดีโอจะบีบให้ทั้ง 5 คลิปรวมกันไม่เกิน 25 MB)
-            </p>
-          </div>
-
-          <!-- Card 4: Slate (Output Image Format) -->
-          <div class="input-card slate">
-            <div>
-              <div class="card-label-row">
-                <label for="formatSelect" class="card-label">นามสกุลรูปภาพส่งออก</label>
-                <span class="scope-pill">รูปภาพ</span>
-              </div>
-              <div class="field-wrap">
-                <select id="formatSelect" class="select-input">
-                  <option value="auto" selected>อัตโนมัติ (JPG / คง PNG โปร่งใส)</option>
-                  <option value="image/jpeg">บังคับเป็น JPG (ลดขนาดดีที่สุด)</option>
-                  <option value="image/webp">บังคับเป็น WebP (คมชัด ขนาดเล็ก)</option>
-                  <option value="image/png">คงเป็น PNG</option>
-                </select>
-              </div>
-            </div>
-            <p class="card-help">
-              หากตั้งเพดาน KB หรือ MB ไว้ ระบบอาจสลับ PNG เป็น JPG/WebP เมื่อจำเป็นเพื่อให้คุมขนาดผ่านเกณฑ์จริง
-            </p>
-          </div>
-        </div>
-      </div>
-
-      <!-- Main Execution & Batch Download Buttons -->
-      <div class="action-bar">
-        <button type="button" id="processAllBtn" class="btn btn-primary" disabled>
-          ⚡ เริ่มประมวลผลไฟล์ทั้งหมด
-        </button>
-
-        <div class="download-group">
-          <button type="button" id="downloadSeparateBtn" class="btn btn-sky" disabled>
-            ⬇ ดาวน์โหลดแยกทีละไฟล์ทั้งหมด
-          </button>
-          <button type="button" id="downloadZipBtn" class="btn btn-emerald" disabled>
-            📦 ดาวน์โหลดทั้งหมด (ZIP)
-          </button>
-        </div>
-      </div>
-
-      <!-- Progress Bar -->
-      <div id="progressWrap" class="progress-wrap">
-        <div class="progress-top">
-          <span id="progressText">กำลังเตรียมประมวลผล...</span>
-          <span id="progressPct">0%</span>
-        </div>
-        <div class="progress-track">
-          <div id="progressFill" class="progress-fill"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- STEP 3: File Queue & Unzipped Sum Summary -->
-    <section class="section-card">
-      <div class="section-head">
-        <div>
-          <h2 class="section-title">3. รายการคิวไฟล์ &amp; สรุปขนาดรวมแยกชิ้น</h2>
-          <p class="section-desc">ตรวจสอบขนาดก่อนย่อ → หลังย่อ และดาวน์โหลดแยกชิ้นหรือรวมเป็น ZIP ได้ทันที</p>
-        </div>
-      </div>
-
-      <div id="summaryBanner" class="summary-banner">
-        <div id="summaryMetrics">ยังไม่มีไฟล์ในคิว (0 ไฟล์)</div>
-        <span id="summaryBadge" class="summary-status-badge neutral">รออัปโหลดไฟล์</span>
-      </div>
-
-      <div id="emptyQueueBox" class="empty-queue">
-        ยังไม่มีไฟล์ในรายการ — ลากรูปภาพ, PDF หรือคลิปวิดีโอมาวางในช่องที่ 1 ด้านบนได้เลยครับ
-      </div>
-
-      <div id="queueList" class="queue-list"></div>
-    </section>
-
-    <!-- Bottom Reset / Start New Batch Section -->
-    <footer class="footer-reset-card">
-      <div class="footer-reset-text">
-        <h3>ทำชุดนี้เสร็จแล้ว ต้องการทำชุดต่อไปต่อเลยไหม?</h3>
-        <p>ปุ่มเริ่มงานใหม่จะล้างเฉพาะไฟล์เดิมและคืนพื้นที่หน่วยความจำ โดยยังคงสวิตช์และตัวเลขที่ตั้งไว้ให้เหมือนเดิม</p>
-      </div>
-      <div class="footer-reset-buttons">
-        <button type="button" id="startNewJobBtn" class="btn-start-new">
-          ↻ เริ่มงานใหม่ (ล้างไฟล์เดิม คงค่าที่ติ๊กไว้)
-        </button>
-        <button type="button" id="fullResetBottomBtn" class="btn-hard-reset">
-          รีเซ็ตทั้งหมดรวมค่าที่ตั้งไว้
-        </button>
-      </div>
-    </footer>
-
   </div>
 
-  <script>
-    // Configure PDF.js worker cleanly
-    if (window.pdfjsLib) {
-      window.pdfjsLib.GlobalWorkerOptions.workerSrc =
-        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-    }
+  <main class="app-container">
+    <!-- ส่วนหัวเว็บ -->
+    <header class="page-header">
+      <div>
+        <h1 class="page-title">Batch Media Processor — ย่อรูป PDF และวิดีโอ</h1>
+        <p class="page-subtitle">ประมวลผลในเบราว์เซอร์ 100% ไฟล์ไม่ถูกอัปโหลดไปเก็บไว้ที่เซิร์ฟเวอร์อื่น</p>
+      </div>
+      <div class="env-pill">Client-Side • รองรับ GitHub Pages</div>
+    </header>
 
+    <!-- 1. เลือกหรือลากไฟล์มาวาง -->
+    <section class="section-card" id="uploadSection">
+      <div class="section-top-bar">
+        <div>
+          <h2 class="section-title">1. เลือกหรือลากไฟล์มาวาง (รวมทุกประเภทในช่องเดียว)</h2>
+          <p class="section-desc">ลากหลายไฟล์เข้ามาพร้อมกันได้เลย ทั้งรูปภาพ เอกสาร PDF และวิดีโอ</p>
+        </div>
+      </div>
+
+      <div class="dropzone" id="dropzone">
+        <input type="file" id="fileInput" multiple accept="image/*,.pdf,video/*" hidden />
+        <div class="drop-icon">+</div>
+        <p class="drop-main-text">ลากไฟล์มาวางที่นี่ หรือกดปุ่มเลือกไฟล์</p>
+        <p class="drop-sub-text">รองรับการเลือกหลายไฟล์พร้อมกันในครั้งเดียว</p>
+        <button type="button" class="btn-primary" id="browseBtn">+ เลือกไฟล์จากเครื่อง</button>
+
+        <div class="format-tags">
+          <span class="format-tag img">รูปภาพ: JPG, PNG, WebP</span>
+          <span class="format-tag pdf">เอกสาร: PDF</span>
+          <span class="format-tag vid">วิดีโอทุกชนิด: MP4, MOV, WebM, M4V</span>
+        </div>
+
+        <div class="uploaded-banner" id="uploadedBanner">
+          <div class="uploaded-banner-top">
+            <span class="uploaded-summary-text" id="uploadedSummaryText"></span>
+            <div class="uploaded-actions">
+              <button type="button" class="btn-mini-green" id="jumpToProcessBtn">ไปที่ปุ่มเริ่มประมวลผล ↓</button>
+              <button type="button" class="btn-mini-outline" id="clearQueueBtn">ล้างไฟล์ที่เลือก</button>
+            </div>
+          </div>
+          <div class="mini-chip-list" id="miniChipList"></div>
+        </div>
+      </div>
+
+      <div class="ram-note">
+        <strong>คำแนะนำ:</strong> การย่อวิดีโอและ PDF ทำบนเครื่องของคนเปิดเว็บ หากโยนวิดีโอยาวหรือขนาดใหญ่มากพร้อมกันหลายคลิป เบราว์เซอร์อาจใช้หน่วยความจำสูง แนะนำให้ทยอยทำคลิปสั้นเพื่อความลื่นไหลครับ
+      </div>
+    </section>
+
+    <!-- 2. ตัวช่วยตั้งค่าด่วน & โซน CUSTOM -->
+    <section class="section-card" id="settingsSection">
+      <div class="section-top-bar">
+        <div>
+          <h2 class="section-title">2. ตัวช่วยตั้งค่าด่วน</h2>
+          <p class="section-desc">เปิดหรือไม่เปิดก็ได้ — เลือกสวิตช์ด่วนหรือกรอกค่าเองในโซน CUSTOM ด้านล่าง</p>
+        </div>
+        <button type="button" class="btn-mini-outline" id="clearPresetsBtn">ล้างค่าตัวช่วยด่วน</button>
+      </div>
+
+      <div class="presets-tray">
+        <div class="presets-grid">
+          <!-- สวิตช์ Gmail 25 MB -->
+          <label class="preset-switch-card" id="gmailCard" for="gmailSwitch">
+            <div class="preset-left">
+              <input type="checkbox" class="preset-checkbox" id="gmailSwitch" />
+              <div>
+                <div class="preset-title-row">
+                  <span>ไว้สำหรับส่ง Gmail (รวมไม่เกิน 25 MB)</span>
+                  <span class="preset-pill" id="gmailPill">ปิดอยู่</span>
+                </div>
+                <p class="preset-desc">คุมยอดรวมของไฟล์ที่ส่งแนบจริงในอีเมลไม่เกิน 25 MB โดยเฉลี่ยตามน้ำหนักจริงของไฟล์แต่ละชิ้น</p>
+                <span class="preset-mod-tag" id="gmailModTag">มีการปรับแก้ตัวเลข MB ต่อจากค่า Gmail</span>
+              </div>
+            </div>
+          </label>
+
+          <!-- สวิตช์ Google Sheets 3500px -->
+          <label class="preset-switch-card" id="sheetsCard" for="sheetsSwitch">
+            <div class="preset-left">
+              <input type="checkbox" class="preset-checkbox" id="sheetsSwitch" />
+              <div>
+                <div class="preset-title-row">
+                  <span>ย่อเพื่อใส่รูปลง Google Sheets</span>
+                  <span class="preset-pill" id="sheetsPill">ปิดอยู่</span>
+                </div>
+                <p class="preset-desc">ตั้งจำกัดด้านยาวสูงสุดของรูปภาพไว้ที่ 3500 px ช่วยลดโอกาสแนบรูปใหญ่ลงชีตแล้วเด้ง Error</p>
+                <span class="preset-mod-tag" id="sheetsModTag">มีการปรับแก้ตัวเลข px ต่อจากค่า Google Sheets</span>
+              </div>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <div class="zone-divider">หรือกำหนดตัวเลขเองด้านล่าง</div>
+
+      <div class="custom-header-row">
+        <span class="custom-badge">CUSTOM</span>
+        <span class="section-desc" style="margin:0;">กรอกเฉพาะช่องที่ต้องการจำกัด ช่องไหนไม่ใช้เว้นว่างไว้ได้เลย</span>
+      </div>
+
+      <div class="custom-grid">
+        <!-- การ์ดสีฟ้า: จำกัดด้านยาวสูงสุด (px) เฉพาะรูปภาพ -->
+        <div class="input-card card-px" id="pxCard">
+          <div class="card-head">
+            <span class="card-label">จำกัดด้านยาวสูงสุด (px)</span>
+            <span class="card-scope">รูปภาพ</span>
+          </div>
+          <div class="field-shell">
+            <input type="number" min="100" max="15000" step="1" class="num-input" id="maxSidePxInput" placeholder="เช่น 3500 หรือ 1600" />
+            <span class="unit-box" style="color: var(--sky-text);">px</span>
+          </div>
+          <p class="card-hint">ใช้กับรูปภาพเท่านั้น ย่อเฉพาะรูปที่ด้านยาวเกินค่านี้โดยคงสัดส่วนเดิม (ไม่เกี่ยวกับ PDF)</p>
+        </div>
+
+        <!-- การ์ดสีเขียวมรกต: จำกัดขนาดต่อไฟล์ (KB / MB) สลับหน่วยได้ -->
+        <div class="input-card card-kb" id="perFileCard">
+          <div class="card-head">
+            <span class="card-label" id="perFileLabel">จำกัดขนาดต่อไฟล์ (KB)</span>
+            <span class="card-scope">รูปภาพ, PDF & วิดีโอ</span>
+          </div>
+          <div class="field-shell">
+            <input type="number" min="1" step="any" class="num-input" id="perFileSizeInput" placeholder="เช่น 800 หรือ 500" />
+            <button type="button" class="unit-toggle-btn" id="perFileUnitBtn" title="กดเพื่อสลับหน่วย KB และ MB">KB ⇄</button>
+          </div>
+          <p class="card-hint" id="perFileHint">พยายามดึงความคมชัดให้ใกล้ค่าที่กรอกมากที่สุดโดยไม่เกินเพดาน กดปุ่ม KB ⇄ เพื่อสลับเป็น MB สำหรับไฟล์ใหญ่หรือวิดีโอ</p>
+        </div>
+
+        <!-- การ์ดสีเหลืองอำพัน: จำกัดขนาดรวมทุกไฟล์ (MB) เฉลี่ยตามน้ำหนักจริง -->
+        <div class="input-card card-mb" id="totalMbCard">
+          <div class="card-head">
+            <span class="card-label">จำกัดขนาดรวมทุกไฟล์ (MB)</span>
+            <span class="card-scope">เฉลี่ยตามน้ำหนักจริง</span>
+          </div>
+          <div class="field-shell">
+            <input type="number" min="0.1" step="any" class="num-input" id="totalMaxMbInput" placeholder="เช่น 25" />
+            <span class="unit-box" style="color: var(--amber-text);">MB</span>
+          </div>
+          <p class="card-hint">คิดจากผลรวมขนาดไฟล์จริงที่ส่งแนบ ไม่นับขนาด ZIP ระบบจัดสรรงบแบบเฉลี่ยตามน้ำหนักจริงเพื่อรักษาคุณภาพไฟล์</p>
+        </div>
+
+        <!-- การ์ดสีเทา: นามสกุลรูปภาพส่งออก -->
+        <div class="input-card card-fmt" id="formatCard">
+          <div class="card-head">
+            <span class="card-label">นามสกุลรูปภาพส่งออก</span>
+            <span class="card-scope">รูปภาพ</span>
+          </div>
+          <div class="field-shell">
+            <select class="select-input" id="outputFormatSelect">
+              <option value="auto" selected>อัตโนมัติ (คงเดิม)</option>
+              <option value="image/jpeg">JPG (.jpg)</option>
+              <option value="image/png">PNG (.png)</option>
+              <option value="image/webp">WebP (.webp)</option>
+            </select>
+          </div>
+          <p class="card-hint">ใช้กับไฟล์รูปภาพเป็นหลัก (อัตโนมัติจะคงนามสกุลเดิมไว้ เว้นแต่จำเป็นต้องแปลงเพื่อให้คุมขนาดตาม KB/MB ที่ตั้ง) ส่วน PDF และวิดีโอจะคงรูปแบบเดิมไว้</p>
+        </div>
+      </div>
+
+      <!-- ปุ่มเริ่มประมวลผลและดาวน์โหลด -->
+      <div class="action-bar" id="processActionAnchor">
+        <button type="button" class="btn-primary" id="processAllBtn" disabled>⚡ เริ่มประมวลผลไฟล์ทั้งหมด</button>
+        <div class="secondary-actions">
+          <button type="button" class="btn-secondary" id="downloadEachBtn" disabled>⬇ ดาวน์โหลดแยกทีละไฟล์ทั้งหมด</button>
+          <button type="button" class="btn-secondary" id="downloadZipBtn" disabled>📦 ดาวน์โหลดทั้งหมด (ZIP)</button>
+        </div>
+      </div>
+
+      <div class="progress-box" id="progressBox">
+        <div class="progress-top">
+          <span id="progressStatusText">กำลังเตรียมประมวลผล...</span>
+          <span id="progressPercentText">0%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. รายการคิวไฟล์และสรุปผลลัพธ์ -->
+    <section class="section-card" id="queueSection">
+      <div class="section-top-bar">
+        <div>
+          <h2 class="section-title">3. รายการไฟล์และสรุปขนาดผลลัพธ์</h2>
+          <p class="section-desc">ตรวจสอบขนาดก่อนย่อ vs หลังย่อ และดาวน์โหลดรายไฟล์หรือทั้งชุดได้ด้านล่าง</p>
+        </div>
+        <div class="summary-pill-group">
+          <span class="summary-metrics" id="summaryMetrics">ยังไม่มีไฟล์ในคิว (0 ไฟล์)</span>
+          <span class="status-badge neutral" id="summaryBadge">รออัปโหลดไฟล์</span>
+        </div>
+      </div>
+
+      <div class="over-warning-banner" id="overWarningBanner"></div>
+
+      <div class="empty-queue" id="emptyQueueBox">ยังไม่มีไฟล์ในรายการ — เลือกหรือลากไฟล์มาวางในส่วนที่ 1 เพื่อเริ่มต้น</div>
+      <div class="queue-list" id="queueList"></div>
+    </section>
+
+    <!-- ปุ่มเริ่มงานใหม่ด้านล่างสุด -->
+    <footer class="bottom-restart-card">
+      <div>
+        <strong>พร้อมทำชุดถัดไปหรือยัง?</strong>
+        <div class="section-desc">กดปุ่มเริ่มงานใหม่เพื่อล้างไฟล์และผลลัพธ์เดิม โดยยังคงค่าสวิตช์และตัวเลขที่ตั้งไว้เหมือนเดิม</div>
+      </div>
+      <div class="secondary-actions">
+        <button type="button" class="btn-restart-all" id="resetEverythingBtn">ล้างทั้งหมดรวมค่าที่ตั้ง</button>
+        <button type="button" class="btn-restart-keep" id="startNewJobBtn">↺ เริ่มงานใหม่</button>
+      </div>
+    </footer>
+  </main>
+
+  <script>
     (function () {
-      // Safety thresholds for client-side browser memory
-      const WARN_VIDEO_SIZE_BYTES = 120 * 1024 * 1024; // Warn above 120 MB per video
-      const HARD_MAX_VIDEO_BYTES = 350 * 1024 * 1024;  // Guard browser crash above 350 MB single video
+      'use strict';
+
+      if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+          'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      }
 
       const state = {
         items: [],
+        perFileUnit: 'KB', // 'KB' หรือ 'MB'
         isProcessing: false,
         nextId: 1
       };
 
-      // DOM Elements
-      const alertBox = document.getElementById('alertBox');
-      const alertTitle = document.getElementById('alertTitle');
-      const alertDesc = document.getElementById('alertDesc');
-      const alertCloseBtn = document.getElementById('alertCloseBtn');
+      // อ้างอิง DOM Elements
+      const toastHost = document.getElementById('toastHost');
+      const confirmModal = document.getElementById('confirmModal');
+      const modalTitle = document.getElementById('modalTitle');
+      const modalBody = document.getElementById('modalBody');
+      const modalCancelBtn = document.getElementById('modalCancelBtn');
+      const modalConfirmBtn = document.getElementById('modalConfirmBtn');
 
       const dropzone = document.getElementById('dropzone');
       const fileInput = document.getElementById('fileInput');
       const browseBtn = document.getElementById('browseBtn');
+      const uploadedBanner = document.getElementById('uploadedBanner');
+      const uploadedSummaryText = document.getElementById('uploadedSummaryText');
+      const miniChipList = document.getElementById('miniChipList');
+      const jumpToProcessBtn = document.getElementById('jumpToProcessBtn');
+      const clearQueueBtn = document.getElementById('clearQueueBtn');
 
-      const gmailToggleCard = document.getElementById('gmailToggleCard');
-      const sheetsToggleCard = document.getElementById('sheetsToggleCard');
-      const gmailCheckbox = document.getElementById('gmailCheckbox');
-      const sheetsCheckbox = document.getElementById('sheetsCheckbox');
-      const clearSettingsTopBtn = document.getElementById('clearSettingsTopBtn');
+      const clearPresetsBtn = document.getElementById('clearPresetsBtn');
+      const gmailCard = document.getElementById('gmailCard');
+      const gmailSwitch = document.getElementById('gmailSwitch');
+      const gmailPill = document.getElementById('gmailPill');
+      const gmailModTag = document.getElementById('gmailModTag');
+
+      const sheetsCard = document.getElementById('sheetsCard');
+      const sheetsSwitch = document.getElementById('sheetsSwitch');
+      const sheetsPill = document.getElementById('sheetsPill');
+      const sheetsModTag = document.getElementById('sheetsModTag');
 
       const pxCard = document.getElementById('pxCard');
-      const kbCard = document.getElementById('kbCard');
-      const mbCard = document.getElementById('mbCard');
-      const maxPxInput = document.getElementById('maxPxInput');
-      const maxKbInput = document.getElementById('maxKbInput');
-      const maxTotalMbInput = document.getElementById('maxTotalMbInput');
-      const formatSelect = document.getElementById('formatSelect');
+      const maxSidePxInput = document.getElementById('maxSidePxInput');
 
+      const perFileCard = document.getElementById('perFileCard');
+      const perFileLabel = document.getElementById('perFileLabel');
+      const perFileSizeInput = document.getElementById('perFileSizeInput');
+      const perFileUnitBtn = document.getElementById('perFileUnitBtn');
+      const perFileHint = document.getElementById('perFileHint');
+
+      const totalMbCard = document.getElementById('totalMbCard');
+      const totalMaxMbInput = document.getElementById('totalMaxMbInput');
+
+      const formatCard = document.getElementById('formatCard');
+      const outputFormatSelect = document.getElementById('outputFormatSelect');
+
+      const processActionAnchor = document.getElementById('processActionAnchor');
       const processAllBtn = document.getElementById('processAllBtn');
-      const downloadSeparateBtn = document.getElementById('downloadSeparateBtn');
+      const downloadEachBtn = document.getElementById('downloadEachBtn');
       const downloadZipBtn = document.getElementById('downloadZipBtn');
 
-      const progressWrap = document.getElementById('progressWrap');
-      const progressText = document.getElementById('progressText');
-      const progressPct = document.getElementById('progressPct');
+      const progressBox = document.getElementById('progressBox');
+      const progressStatusText = document.getElementById('progressStatusText');
+      const progressPercentText = document.getElementById('progressPercentText');
       const progressFill = document.getElementById('progressFill');
 
       const summaryMetrics = document.getElementById('summaryMetrics');
       const summaryBadge = document.getElementById('summaryBadge');
+      const overWarningBanner = document.getElementById('overWarningBanner');
       const emptyQueueBox = document.getElementById('emptyQueueBox');
       const queueList = document.getElementById('queueList');
 
       const startNewJobBtn = document.getElementById('startNewJobBtn');
-      const fullResetBottomBtn = document.getElementById('fullResetBottomBtn');
+      const resetEverythingBtn = document.getElementById('resetEverythingBtn');
 
-      // Helpers
-      function showAlert(type, title, desc) {
-        alertBox.className = 'alert-box show ' + (type || 'info');
-        alertTitle.textContent = title;
-        alertDesc.textContent = desc;
+      // แสดงข้อความแจ้งเตือนชั่วคราวมุมขวาบน
+      function showToast(message) {
+        const toast = document.createElement('div');
+        toast.className = 'toast-item';
+        toast.textContent = message;
+        toastHost.appendChild(toast);
+        setTimeout(function () {
+          toast.style.opacity = '0';
+          toast.style.transition = 'opacity 0.25s ease';
+          setTimeout(function () {
+            if (toast.parentNode) toast.parentNode.removeChild(toast);
+          }, 260);
+        }, 2400);
       }
 
-      function hideAlert() {
-        alertBox.classList.remove('show');
-      }
-
-      alertCloseBtn.addEventListener('click', hideAlert);
-
-      function formatBytes(bytes) {
-        if (!Number.isFinite(bytes) || bytes < 0) return '0 KB';
-        if (bytes < 1024) return bytes + ' B';
-        const kb = bytes / 1024;
-        if (kb < 1024) return kb.toFixed(1) + ' KB';
-        const mb = kb / 1024;
-        return mb.toFixed(2) + ' MB';
-      }
-
+      // แสดงเอฟเฟกต์ไฮไลต์การ์ดเมื่อค่าถูกกรอกอัตโนมัติ
       function flashCard(cardEl) {
         if (!cardEl) return;
-        cardEl.classList.add('flash-highlight');
+        cardEl.classList.remove('flash');
+        void cardEl.offsetWidth;
+        cardEl.classList.add('flash');
         setTimeout(function () {
-          cardEl.classList.remove('flash-highlight');
-        }, 550);
+          cardEl.classList.remove('flash');
+        }, 700);
       }
 
+      // แปลงขนาดไบต์ให้อ่านง่าย
+      function formatBytes(bytes) {
+        if (!Number.isFinite(bytes) || bytes <= 0) return '0 B';
+        if (bytes < 1024) return Math.round(bytes) + ' B';
+        const kb = bytes / 1024;
+        if (kb < 1024) return kb.toFixed(1) + ' KB';
+        return (kb / 1024).toFixed(2) + ' MB';
+      }
+
+      // จำแนกหมวดหมู่ไฟล์จาก MIME และนามสกุล
       function detectCategory(file) {
-        const mime = (file.type || '').toLowerCase();
+        const type = (file.type || '').toLowerCase();
         const name = (file.name || '').toLowerCase();
-
-        if (mime === 'application/pdf' || name.endsWith('.pdf')) {
-          return 'pdf';
-        }
-        if (
-          mime === 'image/jpeg' ||
-          mime === 'image/png' ||
-          mime === 'image/webp' ||
-          /\.(jpe?g|png|webp)$/i.test(name)
-        ) {
-          return 'image';
-        }
-        if (
-          mime.startsWith('video/') ||
-          /\.(mp4|mov|webm|m4v|ogv|avi|mkv)$/i.test(name)
-        ) {
-          return 'video';
-        }
-        return null;
+        if (type === 'application/pdf' || name.endsWith('.pdf')) return 'pdf';
+        if (type.startsWith('video/') || /\.(mp4|mov|webm|m4v|avi|mkv)$/i.test(name)) return 'video';
+        return 'image';
       }
 
-      // Sync Quick Toggle Switch Visuals & Inputs
-      function updateToggleVisuals() {
-        gmailToggleCard.classList.toggle('active', gmailCheckbox.checked);
-        sheetsToggleCard.classList.toggle('active', sheetsCheckbox.checked);
+      // คำนวณยอดรวมขนาดไฟล์ต้นฉบับ
+      function getOriginalSumBytes() {
+        return state.items.reduce(function (sum, it) {
+          return sum + (it.file ? it.file.size : 0);
+        }, 0);
       }
 
-      gmailCheckbox.addEventListener('change', function () {
-        if (gmailCheckbox.checked) {
-          maxTotalMbInput.value = '25';
-          flashCard(mbCard);
-        } else if (parseFloat(maxTotalMbInput.value) === 25) {
-          maxTotalMbInput.value = '';
+      // คำนวณยอดรวมขนาดไฟล์หลังประมวลผล (นับเฉพาะขนาดไฟล์จริงแยกชิ้น ไม่รวม ZIP)
+      function getProcessedSumBytes() {
+        return state.items.reduce(function (sum, it) {
+          if (it.status === 'done' && it.outputBlob) {
+            return sum + it.outputBlob.size;
+          }
+          return sum + (it.file ? it.file.size : 0);
+        }, 0);
+      }
+
+      // โมดอลยืนยันกรณีตั้งค่าเล็กเกินไปหรืออัปรูปจำนวนมาก
+      function askQualityConfirmation(titleText, bodyText) {
+        return new Promise(function (resolve) {
+          modalTitle.textContent = titleText;
+          modalBody.textContent = bodyText;
+          confirmModal.classList.add('show');
+
+          function cleanup(result) {
+            confirmModal.classList.remove('show');
+            modalCancelBtn.removeEventListener('click', onCancel);
+            modalConfirmBtn.removeEventListener('click', onConfirm);
+            resolve(result);
+          }
+
+          function onCancel() { cleanup(false); }
+          function onConfirm() { cleanup(true); }
+
+          modalCancelBtn.addEventListener('click', onCancel);
+          modalConfirmBtn.addEventListener('click', onConfirm);
+        });
+      }
+
+      // ซิงก์สถานะสวิตช์ตัวช่วยด่วนกับช่องตัวเลข
+      function syncPresetUI() {
+        const gmailOn = gmailSwitch.checked;
+        gmailCard.classList.toggle('active', gmailOn);
+        gmailPill.textContent = gmailOn ? 'เปิดอยู่' : 'ปิดอยู่';
+
+        const mbVal = parseFloat(totalMaxMbInput.value);
+        const gmailModified = gmailOn && (!Number.isFinite(mbVal) || Math.abs(mbVal - 25) > 0.001);
+        gmailModTag.classList.toggle('show', gmailModified);
+
+        const sheetsOn = sheetsSwitch.checked;
+        sheetsCard.classList.toggle('active', sheetsOn);
+        sheetsPill.textContent = sheetsOn ? 'เปิดอยู่' : 'ปิดอยู่';
+
+        const pxVal = parseFloat(maxSidePxInput.value);
+        const sheetsModified = sheetsOn && (!Number.isFinite(pxVal) || Math.abs(pxVal - 3500) > 0.5);
+        sheetsModTag.classList.toggle('show', sheetsModified);
+      }
+
+      // สลับหน่วย KB / MB ของช่องจำกัดขนาดต่อไฟล์
+      function applyPerFileUnitUI() {
+        const isMb = state.perFileUnit === 'MB';
+        perFileLabel.textContent = isMb ? 'จำกัดขนาดต่อไฟล์ (MB)' : 'จำกัดขนาดต่อไฟล์ (KB)';
+        perFileUnitBtn.textContent = isMb ? 'MB ⇄' : 'KB ⇄';
+        perFileSizeInput.placeholder = isMb ? 'เช่น 10 หรือ 5' : 'เช่น 800 หรือ 500';
+      }
+
+      perFileUnitBtn.addEventListener('click', function () {
+        const current = parseFloat(perFileSizeInput.value);
+        if (state.perFileUnit === 'KB') {
+          state.perFileUnit = 'MB';
+          if (Number.isFinite(current) && current > 0) {
+            perFileSizeInput.value = (current / 1024).toFixed(2).replace(/\.?0+$/, '');
+          }
+        } else {
+          state.perFileUnit = 'KB';
+          if (Number.isFinite(current) && current > 0) {
+            perFileSizeInput.value = Math.round(current * 1024);
+          }
         }
-        updateToggleVisuals();
+        applyPerFileUnitUI();
+        flashCard(perFileCard);
+      });
+
+      gmailSwitch.addEventListener('change', function () {
+        if (gmailSwitch.checked) {
+          totalMaxMbInput.value = '25';
+          flashCard(totalMbCard);
+        }
+        syncPresetUI();
         updateSummaryAndButtons();
       });
 
-      sheetsCheckbox.addEventListener('change', function () {
-        if (sheetsCheckbox.checked) {
-          maxPxInput.value = '3500';
+      sheetsSwitch.addEventListener('change', function () {
+        if (sheetsSwitch.checked) {
+          maxSidePxInput.value = '3500';
           flashCard(pxCard);
-        } else if (parseInt(maxPxInput.value, 10) === 3500) {
-          maxPxInput.value = '';
         }
-        updateToggleVisuals();
+        syncPresetUI();
       });
 
-      // Auto-unsync toggles if user customizes numbers away from preset values
-      maxTotalMbInput.addEventListener('input', function () {
-        const val = parseFloat(maxTotalMbInput.value);
-        gmailCheckbox.checked = (val === 25);
-        updateToggleVisuals();
+      totalMaxMbInput.addEventListener('input', function () {
+        syncPresetUI();
         updateSummaryAndButtons();
       });
 
-      maxPxInput.addEventListener('input', function () {
-        const val = parseInt(maxPxInput.value, 10);
-        sheetsCheckbox.checked = (val === 3500);
-        updateToggleVisuals();
+      maxSidePxInput.addEventListener('input', function () {
+        syncPresetUI();
       });
 
-      function resetSettingsOnly() {
-        gmailCheckbox.checked = false;
-        sheetsCheckbox.checked = false;
-        maxPxInput.value = '';
-        maxKbInput.value = '';
-        maxTotalMbInput.value = '';
-        formatSelect.value = 'auto';
-        updateToggleVisuals();
+      clearPresetsBtn.addEventListener('click', function () {
+        gmailSwitch.checked = false;
+        sheetsSwitch.checked = false;
+        if (parseFloat(totalMaxMbInput.value) === 25) totalMaxMbInput.value = '';
+        if (parseFloat(maxSidePxInput.value) === 3500) maxSidePxInput.value = '';
+        syncPresetUI();
+        updateSummaryAndButtons();
+        showToast('ล้างค่าตัวช่วยด่วนแล้ว');
+      });
+
+      // เพิ่มไฟล์เข้าคิว
+      function addFilesToQueue(fileList) {
+        if (!fileList || fileList.length === 0 || state.isProcessing) return;
+        let added = 0;
+        Array.from(fileList).forEach(function (file) {
+          const category = detectCategory(file);
+          const previewUrl = category === 'image' ? URL.createObjectURL(file) : null;
+          state.items.push({
+            id: state.nextId++,
+            file: file,
+            category: category,
+            previewUrl: previewUrl,
+            outputBlob: null,
+            outputUrl: null,
+            outputName: null,
+            status: 'queued',
+            statusText: 'รอประมวลผล',
+            detailNote: ''
+          });
+          added++;
+        });
+
+        if (added > 0) {
+          renderQueue();
+          updateSummaryAndButtons();
+          showToast('เพิ่ม ' + added + ' ไฟล์เข้าคิวแล้ว');
+        }
+      }
+
+      // ลบไฟล์ออกจากคิว
+      function removeQueueItem(id) {
+        if (state.isProcessing) return;
+        const idx = state.items.findIndex(function (it) { return it.id === id; });
+        if (idx === -1) return;
+        const removed = state.items[idx];
+        if (removed.previewUrl) URL.revokeObjectURL(removed.previewUrl);
+        if (removed.outputUrl) URL.revokeObjectURL(removed.outputUrl);
+        state.items.splice(idx, 1);
+        renderQueue();
         updateSummaryAndButtons();
       }
 
-      clearSettingsTopBtn.addEventListener('click', function () {
-        resetSettingsOnly();
-        showAlert('info', 'ล้างค่าที่ตั้งไว้แล้ว', 'ปิดสวิตช์ด่วนและล้างตัวเลขในช่อง Custom ทุกช่องเรียบร้อยครับ');
-      });
+      // ล้างเฉพาะไฟล์และผลลัพธ์ในคิว (คงค่าตั้งค่าไว้)
+      function clearOnlyFiles() {
+        state.items.forEach(function (it) {
+          if (it.previewUrl) URL.revokeObjectURL(it.previewUrl);
+          if (it.outputUrl) URL.revokeObjectURL(it.outputUrl);
+        });
+        state.items = [];
+        progressBox.classList.remove('show');
+        progressFill.style.width = '0%';
+        progressPercentText.textContent = '0%';
+        overWarningBanner.classList.remove('show');
+        renderQueue();
+        updateSummaryAndButtons();
+      }
 
-      // Upload Drag & Drop Handlers
       browseBtn.addEventListener('click', function (e) {
         e.stopPropagation();
-        fileInput.click();
-      });
-
-      dropzone.addEventListener('click', function () {
-        fileInput.click();
-      });
-
-      dropzone.addEventListener('dragover', function (e) {
-        e.preventDefault();
-        dropzone.classList.add('dragover');
-      });
-
-      dropzone.addEventListener('dragleave', function () {
-        dropzone.classList.remove('dragover');
-      });
-
-      dropzone.addEventListener('drop', function (e) {
-        e.preventDefault();
-        dropzone.classList.remove('dragover');
-        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-          addFilesToQueue(e.dataTransfer.files);
-        }
+        if (!state.isProcessing) fileInput.click();
       });
 
       fileInput.addEventListener('change', function () {
@@ -1667,124 +1611,138 @@
         }
       });
 
-      function addFilesToQueue(fileList) {
-        if (state.isProcessing) {
-          showAlert('warn', 'กำลังประมวลผลอยู่', 'กรุณารอให้ชุดปัจจุบันประมวลผลเสร็จก่อนเพิ่มไฟล์ใหม่ครับ');
+      dropzone.addEventListener('dragover', function (e) {
+        e.preventDefault();
+        if (!state.isProcessing) dropzone.classList.add('drag-over');
+      });
+
+      dropzone.addEventListener('dragleave', function () {
+        dropzone.classList.remove('drag-over');
+      });
+
+      dropzone.addEventListener('drop', function (e) {
+        e.preventDefault();
+        dropzone.classList.remove('drag-over');
+        if (!state.isProcessing && e.dataTransfer && e.dataTransfer.files) {
+          addFilesToQueue(e.dataTransfer.files);
+        }
+      });
+
+      jumpToProcessBtn.addEventListener('click', function () {
+        processActionAnchor.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+
+      clearQueueBtn.addEventListener('click', function () {
+        if (state.isProcessing || state.items.length === 0) return;
+        clearOnlyFiles();
+        showToast('ล้างไฟล์ที่เลือกแล้ว');
+      });
+
+      // อัปเดตแบนเนอร์สรุปในโซนที่ 1
+      function updateZone1Banner() {
+        const count = state.items.length;
+        if (count === 0) {
+          dropzone.classList.remove('has-files');
+          browseBtn.textContent = '+ เลือกไฟล์จากเครื่อง';
+          uploadedBanner.classList.remove('show');
+          miniChipList.innerHTML = '';
           return;
         }
 
-        let unsupportedCount = 0;
-        let skippedHugeVideo = 0;
-        let largeVideoWarn = false;
+        dropzone.classList.add('has-files');
+        browseBtn.textContent = '+ เลือกไฟล์เพิ่มเข้าคิว';
+        uploadedBanner.classList.add('show');
 
-        Array.from(fileList).forEach(function (file) {
-          const category = detectCategory(file);
-          if (!category) {
-            unsupportedCount++;
-            return;
-          }
-
-          if (category === 'video' && file.size > HARD_MAX_VIDEO_BYTES) {
-            skippedHugeVideo++;
-            return;
-          }
-
-          if (category === 'video' && file.size > WARN_VIDEO_SIZE_BYTES) {
-            largeVideoWarn = true;
-          }
-
-          const previewUrl = category === 'image' ? URL.createObjectURL(file) : null;
-          state.items.push({
-            id: state.nextId++,
-            file: file,
-            category: category,
-            previewUrl: previewUrl,
-            outputBlob: null,
-            outputName: null,
-            outputUrl: null,
-            status: 'waiting',
-            statusText: 'รอประมวลผล',
-            detailNote: ''
-          });
+        let imgCount = 0;
+        let pdfCount = 0;
+        let vidCount = 0;
+        state.items.forEach(function (it) {
+          if (it.category === 'image') imgCount++;
+          else if (it.category === 'pdf') pdfCount++;
+          else vidCount++;
         });
 
-        if (skippedHugeVideo > 0) {
-          showAlert(
-            'warn',
-            'ข้ามไฟล์วิดีโอที่ใหญ่เกินขีดจำกัดหน่วยความจำเบราว์เซอร์',
-            'ข้ามวิดีโอที่ใหญ่เกิน 350 MB จำนวน ' + skippedHugeVideo + ' ไฟล์ เพื่อป้องกันเบราว์เซอร์ค้าง'
-          );
-        } else if (unsupportedCount > 0) {
-          showAlert(
-            'warn',
-            'มีบางไฟล์ไม่รองรับ (' + unsupportedCount + ' ไฟล์)',
-            'ระบบรองรับรูปภาพ (JPG, PNG, WebP), เอกสาร PDF และไฟล์วิดีโอทุกชนิดที่เบราว์เซอร์เปิดได้ครับ'
-          );
-        } else if (largeVideoWarn) {
-          showAlert(
-            'info',
-            'พบไฟล์วิดีโอขนาดค่อนข้างใหญ่',
-            'การบีบอัดวิดีโอบนเบราว์เซอร์จะเล่นและอัดสัญญาณใหม่ตามเวลาคลิปจริง กรุณาเปิดหน้านี้ค้างไว้ระหว่างประมวลผลครับ'
-          );
-        } else {
-          hideAlert();
-        }
+        const breakdown = [];
+        if (imgCount > 0) breakdown.push('รูปภาพ ' + imgCount);
+        if (pdfCount > 0) breakdown.push('PDF ' + pdfCount);
+        if (vidCount > 0) breakdown.push('วิดีโอ ' + vidCount);
 
-        renderQueue();
-        updateSummaryAndButtons();
+        uploadedSummaryText.textContent =
+          '✅ อัปโหลดเข้าคิวแล้ว ' + count + ' ไฟล์ (' + breakdown.join(' · ') + ') — ขนาดรวม ' + formatBytes(getOriginalSumBytes());
+
+        clearQueueBtn.disabled = state.isProcessing;
+        miniChipList.innerHTML = '';
+
+        state.items.forEach(function (item) {
+          const chip = document.createElement('div');
+          chip.className = 'mini-chip';
+
+          const badge = document.createElement('span');
+          badge.className = 'mini-chip-badge ' + item.category;
+          badge.textContent = item.category === 'pdf' ? 'PDF' : (item.category === 'video' ? 'VIDEO' : 'IMG');
+
+          const nameEl = document.createElement('span');
+          nameEl.className = 'mini-chip-name';
+          nameEl.title = item.file.name;
+          nameEl.textContent = item.file.name;
+
+          const sizeEl = document.createElement('span');
+          sizeEl.className = 'mini-chip-size';
+          sizeEl.textContent = '(' + formatBytes(item.file.size) + ')';
+
+          const rmBtn = document.createElement('button');
+          rmBtn.type = 'button';
+          rmBtn.className = 'mini-chip-remove';
+          rmBtn.textContent = '×';
+          rmBtn.title = 'ลบไฟล์นี้ออก';
+          rmBtn.disabled = state.isProcessing;
+          rmBtn.addEventListener('click', function () {
+            removeQueueItem(item.id);
+          });
+
+          chip.appendChild(badge);
+          chip.appendChild(nameEl);
+          chip.appendChild(sizeEl);
+          chip.appendChild(rmBtn);
+          miniChipList.appendChild(chip);
+        });
       }
 
-      function removeQueueItem(id) {
-        if (state.isProcessing) return;
-        const idx = state.items.findIndex(function (it) { return it.id === id; });
-        if (idx === -1) return;
-        const item = state.items[idx];
-        if (item.previewUrl) URL.revokeObjectURL(item.previewUrl);
-        if (item.outputUrl) URL.revokeObjectURL(item.outputUrl);
-        state.items.splice(idx, 1);
-        renderQueue();
-        updateSummaryAndButtons();
-      }
-
-      function getOriginalSumBytes() {
-        return state.items.reduce(function (acc, it) { return acc + it.file.size; }, 0);
-      }
-
-      function getProcessedSumBytes() {
-        return state.items.reduce(function (acc, it) {
-          if (it.status === 'done' && it.outputBlob) return acc + it.outputBlob.size;
-          return acc;
-        }, 0);
-      }
-
+      // อัปเดตยอดรวม ปุ่ม และข้อความเตือนเมื่อเกินเพดาน
       function updateSummaryAndButtons() {
+        updateZone1Banner();
+
         const count = state.items.length;
         const doneItems = state.items.filter(function (it) { return it.status === 'done' && it.outputBlob; });
         const hasDone = doneItems.length > 0;
 
+        processAllBtn.textContent = count > 0
+          ? '⚡ เริ่มประมวลผลไฟล์ทั้งหมด (' + count + ' ไฟล์)'
+          : '⚡ เริ่มประมวลผลไฟล์ทั้งหมด';
         processAllBtn.disabled = state.isProcessing || count === 0;
-        downloadSeparateBtn.disabled = state.isProcessing || !hasDone;
+        downloadEachBtn.disabled = state.isProcessing || !hasDone;
         downloadZipBtn.disabled = state.isProcessing || !hasDone;
+        startNewJobBtn.disabled = state.isProcessing;
+        resetEverythingBtn.disabled = state.isProcessing;
 
         if (count === 0) {
           summaryMetrics.textContent = 'ยังไม่มีไฟล์ในคิว (0 ไฟล์)';
-          summaryBadge.className = 'summary-status-badge neutral';
+          summaryBadge.className = 'status-badge neutral';
           summaryBadge.textContent = 'รออัปโหลดไฟล์';
+          overWarningBanner.classList.remove('show');
           return;
         }
 
         const origSum = getOriginalSumBytes();
-        const maxMbVal = parseFloat(maxTotalMbInput.value);
-        const hasMbCap = Number.isFinite(maxMbVal) && maxMbVal > 0;
-        const capBytes = hasMbCap ? maxMbVal * 1024 * 1024 : null;
+        const maxMbVal = parseFloat(totalMaxMbInput.value);
+        const hasTotalMb = Number.isFinite(maxMbVal) && maxMbVal > 0;
+        const capBytes = hasTotalMb ? maxMbVal * 1024 * 1024 : null;
 
         if (!hasDone) {
-          summaryMetrics.innerHTML =
-            'รวม <strong>' + count + ' ไฟล์</strong> • ขนาดต้นฉบับรวม: <strong>' + formatBytes(origSum) + '</strong>';
-          summaryBadge.className = 'summary-status-badge neutral';
-          summaryBadge.textContent = hasMbCap
-            ? 'เพดานรวมที่ตั้งไว้: ไม่เกิน ' + maxMbVal + ' MB'
-            : 'พร้อมประมวลผล';
+          overWarningBanner.classList.remove('show');
+          summaryMetrics.innerHTML = 'รวม <strong>' + count + ' ไฟล์</strong> • ขนาดเดิมรวม <strong>' + formatBytes(origSum) + '</strong>';
+          summaryBadge.className = 'status-badge neutral';
+          summaryBadge.textContent = hasTotalMb ? 'เพดานรวม ' + maxMbVal + ' MB' : 'พร้อมประมวลผล';
           return;
         }
 
@@ -1792,24 +1750,27 @@
         const savedPct = origSum > 0 ? Math.max(0, ((origSum - outSum) / origSum) * 100) : 0;
 
         summaryMetrics.innerHTML =
-          'ประมวลผลแล้ว <strong>' + doneItems.length + '/' + count + ' ไฟล์</strong> • เดิม <strong>' +
-          formatBytes(origSum) + '</strong> → ขนาดรวมแยกชิ้น: <strong>' + formatBytes(outSum) +
+          'เสร็จแล้ว <strong>' + doneItems.length + '/' + count + ' ไฟล์</strong> • เดิม <strong>' +
+          formatBytes(origSum) + '</strong> → รวมใหม่ <strong>' + formatBytes(outSum) +
           '</strong> (ลดลง ' + savedPct.toFixed(0) + '%)';
 
-        if (hasMbCap) {
-          if (outSum <= capBytes) {
-            summaryBadge.className = 'summary-status-badge pass';
-            summaryBadge.textContent = '✓ ไม่เกิน ' + maxMbVal + ' MB (ส่งแยกชิ้นผ่านเกณฑ์)';
-          } else {
-            summaryBadge.className = 'summary-status-badge over';
-            summaryBadge.textContent = 'เกินเพดาน ' + maxMbVal + ' MB';
-          }
+        const exceedsCap = hasTotalMb ? outSum > capBytes : outSum > 25 * 1024 * 1024;
+        if (exceedsCap) {
+          const limitStr = hasTotalMb ? maxMbVal + ' MB' : '25 MB';
+          overWarningBanner.textContent =
+            '⚠ ขนาดรวมไฟล์หลังย่อ (' + formatBytes(outSum) + ') ยังเกิน ' + limitStr +
+            ' — ควรลดจำนวนไฟล์หรือแยกส่งเป็น 2 อีเมล';
+          overWarningBanner.classList.add('show');
+          summaryBadge.className = 'status-badge over';
+          summaryBadge.textContent = 'เกิน ' + limitStr + ' • แยกส่งอีเมล';
         } else {
-          summaryBadge.className = 'summary-status-badge pass';
-          summaryBadge.textContent = '✓ ประมวลผลเสร็จสิ้น';
+          overWarningBanner.classList.remove('show');
+          summaryBadge.className = 'status-badge pass';
+          summaryBadge.textContent = hasTotalMb ? '✓ ไม่เกิน ' + maxMbVal + ' MB' : '✓ เสร็จสมบูรณ์';
         }
       }
 
+      // วาดรายการคิวไฟล์
       function renderQueue() {
         if (state.items.length === 0) {
           emptyQueueBox.style.display = 'block';
@@ -1822,82 +1783,81 @@
 
         state.items.forEach(function (item) {
           const row = document.createElement('div');
-          row.className = 'queue-item';
+          row.className = 'queue-row';
 
           const left = document.createElement('div');
-          left.className = 'item-left';
+          left.className = 'queue-left';
 
-          const typeBox = document.createElement('div');
-          typeBox.className = 'type-box ' + item.category;
+          const thumb = document.createElement('div');
+          thumb.className = 'thumb-box ' + item.category;
           if (item.category === 'image' && (item.outputUrl || item.previewUrl)) {
             const img = document.createElement('img');
             img.src = item.outputUrl || item.previewUrl;
             img.alt = item.file.name;
-            typeBox.appendChild(img);
+            thumb.appendChild(img);
           } else {
-            typeBox.textContent = item.category === 'pdf' ? 'PDF' : (item.category === 'video' ? 'VIDEO' : 'IMG');
+            thumb.textContent = item.category === 'pdf' ? 'PDF' : 'VIDEO';
           }
 
-          const info = document.createElement('div');
-          info.className = 'item-info';
+          const textWrap = document.createElement('div');
+          textWrap.className = 'queue-text';
 
-          const nameRow = document.createElement('div');
-          nameRow.className = 'item-name-row';
+          const nameLine = document.createElement('div');
+          nameLine.className = 'queue-name-line';
 
-          const nameSpan = document.createElement('span');
-          nameSpan.className = 'item-name';
-          nameSpan.title = item.outputName || item.file.name;
-          nameSpan.textContent = item.outputName || item.file.name;
+          const titleEl = document.createElement('span');
+          titleEl.className = 'queue-filename';
+          titleEl.title = item.outputName || item.file.name;
+          titleEl.textContent = item.outputName || item.file.name;
 
-          const statusPill = document.createElement('span');
-          statusPill.className = 'status-pill ' + item.status;
-          statusPill.textContent = item.statusText;
+          const pill = document.createElement('span');
+          pill.className = 'pill-state ' + item.status;
+          pill.textContent = item.statusText;
 
-          nameRow.appendChild(nameSpan);
-          nameRow.appendChild(statusPill);
+          nameLine.appendChild(titleEl);
+          nameLine.appendChild(pill);
 
           const meta = document.createElement('div');
-          meta.className = 'item-meta';
+          meta.className = 'queue-meta';
 
           if (item.status === 'done' && item.outputBlob) {
-            const diffPct = item.file.size > 0
+            const pct = item.file.size > 0
               ? ((item.file.size - item.outputBlob.size) / item.file.size) * 100
               : 0;
-            const pctText = diffPct >= 0.1 ? 'ลดลง ' + diffPct.toFixed(1) + '%' : 'คงความคมชัดเดิม';
-
+            const pctLabel = pct >= 0.1 ? 'ลดลง ' + pct.toFixed(1) + '%' : 'คงขนาดเดิม';
             meta.innerHTML =
               '<span>เดิม: ' + formatBytes(item.file.size) + '</span>' +
               '<span>→</span>' +
-              '<span class="new-size-strong">ใหม่: ' + formatBytes(item.outputBlob.size) + '</span>' +
-              '<span class="saving-tag">' + pctText + '</span>' +
+              '<span class="size-after">ใหม่: ' + formatBytes(item.outputBlob.size) + '</span>' +
+              '<span class="pct-chip">' + pctLabel + '</span>' +
               (item.detailNote ? '<span>• ' + item.detailNote + '</span>' : '');
           } else {
             meta.innerHTML =
-              '<span>ขนาดเดิม: ' + formatBytes(item.file.size) + '</span>' +
+              '<span>เดิม: ' + formatBytes(item.file.size) + '</span>' +
               (item.detailNote ? '<span>• ' + item.detailNote + '</span>' : '');
           }
 
-          info.appendChild(nameRow);
-          info.appendChild(meta);
+          textWrap.appendChild(nameLine);
+          textWrap.appendChild(meta);
 
-          left.appendChild(typeBox);
-          left.appendChild(info);
+          left.appendChild(thumb);
+          left.appendChild(textWrap);
 
           const actions = document.createElement('div');
-          actions.className = 'item-actions';
+          actions.className = 'queue-actions';
 
-          if (item.status === 'done' && item.outputBlob && item.outputUrl) {
-            const dlLink = document.createElement('a');
-            dlLink.className = 'btn-sm-dl';
-            dlLink.href = item.outputUrl;
-            dlLink.download = item.outputName || item.file.name;
-            dlLink.textContent = 'ดาวน์โหลด';
-            actions.appendChild(dlLink);
+          if (item.status === 'done' && item.outputUrl) {
+            const dlBtn = document.createElement('a');
+            dlBtn.className = 'btn-dl-one';
+            dlBtn.href = item.outputUrl;
+            dlBtn.download = item.outputName || item.file.name;
+            dlBtn.textContent = 'ดาวน์โหลด';
+            actions.appendChild(dlBtn);
           }
 
           const rmBtn = document.createElement('button');
           rmBtn.type = 'button';
-          rmBtn.className = 'btn-sm-remove';
+          rmBtn.className = 'btn-rm-one';
           rmBtn.textContent = 'ลบ';
           rmBtn.disabled = state.isProcessing;
           rmBtn.addEventListener('click', function () {
@@ -1911,897 +1871,628 @@
         });
       }
 
-      // =====================================================================
-      // CANVAS & TRANSPARENCY HELPERS
-      // =====================================================================
+      // ช่วยแปลง Canvas เป็น Blob
       function canvasToBlobAsync(canvas, mimeType, quality) {
         return new Promise(function (resolve) {
           canvas.toBlob(function (blob) {
-            resolve(blob);
+            resolve(blob || null);
           }, mimeType, quality);
         });
       }
 
-      function checkCanvasHasAlpha(ctx, width, height) {
-        try {
-          const step = Math.max(1, Math.floor(Math.max(width, height) / 100));
-          const imgData = ctx.getImageData(0, 0, width, height).data;
-          for (let y = 0; y < height; y += step) {
-            for (let x = 0; x < width; x += step) {
-              const alpha = imgData[(y * width + x) * 4 + 3];
-              if (alpha < 250) return true;
-            }
-          }
-          return false;
-        } catch (_) {
-          return false;
-        }
+      // โหลด HTMLImageElement จาก File
+      function loadImageElement(file) {
+        return new Promise(function (resolve, reject) {
+          const url = URL.createObjectURL(file);
+          const img = new Image();
+          img.onload = function () {
+            URL.revokeObjectURL(url);
+            resolve(img);
+          };
+          img.onerror = function () {
+            URL.revokeObjectURL(url);
+            reject(new Error('ไม่สามารถเปิดไฟล์รูปภาพนี้ได้'));
+          };
+          img.src = url;
+        });
       }
 
-      // =====================================================================
-      // 1. IMAGE PROCESSOR (Maximize Sharpness up to Target KB via 9-Step Binary Search)
-      // =====================================================================
-      async function processImageFile(item, maxLongEdge, targetBytes, formatPref, onProgress) {
-        const bitmap = await createImageBitmap(item.file);
-        const origW = bitmap.width;
-        const origH = bitmap.height;
+      // เลือกนามสกุลปลายทางสำหรับรูปภาพ
+      function resolveImageMime(file, formatChoice, hasSizeLimit) {
+        const origType = (file.type || '').toLowerCase();
+        const isPng = origType === 'image/png' || /\.png$/i.test(file.name);
+        const isWebp = origType === 'image/webp' || /\.webp$/i.test(file.name);
 
-        const needsResize = Boolean(maxLongEdge && Math.max(origW, origH) > maxLongEdge);
-        const lowerName = (item.file.name || '').toLowerCase();
-        const inputMime = item.file.type || (lowerName.endsWith('.png') ? 'image/png' : (lowerName.endsWith('.webp') ? 'image/webp' : 'image/jpeg'));
-        const forcedFormat = formatPref !== 'auto' && formatPref !== inputMime;
+        if (formatChoice === 'image/jpeg') return 'image/jpeg';
+        if (formatChoice === 'image/png') return 'image/png';
+        if (formatChoice === 'image/webp') return 'image/webp';
 
-        // Rule: Return untouched if already <= targetBytes and no px resize / format change requested
-        if (!needsResize && !forcedFormat && (!targetBytes || item.file.size <= targetBytes)) {
-          if (typeof bitmap.close === 'function') bitmap.close();
-          item.detailNote = origW + '×' + origH + ' px';
-          return { blob: item.file, name: item.file.name };
+        // โหมดอัตโนมัติ (คงเดิม) เว้นแต่จำเป็นต้องคุมขนาด KB/MB แล้ว PNG ใหญ่เกินไป
+        if (isPng && !hasSizeLimit) return 'image/png';
+        if (isWebp) return 'image/webp';
+        if (isPng && hasSizeLimit) return 'image/jpeg';
+        return 'image/jpeg';
+      }
+
+      function extensionForMime(mime, fallbackName) {
+        if (mime === 'image/png') return '.png';
+        if (mime === 'image/webp') return '.webp';
+        if (mime === 'image/jpeg') return '.jpg';
+        const dotIdx = fallbackName.lastIndexOf('.');
+        return dotIdx > -1 ? fallbackName.slice(dotIdx) : '.jpg';
+      }
+
+      function buildOutputFilename(origName, newExt) {
+        const dotIdx = origName.lastIndexOf('.');
+        const base = dotIdx > -1 ? origName.slice(0, dotIdx) : origName;
+        return base + '_resized' + newExt;
+      }
+
+      // ประมวลผลรูปภาพ โดยพยายามให้ขนาดใกล้เคียง targetBytes ที่สุดแต่ไม่เกินเพดาน
+      async function compressImageFile(file, opts) {
+        const img = await loadImageElement(file);
+        const origW = img.naturalWidth || img.width;
+        const origH = img.naturalHeight || img.height;
+
+        let baseScale = 1;
+        if (opts.maxSidePx && opts.maxSidePx > 0) {
+          const longest = Math.max(origW, origH);
+          if (longest > opts.maxSidePx) {
+            baseScale = opts.maxSidePx / longest;
+          }
         }
 
-        let targetW = origW;
-        let targetH = origH;
-        if (needsResize) {
-          const ratio = maxLongEdge / Math.max(origW, origH);
-          targetW = Math.max(1, Math.round(origW * ratio));
-          targetH = Math.max(1, Math.round(origH * ratio));
+        const hasTarget = Number.isFinite(opts.targetBytes) && opts.targetBytes > 0;
+        const mime = resolveImageMime(file, opts.outputFormat, hasTarget);
+
+        // ถ้าไม่จำกัดขนาดต่อไฟล์ และไม่ได้ย่อด้านยาว และนามสกุลเหมือนเดิม -> คืนไฟล์เดิมตรงๆ
+        const sameMime = (file.type || '').toLowerCase() === mime;
+        if (!hasTarget && Math.abs(baseScale - 1) < 1e-6 && sameMime) {
+          return { blob: file, name: file.name, note: 'คงขนาดและคุณภาพเดิม' };
         }
 
-        // Probe transparency if PNG
-        const probeCanvas = document.createElement('canvas');
-        probeCanvas.width = targetW;
-        probeCanvas.height = targetH;
-        const probeCtx = probeCanvas.getContext('2d');
-        probeCtx.drawImage(bitmap, 0, 0, targetW, targetH);
-        const isPng = inputMime === 'image/png' || lowerName.endsWith('.png');
-        const hasAlpha = isPng ? checkCanvasHasAlpha(probeCtx, targetW, targetH) : false;
-        probeCanvas.width = 1;
-        probeCanvas.height = 1;
+        const outName = buildOutputFilename(file.name, extensionForMime(mime, file.name));
 
-        let outMime = 'image/jpeg';
-        if (formatPref === 'image/webp') {
-          outMime = 'image/webp';
-        } else if (formatPref === 'image/png') {
-          outMime = targetBytes ? (hasAlpha ? 'image/webp' : 'image/jpeg') : 'image/png';
-        } else {
-          if (isPng && hasAlpha && !targetBytes) outMime = 'image/png';
-          else if (isPng && hasAlpha && targetBytes) outMime = 'image/webp';
-          else outMime = 'image/jpeg';
-        }
-
-        async function renderImageAt(w, h, mime, q) {
-          const c = document.createElement('canvas');
-          c.width = Math.max(1, Math.round(w));
-          c.height = Math.max(1, Math.round(h));
-          const ctx = c.getContext('2d');
-          ctx.imageSmoothingEnabled = true;
-          ctx.imageSmoothingQuality = 'high';
+        function drawAt(scale) {
+          const w = Math.max(1, Math.round(origW * scale));
+          const h = Math.max(1, Math.round(origH * scale));
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
           if (mime === 'image/jpeg') {
             ctx.fillStyle = '#ffffff';
-            ctx.fillRect(0, 0, c.width, c.height);
+            ctx.fillRect(0, 0, w, h);
           }
-          ctx.drawImage(bitmap, 0, 0, c.width, c.height);
-          const blob = await canvasToBlobAsync(c, mime, q);
-          const outW = c.width;
-          const outH = c.height;
-          c.width = 1;
-          c.height = 1;
-          return { blob: blob, width: outW, height: outH };
+          ctx.drawImage(img, 0, 0, w, h);
+          return canvas;
         }
 
-        let best = null;
-
-        if (!targetBytes) {
-          best = await renderImageAt(targetW, targetH, outMime, 0.92);
-          if (!needsResize && !forcedFormat && best.blob && best.blob.size > item.file.size) {
-            if (typeof bitmap.close === 'function') bitmap.close();
-            item.detailNote = origW + '×' + origH + ' px';
-            return { blob: item.file, name: item.file.name };
-          }
-        } else {
-          if (onProgress) onProgress('กำลังดึงความคมชัดสูงสุดให้ใกล้ ' + formatBytes(targetBytes) + '...');
-          let curW = targetW;
-          let curH = targetH;
-          let fallbackAttempt = null;
-
-          for (let scaleStep = 0; scaleStep < 8; scaleStep++) {
-            const maxQ = 0.992;
-            const minQ = scaleStep === 0 ? 0.32 : 0.35;
-
-            const topTry = await renderImageAt(curW, curH, outMime, maxQ);
-            if (topTry.blob && topTry.blob.size <= targetBytes) {
-              best = topTry;
-              break;
-            }
-
-            const lowTry = await renderImageAt(curW, curH, outMime, minQ);
-            fallbackAttempt = lowTry;
-
-            if (lowTry.blob && lowTry.blob.size <= targetBytes) {
-              best = lowTry;
-              let low = minQ;
-              let high = maxQ;
-
-              // 9-round Binary Search to get closest to targetBytes without exceeding
-              for (let step = 0; step < 9; step++) {
-                const mid = (low + high) / 2;
-                const cand = await renderImageAt(curW, curH, outMime, mid);
-                if (!cand.blob) break;
-                if (cand.blob.size <= targetBytes) {
-                  if (!best || cand.blob.size >= best.blob.size) {
-                    best = cand;
-                  }
-                  low = mid;
-                } else {
-                  high = mid;
-                }
-              }
-              break;
-            }
-
-            curW = Math.max(64, Math.round(curW * 0.80));
-            curH = Math.max(64, Math.round(curH * 0.80));
-            if (curW <= 64 && curH <= 64) {
-              const tiny = await renderImageAt(64, 64, outMime, 0.2);
-              best = tiny;
-              break;
-            }
-          }
-
-          if (!best) best = fallbackAttempt;
+        if (!hasTarget) {
+          const canvas = drawAt(baseScale);
+          const quality = mime === 'image/png' ? undefined : 0.9;
+          const blob = await canvasToBlobAsync(canvas, mime, quality);
+          return {
+            blob: blob || file,
+            name: outName,
+            note: Math.abs(baseScale - 1) < 1e-6 ? 'แปลงนามสกุล' : 'ย่อด้านยาวสูงสุด ' + opts.maxSidePx + 'px'
+          };
         }
 
-        if (typeof bitmap.close === 'function') bitmap.close();
+        // ค้นหาคุณภาพสูงสุดที่ขนาดไฟล์ <= targetBytes ด้วย Binary Search
+        let currentScale = baseScale;
+        for (let step = 0; step < 6; step++) {
+          const canvas = drawAt(currentScale);
 
-        const extMap = { 'image/jpeg': '.jpg', 'image/webp': '.webp', 'image/png': '.png' };
-        const baseName = item.file.name.replace(/\.[^/.]+$/, '');
-        item.detailNote = best.width + '×' + best.height + ' px';
+          if (mime === 'image/png') {
+            const pngBlob = await canvasToBlobAsync(canvas, 'image/png');
+            if (pngBlob && pngBlob.size <= opts.targetBytes) {
+              return { blob: pngBlob, name: outName, note: 'คง PNG คมชัด' };
+            }
+          }
+
+          let low = 0.25;
+          let high = 0.98;
+          let bestUnder = null;
+
+          const maxTest = await canvasToBlobAsync(canvas, mime, high);
+          if (maxTest && maxTest.size <= opts.targetBytes) {
+            return { blob: maxTest, name: outName, note: 'คุณภาพสูงไม่เกินเพดาน' };
+          }
+
+          for (let i = 0; i < 8; i++) {
+            const mid = (low + high) / 2;
+            const candidate = await canvasToBlobAsync(canvas, mime, mid);
+            if (candidate && candidate.size <= opts.targetBytes) {
+              bestUnder = candidate;
+              low = mid;
+            } else {
+              high = mid;
+            }
+          }
+
+          if (bestUnder) {
+            return { blob: bestUnder, name: outName, note: 'ปรับคุณภาพให้ใกล้เพดานที่สุด' };
+          }
+
+          const minTest = await canvasToBlobAsync(canvas, mime, 0.25);
+          if (minTest && minTest.size <= opts.targetBytes) {
+            return { blob: minTest, name: outName, note: 'บีบให้อยู่ในเพดานที่ตั้ง' };
+          }
+
+          currentScale *= 0.8;
+        }
+
+        // กรณีบีบสุดทางแล้ว ยังเกิน targetBytes ให้คืนไฟล์ที่เล็กที่สุดที่ทำได้
+        const fallbackCanvas = drawAt(Math.max(0.15, currentScale));
+        const fallbackBlob = await canvasToBlobAsync(fallbackCanvas, mime, 0.22);
         return {
-          blob: (best && best.blob) ? best.blob : item.file,
-          name: baseName + (extMap[outMime] || '.jpg')
+          blob: fallbackBlob || file,
+          name: outName,
+          note: 'บีบถึงระดับต่ำสุดแล้ว'
         };
       }
 
-      // =====================================================================
-      // 2. PDF PROCESSOR (High Print DPI 4000px/3000px + 8-Step Binary Search)
-      // =====================================================================
-      async function processPdfFile(item, maxLongEdge, targetBytes, onProgress) {
-        if (!window.pdfjsLib || !window.PDFLib) {
-          return { blob: item.file, name: item.file.name };
+      // ประมวลผลไฟล์ PDF (รักษาโครงสร้างหน้าและคุมขนาดเมื่อมี targetBytes)
+      async function compressPdfFile(file, opts) {
+        const hasTarget = Number.isFinite(opts.targetBytes) && opts.targetBytes > 0;
+        if (!hasTarget) {
+          return { blob: file, name: file.name, note: 'คงไฟล์ PDF เดิม' };
+        }
+        if (file.size <= opts.targetBytes) {
+          return { blob: file, name: file.name, note: 'ขนาดเดิมอยู่ในเกณฑ์แล้ว' };
         }
 
-        const rawBuf = await item.file.arrayBuffer();
-        const pdfDoc = await window.pdfjsLib.getDocument({ data: rawBuf }).promise;
+        if (!window.pdfjsLib || !window.PDFLib) {
+          return { blob: file, name: file.name, note: 'ไม่พบไลบรารี PDF — คงไฟล์เดิม' };
+        }
+
+        const arrayBuffer = await file.arrayBuffer();
+        const pdfDoc = await window.pdfjsLib.getDocument({ data: arrayBuffer }).promise;
         const numPages = pdfDoc.numPages;
 
-        // Keep untouched if already <= targetBytes and no px limit set
-        if (!maxLongEdge && (!targetBytes || item.file.size <= targetBytes)) {
-          item.detailNote = numPages + ' หน้า (คมชัดต้นฉบับ)';
-          return { blob: item.file, name: item.file.name };
-        }
+        // กำหนดระดับความละเอียดเริ่มต้นตามจำนวนหน้าเพื่อไม่ให้ใช้ RAM เกิน
+        let baseScale = numPages <= 4 ? 2.2 : (numPages <= 12 ? 1.6 : 1.2);
+        const outName = buildOutputFilename(file.name, '.pdf');
 
-        async function renderPdfPagesAtCap(longEdgeCap) {
-          const pages = [];
+        async function renderPagesAtScale(scale) {
+          const renderedPages = [];
           for (let p = 1; p <= numPages; p++) {
             const page = await pdfDoc.getPage(p);
-            const vp1 = page.getViewport({ scale: 1 });
-            const longestPt = Math.max(vp1.width, vp1.height) || 842;
-            const scale = Math.min(5.0, Math.max(0.4, longEdgeCap / longestPt));
-            const vp = page.getViewport({ scale: scale });
-
-            const c = document.createElement('canvas');
-            c.width = Math.max(1, Math.round(vp.width));
-            c.height = Math.max(1, Math.round(vp.height));
-            const ctx = c.getContext('2d');
-            ctx.fillStyle = '#ffffff';
-            ctx.fillRect(0, 0, c.width, c.height);
-
-            await page.render({ canvasContext: ctx, viewport: vp }).promise;
-            pages.push({
-              canvas: c,
-              ptW: vp1.width,
-              ptH: vp1.height,
-              pxLong: Math.max(c.width, c.height)
+            const viewport = page.getViewport({ scale: scale });
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(viewport.width));
+            canvas.height = Math.max(1, Math.round(viewport.height));
+            const ctx = canvas.getContext('2d');
+            await page.render({ canvasContext: ctx, viewport: viewport }).promise;
+            renderedPages.push({
+              canvas: canvas,
+              width: viewport.width,
+              height: viewport.height
             });
           }
-          return pages;
+          return renderedPages;
         }
 
-        async function buildPdfFromCanvases(pages, jpgQuality) {
-          const outDoc = await window.PDFLib.PDFDocument.create();
-          for (let i = 0; i < pages.length; i++) {
-            const rec = pages[i];
-            const jpgBlob = await canvasToBlobAsync(rec.canvas, 'image/jpeg', jpgQuality);
+        async function buildPdfFromPages(renderedPages, jpegQuality) {
+          const newPdf = await window.PDFLib.PDFDocument.create();
+          for (let idx = 0; idx < renderedPages.length; idx++) {
+            const pg = renderedPages[idx];
+            const jpgBlob = await canvasToBlobAsync(pg.canvas, 'image/jpeg', jpegQuality);
+            if (!jpgBlob) continue;
             const jpgBytes = new Uint8Array(await jpgBlob.arrayBuffer());
-            const imgEmbed = await outDoc.embedJpg(jpgBytes);
-            const p = outDoc.addPage([rec.ptW, rec.ptH]);
-            p.drawImage(imgEmbed, { x: 0, y: 0, width: rec.ptW, height: rec.ptH });
+            const embeddedImg = await newPdf.embedJpg(jpgBytes);
+            const page = newPdf.addPage([pg.width, pg.height]);
+            page.drawImage(embeddedImg, {
+              x: 0,
+              y: 0,
+              width: pg.width,
+              height: pg.height
+            });
           }
-          const savedBytes = await outDoc.save();
-          return new Blob([savedBytes], { type: 'application/pdf' });
+          const pdfBytes = await newPdf.save();
+          return new Blob([pdfBytes], { type: 'application/pdf' });
         }
 
-        function freeCanvases(pages) {
-          if (!pages) return;
-          pages.forEach(function (r) {
-            r.canvas.width = 1;
-            r.canvas.height = 1;
-          });
-        }
+        for (let attempt = 0; attempt < 4; attempt++) {
+          const pages = await renderPagesAtScale(baseScale);
 
-        const baseName = item.file.name.replace(/\.[^/.]+$/, '');
-
-        // Only px limit set, no KB/MB byte target
-        if (!targetBytes) {
-          if (onProgress) onProgress('กำลังย่อหน้า PDF ไม่เกิน ' + maxLongEdge + ' px...');
-          const pages = await renderPdfPagesAtCap(maxLongEdge);
-          const blob = await buildPdfFromCanvases(pages, 0.88);
-          const usedPx = pages[0] ? pages[0].pxLong : maxLongEdge;
-          freeCanvases(pages);
-
-          if (blob.size > item.file.size && maxLongEdge >= 3500) {
-            item.detailNote = numPages + ' หน้า';
-            return { blob: item.file, name: item.file.name };
-          }
-          item.detailNote = numPages + ' หน้า (~' + usedPx + 'px)';
-          return { blob: blob, name: baseName + '_compressed.pdf' };
-        }
-
-        // Target Bytes specified -> Start at High Print DPI (4000px for 1-5 pages, 3000px for 6-15 pages)
-        let curCapPx = maxLongEdge;
-        if (!curCapPx) {
-          if (numPages <= 5) curCapPx = 4000;
-          else if (numPages <= 15) curCapPx = 3000;
-          else curCapPx = 2200;
-        }
-
-        let bestBlob = null;
-        let bestPx = curCapPx;
-        let fallbackBlob = null;
-
-        for (let tier = 0; tier < 7; tier++) {
-          if (onProgress) {
-            onProgress('เรนเดอร์ PDF ความละเอียดสูง (' + curCapPx + 'px) จูนให้ใกล้ ' + formatBytes(targetBytes) + '...');
-          }
-          const pages = await renderPdfPagesAtCap(curCapPx);
-          const actualPx = pages[0] ? pages[0].pxLong : curCapPx;
-
-          const maxQ = 0.99;
-          const minQ = 0.35;
-
-          const topBlob = await buildPdfFromCanvases(pages, maxQ);
-          if (topBlob.size <= targetBytes) {
-            bestBlob = topBlob;
-            bestPx = actualPx;
-            freeCanvases(pages);
-            break;
+          const highPdf = await buildPdfFromPages(pages, 0.92);
+          if (highPdf.size <= opts.targetBytes) {
+            return { blob: highPdf, name: outName, note: 'คมชัดสูงสุดไม่เกินเพดาน' };
           }
 
-          const floorBlob = await buildPdfFromCanvases(pages, minQ);
-          fallbackBlob = floorBlob;
+          let low = 0.25;
+          let high = 0.92;
+          let bestPdf = null;
 
-          if (floorBlob.size <= targetBytes) {
-            bestBlob = floorBlob;
-            bestPx = actualPx;
-            let low = minQ;
-            let high = maxQ;
-
-            // 8-Step Binary Search on JPEG quality
-            for (let step = 0; step < 8; step++) {
-              const mid = (low + high) / 2;
-              if (onProgress) {
-                onProgress('จูนความคมชัด PDF รอบ ' + (step + 1) + '/8 ให้ใกล้ ' + formatBytes(targetBytes) + '...');
-              }
-              const cand = await buildPdfFromCanvases(pages, mid);
-              if (cand.size <= targetBytes) {
-                if (!bestBlob || cand.size >= bestBlob.size) {
-                  bestBlob = cand;
-                }
-                low = mid;
-              } else {
-                high = mid;
-              }
-            }
-            freeCanvases(pages);
-            break;
-          }
-
-          freeCanvases(pages);
-          curCapPx = Math.max(460, Math.round(curCapPx * 0.78));
-          if (curCapPx <= 460 && tier >= 4) {
-            const minPages = await renderPdfPagesAtCap(440);
-            const tinyBlob = await buildPdfFromCanvases(minPages, 0.18);
-            bestPx = minPages[0] ? minPages[0].pxLong : 440;
-            freeCanvases(minPages);
-            if (tinyBlob.size <= targetBytes) bestBlob = tinyBlob;
-            else fallbackBlob = tinyBlob;
-            break;
-          }
-        }
-
-        const finalBlob = bestBlob || fallbackBlob || item.file;
-        item.detailNote = numPages + ' หน้า (' + bestPx + 'px)';
-        return { blob: finalBlob, name: baseName + '_compressed.pdf' };
-      }
-
-      // =====================================================================
-      // 3. VIDEO METADATA & TRANSCODER (All browser-decodable videos -> Email MB Cap)
-      // =====================================================================
-      function probeVideoMeta(file) {
-        return new Promise(function (resolve, reject) {
-          const url = URL.createObjectURL(file);
-          const v = document.createElement('video');
-          v.preload = 'metadata';
-          v.src = url;
-          v.onloadedmetadata = function () {
-            const dur = (Number.isFinite(v.duration) && v.duration > 0) ? v.duration : 5;
-            const w = v.videoWidth || 1280;
-            const h = v.videoHeight || 720;
-            URL.revokeObjectURL(url);
-            resolve({ duration: dur, width: w, height: h });
-          };
-          v.onerror = function () {
-            URL.revokeObjectURL(url);
-            reject(new Error('เบราว์เซอร์ไม่สามารถเปิดอ่านไฟล์วิดีโอสกุลนี้ได้'));
-          };
-        });
-      }
-
-      function chooseVideoEdgeForBitrate(videoBps, origLong) {
-        let cap = 1920;
-        if (videoBps >= 2200000) cap = 1920;     // 1080p
-        else if (videoBps >= 950000) cap = 1280; // 720p
-        else if (videoBps >= 420000) cap = 854;  // 480p
-        else cap = 640;                          // 360p
-        return Math.min(origLong, cap);
-      }
-
-      function recordCompressedVideoPass(file, videoBps, audioBps, maxEdgeCap, onProgressPct) {
-        return new Promise(function (resolve, reject) {
-          const url = URL.createObjectURL(file);
-          const video = document.createElement('video');
-          video.src = url;
-          video.playsInline = true;
-          video.preload = 'auto';
-
-          let audioCtx = null;
-          function cleanup() {
-            URL.revokeObjectURL(url);
-            if (audioCtx && audioCtx.state !== 'closed') {
-              audioCtx.close().catch(function () {});
+          for (let i = 0; i < 7; i++) {
+            const mid = (low + high) / 2;
+            const candidatePdf = await buildPdfFromPages(pages, mid);
+            if (candidatePdf.size <= opts.targetBytes) {
+              bestPdf = candidatePdf;
+              low = mid;
+            } else {
+              high = mid;
             }
           }
 
-          video.onerror = function () {
-            cleanup();
-            reject(new Error('ไม่สามารถถอดรหัสภาพของไฟล์วิดีโอนี้บนเบราว์เซอร์ได้'));
-          };
+          if (bestPdf) {
+            return { blob: bestPdf, name: outName, note: 'จูนคุณภาพให้ใกล้เพดานที่สุด' };
+          }
 
-          video.onloadedmetadata = async function () {
-            try {
-              const origW = video.videoWidth || 1280;
-              const origH = video.videoHeight || 720;
-              const origLong = Math.max(origW, origH);
+          baseScale *= 0.75;
+        }
 
-              let outW = origW;
-              let outH = origH;
-              if (origLong > maxEdgeCap) {
-                const sc = maxEdgeCap / origLong;
-                outW = Math.max(2, Math.round((origW * sc) / 2) * 2);
-                outH = Math.max(2, Math.round((origH * sc) / 2) * 2);
-              } else {
-                outW = Math.max(2, Math.round(origW / 2) * 2);
-                outH = Math.max(2, Math.round(origH / 2) * 2);
-              }
-
-              const canvas = document.createElement('canvas');
-              canvas.width = outW;
-              canvas.height = outH;
-              const ctx = canvas.getContext('2d');
-
-              const stream = canvas.captureStream(24);
-
-              // Route audio silently into MediaStreamDestination without playing out loud
-              let capturedAudio = false;
-              try {
-                const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                if (AudioCtx) {
-                  audioCtx = new AudioCtx();
-                  if (audioCtx.state === 'suspended') await audioCtx.resume();
-                  const srcNode = audioCtx.createMediaElementSource(video);
-                  const destNode = audioCtx.createMediaStreamDestination();
-                  srcNode.connect(destNode);
-                  const tracks = destNode.stream.getAudioTracks();
-                  if (tracks.length > 0) {
-                    tracks.forEach(function (t) { stream.addTrack(t); });
-                    capturedAudio = true;
-                  }
-                }
-              } catch (_) {
-                capturedAudio = false;
-              }
-
-              if (!capturedAudio) {
-                video.muted = true;
-              }
-
-              const candidates = [
-                'video/mp4;codecs=avc1,mp4a.40.2',
-                'video/mp4;codecs=avc1',
-                'video/mp4',
-                'video/webm;codecs=vp9,opus',
-                'video/webm;codecs=vp8,opus',
-                'video/webm'
-              ];
-              const chosenMime = candidates.find(function (m) {
-                return window.MediaRecorder && MediaRecorder.isTypeSupported(m);
-              }) || '';
-
-              if (!chosenMime) {
-                cleanup();
-                reject(new Error('เบราว์เซอร์นี้ไม่รองรับการบีบอัดวิดีโอ MediaRecorder'));
-                return;
-              }
-
-              const recOpts = {
-                mimeType: chosenMime,
-                videoBitsPerSecond: videoBps
-              };
-              if (stream.getAudioTracks().length > 0 && audioBps > 0) {
-                recOpts.audioBitsPerSecond = audioBps;
-              }
-
-              const chunks = [];
-              const recorder = new MediaRecorder(stream, recOpts);
-
-              recorder.ondataavailable = function (ev) {
-                if (ev.data && ev.data.size > 0) chunks.push(ev.data);
-              };
-
-              recorder.onerror = function () {
-                cleanup();
-                reject(new Error('เกิดข้อผิดพลาดขณะบันทึกไฟล์วิดีโอที่ย่อแล้ว'));
-              };
-
-              recorder.onstop = function () {
-                cleanup();
-                const isMp4 = chosenMime.indexOf('mp4') !== -1;
-                const ext = isMp4 ? '.mp4' : '.webm';
-                const blob = new Blob(chunks, { type: isMp4 ? 'video/mp4' : 'video/webm' });
-                resolve({ blob: blob, ext: ext, outW: outW, outH: outH });
-              };
-
-              let rafId = null;
-              function paintFrame() {
-                if (!video.paused && !video.ended) {
-                  ctx.drawImage(video, 0, 0, outW, outH);
-                  if (video.duration && Number.isFinite(video.duration) && onProgressPct) {
-                    const pct = Math.min(99, Math.round((video.currentTime / video.duration) * 100));
-                    onProgressPct(pct);
-                  }
-                  rafId = requestAnimationFrame(paintFrame);
-                }
-              }
-
-              video.onended = function () {
-                if (rafId) cancelAnimationFrame(rafId);
-                if (recorder.state !== 'inactive') recorder.stop();
-              };
-
-              recorder.start(250);
-              await video.play();
-              paintFrame();
-            } catch (err) {
-              cleanup();
-              reject(err);
-            }
-          };
-        });
+        const lastPages = await renderPagesAtScale(Math.max(0.8, baseScale));
+        const minPdf = await buildPdfFromPages(lastPages, 0.25);
+        return { blob: minPdf, name: outName, note: 'บีบถึงระดับต่ำสุดของ PDF แล้ว' };
       }
 
-      async function compressVideoToBudget(item, meta, budgetBytes, onStatus) {
-        // If already within budgetBytes, keep original crisp video untouched!
-        if (budgetBytes && item.file.size <= budgetBytes) {
-          item.detailNote = meta.width + '×' + meta.height + ' px (' + meta.duration.toFixed(1) + 's • ไม่เกินเพดาน)';
-          return { blob: item.file, name: item.file.name };
+      // ประมวลผลวิดีโอสั้นด้วย Video + Canvas + MediaRecorder
+      async function compressVideoFile(file, opts) {
+        const hasTarget = Number.isFinite(opts.targetBytes) && opts.targetBytes > 0;
+        if (!hasTarget || file.size <= opts.targetBytes) {
+          return { blob: file, name: file.name, note: 'คงไฟล์วิดีโอเดิม' };
         }
 
-        const origLong = Math.max(meta.width, meta.height);
-        let videoBps = 1500000;
-        let audioBps = 96000;
-        let edgeCap = Math.min(origLong, 1280);
-
-        if (budgetBytes) {
-          // 90% safety margin so container overhead never pushes clip above budgetBytes
-          const totalBits = budgetBytes * 8 * 0.90;
-          const totalBps = Math.floor(totalBits / Math.max(0.5, meta.duration));
-
-          if (totalBps >= 550000) audioBps = 96000;
-          else if (totalBps >= 280000) audioBps = 64000;
-          else audioBps = 48000;
-
-          videoBps = Math.max(95000, totalBps - audioBps);
-          edgeCap = chooseVideoEdgeForBitrate(videoBps, origLong);
-        } else {
-          // Blank MB field: only compress videos larger than 25 MB at balanced 720p ~1.5 Mbps
-          if (item.file.size <= 25 * 1024 * 1024) {
-            item.detailNote = meta.width + '×' + meta.height + ' px (' + meta.duration.toFixed(1) + 's)';
-            return { blob: item.file, name: item.file.name };
-          }
+        if (typeof MediaRecorder === 'undefined') {
+          return { blob: file, name: file.name, note: 'เบราว์เซอร์ไม่รองรับ MediaRecorder — คงไฟล์เดิม' };
         }
 
-        const labelCap = budgetBytes ? formatBytes(budgetBytes) : 'สมดุล 720p';
-        let pass = await recordCompressedVideoPass(item.file, videoBps, audioBps, edgeCap, function (pct) {
-          if (onStatus) onStatus('บีบอัดวิดีโอให้อยู่ในงบ ' + labelCap + ' (' + pct + '%)');
+        const supportedMime = [
+          'video/webm;codecs=vp9,opus',
+          'video/webm;codecs=vp8,opus',
+          'video/webm',
+          'video/mp4'
+        ].find(function (m) {
+          return MediaRecorder.isTypeSupported(m);
         });
 
-        // Automatic second pass if encoder slightly overshot the allocated budgetBytes
-        if (budgetBytes && pass.blob.size > budgetBytes) {
-          const adjustFactor = (budgetBytes / pass.blob.size) * 0.87;
-          const retryVideoBps = Math.max(80000, Math.floor(videoBps * adjustFactor));
-          const retryAudioBps = retryVideoBps < 200000 ? 48000 : audioBps;
-          const retryEdge = chooseVideoEdgeForBitrate(retryVideoBps, pass.outW);
-
-          pass = await recordCompressedVideoPass(item.file, retryVideoBps, retryAudioBps, retryEdge, function (pct) {
-            if (onStatus) onStatus('จูนขนาดวิดีโอซ้ำให้ไม่เกิน ' + labelCap + ' แน่นอน (' + pct + '%)');
-          });
+        if (!supportedMime) {
+          return { blob: file, name: file.name, note: 'ไม่รองรับรูปแบบบันทึกวิดีโอ — คงไฟล์เดิม' };
         }
 
-        if (!budgetBytes && pass.blob.size >= item.file.size) {
-          item.detailNote = meta.width + '×' + meta.height + ' px';
-          return { blob: item.file, name: item.file.name };
+        const videoEl = document.createElement('video');
+        videoEl.muted = true;
+        videoEl.playsInline = true;
+        videoEl.preload = 'auto';
+        const srcUrl = URL.createObjectURL(file);
+        videoEl.src = srcUrl;
+
+        await new Promise(function (resolve, reject) {
+          videoEl.onloadedmetadata = function () { resolve(); };
+          videoEl.onerror = function () { reject(new Error('อ่านไฟล์วิดีโอไม่ได้')); };
+        });
+
+        const duration = Number.isFinite(videoEl.duration) && videoEl.duration > 0 ? videoEl.duration : 5;
+        const targetBitsPerSec = Math.max(180000, Math.floor(((opts.targetBytes * 0.88) * 8) / duration));
+
+        let outW = videoEl.videoWidth || 1280;
+        let outH = videoEl.videoHeight || 720;
+        if (targetBitsPerSec < 900000) {
+          const scale = Math.sqrt(targetBitsPerSec / 1200000);
+          outW = Math.max(320, Math.round((outW * scale) / 2) * 2);
+          outH = Math.max(240, Math.round((outH * scale) / 2) * 2);
         }
 
-        const baseName = item.file.name.replace(/\.[^/.]+$/, '');
-        item.detailNote = pass.outW + '×' + pass.outH + ' px (' + meta.duration.toFixed(1) + 's)';
+        const canvas = document.createElement('canvas');
+        canvas.width = outW;
+        canvas.height = outH;
+        const ctx = canvas.getContext('2d');
+
+        const stream = canvas.captureStream(24);
+        const recorder = new MediaRecorder(stream, {
+          mimeType: supportedMime,
+          videoBitsPerSecond: targetBitsPerSec
+        });
+
+        const chunks = [];
+        recorder.ondataavailable = function (e) {
+          if (e.data && e.data.size > 0) chunks.push(e.data);
+        };
+
+        const recordedPromise = new Promise(function (resolve) {
+          recorder.onstop = function () {
+            const ext = supportedMime.indexOf('mp4') > -1 ? '.mp4' : '.webm';
+            const blobType = supportedMime.split(';')[0];
+            resolve({
+              blob: new Blob(chunks, { type: blobType }),
+              ext: ext
+            });
+          };
+        });
+
+        recorder.start(200);
+        await videoEl.play();
+
+        function drawFrame() {
+          if (videoEl.paused || videoEl.ended) {
+            if (recorder.state === 'recording') recorder.stop();
+            return;
+          }
+          ctx.drawImage(videoEl, 0, 0, outW, outH);
+          requestAnimationFrame(drawFrame);
+        }
+
+        drawFrame();
+        videoEl.onended = function () {
+          if (recorder.state === 'recording') recorder.stop();
+        };
+
+        const result = await recordedPromise;
+        URL.revokeObjectURL(srcUrl);
+
+        if (!result.blob || result.blob.size === 0 || result.blob.size >= file.size) {
+          return { blob: file, name: file.name, note: 'คงไฟล์วิดีโอเดิม' };
+        }
+
         return {
-          blob: pass.blob,
-          name: baseName + '_compressed' + pass.ext
+          blob: result.blob,
+          name: buildOutputFilename(file.name, result.ext),
+          note: 'ย่อบิตเรตตามขนาดเป้าหมาย'
         };
       }
 
-      // =====================================================================
-      // MASTER BATCH PIPELINE (Smart Combined Email MB Allocation!)
-      // =====================================================================
+      // ตรวจสอบก่อนเริ่มประมวลผล: ถ้าจำนวนรูปเยอะมากหรือตั้งขนาดเล็กเกินไป ให้แจ้งเตือนและให้กดยืนยัน
+      async function validateBeforeStart() {
+        const imageCount = state.items.filter(function (it) { return it.category === 'image'; }).length;
+        const rawPerFile = parseFloat(perFileSizeInput.value);
+        const hasPerFile = Number.isFinite(rawPerFile) && rawPerFile > 0;
+        const perFileBytes = hasPerFile
+          ? (state.perFileUnit === 'MB' ? rawPerFile * 1024 * 1024 : rawPerFile * 1024)
+          : null;
+
+        const warnings = [];
+        if (imageCount > 25) {
+          warnings.push('• คุณอัปโหลดรูปภาพถึง ' + imageCount + ' รูป แนะนำให้แบ่งทำทีละไม่เกิน 15–20 รูปเพื่อให้เบราว์เซอร์ทำงานไวและไม่ค้าง');
+        }
+        if (perFileBytes && perFileBytes < 60 * 1024) {
+          warnings.push('• คุณตั้งจำกัดขนาดต่อไฟล์ไว้ต่ำกว่า 60 KB ซึ่งอาจทำให้ภาพแตกหรือตัวหนังสือเบลอได้ (หากย่อเพื่อทำ Thumbnail ให้แนะนำราว 80–150 KB ขึ้นไป)');
+        }
+
+        if (warnings.length > 0) {
+          return await askQualityConfirmation(
+            'แจ้งเตือนก่อนเริ่มประมวลผล',
+            warnings.join('\n\n') + '\n\nต้องการยืนยันย่อตามค่าที่ตั้งไว้หรือไม่?'
+          );
+        }
+        return true;
+      }
+
+      // ปุ่มเริ่มประมวลผลทั้งหมด
       processAllBtn.addEventListener('click', async function () {
         if (state.isProcessing || state.items.length === 0) return;
 
-        hideAlert();
+        const ok = await validateBeforeStart();
+        if (!ok) return;
+
         state.isProcessing = true;
+        progressBox.classList.add('show');
+        progressFill.style.width = '0%';
+        progressPercentText.textContent = '0%';
         updateSummaryAndButtons();
-        progressWrap.classList.add('show');
-
-        const pxVal = parseInt(maxPxInput.value, 10);
-        const maxLongEdge = (Number.isFinite(pxVal) && pxVal >= 64) ? pxVal : null;
-
-        const kbVal = parseFloat(maxKbInput.value);
-        const maxBytesPerDocImg = (Number.isFinite(kbVal) && kbVal > 0) ? kbVal * 1024 : null;
-
-        const totalMbVal = parseFloat(maxTotalMbInput.value);
-        const totalCapBytes = (Number.isFinite(totalMbVal) && totalMbVal > 0)
-          ? Math.floor(totalMbVal * 1024 * 1024)
-          : null;
-
-        const formatPref = formatSelect.value;
-
-        // Clean previous output URLs
-        state.items.forEach(function (it) {
-          if (it.outputUrl) {
-            URL.revokeObjectURL(it.outputUrl);
-            it.outputUrl = null;
-          }
-          it.outputBlob = null;
-          it.status = 'waiting';
-          it.statusText = 'รอคิว...';
-        });
         renderQueue();
 
-        const docImgItems = state.items.filter(function (it) { return it.category === 'image' || it.category === 'pdf'; });
-        const videoItems = state.items.filter(function (it) { return it.category === 'video'; });
+        const pxLimit = parseFloat(maxSidePxInput.value);
+        const validPx = Number.isFinite(pxLimit) && pxLimit > 0 ? pxLimit : null;
+
+        const rawPerFile = parseFloat(perFileSizeInput.value);
+        const hasPerFile = Number.isFinite(rawPerFile) && rawPerFile > 0;
+        const perFileTargetBytes = hasPerFile
+          ? (state.perFileUnit === 'MB' ? rawPerFile * 1024 * 1024 : rawPerFile * 1024)
+          : null;
+
+        const totalMbVal = parseFloat(totalMaxMbInput.value);
+        const hasTotalMb = Number.isFinite(totalMbVal) && totalMbVal > 0;
+        const totalCapBytes = hasTotalMb ? totalMbVal * 1024 * 1024 : null;
+
+        // คำนวณงบเฉลี่ยตามน้ำหนักจริงเมื่อมีการตั้งเพดานรวม (MB)
+        const totalOrig = getOriginalSumBytes();
         const totalCount = state.items.length;
-        let completedSteps = 0;
 
-        function setGlobalProgress(text, fraction) {
-          const pct = Math.min(100, Math.max(0, Math.round(fraction * 100)));
-          progressText.textContent = text;
-          progressPct.textContent = pct + '%';
-          progressFill.style.width = pct + '%';
-        }
-
-        // STEP A: Process all Images & PDFs first
-        for (let i = 0; i < docImgItems.length; i++) {
-          const item = docImgItems[i];
+        for (let i = 0; i < totalCount; i++) {
+          const item = state.items[i];
+          if (item.outputUrl) {
+            URL.revokeObjectURL(item.outputUrl);
+            item.outputUrl = null;
+          }
           item.status = 'processing';
           item.statusText = 'กำลังประมวลผล...';
+          progressStatusText.textContent = 'กำลังประมวลผล (' + (i + 1) + '/' + totalCount + '): ' + item.file.name;
           renderQueue();
-          setGlobalProgress('กำลังย่อไฟล์ ' + item.file.name, completedSteps / totalCount);
+
+          let itemTargetBytes = perFileTargetBytes;
+          if (totalCapBytes && totalOrig > 0) {
+            const weightRatio = item.file.size / totalOrig;
+            const weightedBudget = totalCapBytes * weightRatio;
+            itemTargetBytes = itemTargetBytes
+              ? Math.min(itemTargetBytes, weightedBudget)
+              : weightedBudget;
+          }
 
           try {
-            const res = item.category === 'image'
-              ? await processImageFile(item, maxLongEdge, maxBytesPerDocImg, formatPref, function (msg) {
-                  item.statusText = msg;
-                  setGlobalProgress(item.file.name + ': ' + msg, (completedSteps + 0.5) / totalCount);
-                  renderQueue();
-                })
-              : await processPdfFile(item, maxLongEdge, maxBytesPerDocImg, function (msg) {
-                  item.statusText = msg;
-                  setGlobalProgress(item.file.name + ': ' + msg, (completedSteps + 0.5) / totalCount);
-                  renderQueue();
-                });
+            let res;
+            if (item.category === 'image') {
+              res = await compressImageFile(item.file, {
+                maxSidePx: validPx,
+                targetBytes: itemTargetBytes,
+                outputFormat: outputFormatSelect.value
+              });
+            } else if (item.category === 'pdf') {
+              res = await compressPdfFile(item.file, {
+                targetBytes: itemTargetBytes
+              });
+            } else {
+              res = await compressVideoFile(item.file, {
+                targetBytes: itemTargetBytes
+              });
+            }
 
             item.outputBlob = res.blob;
             item.outputName = res.name;
             item.outputUrl = URL.createObjectURL(res.blob);
             item.status = 'done';
             item.statusText = 'เสร็จสิ้น';
+            item.detailNote = res.note;
           } catch (err) {
-            item.status = 'error';
-            item.statusText = 'ไม่สำเร็จ';
-            showAlert('warn', 'ประมวลผลไม่สำเร็จ: ' + item.file.name, err.message || 'เกิดข้อผิดพลาด');
+            item.outputBlob = item.file;
+            item.outputName = item.file.name;
+            item.outputUrl = URL.createObjectURL(item.file);
+            item.status = 'done';
+            item.statusText = 'เสร็จสิ้น';
+            item.detailNote = 'คงไฟล์เดิม (' + (err && err.message ? err.message : 'ประมวลผลไม่ได้') + ')';
           }
 
-          completedSteps++;
+          const pct = Math.round(((i + 1) / totalCount) * 100);
+          progressFill.style.width = pct + '%';
+          progressPercentText.textContent = pct + '%';
           renderQueue();
-          updateSummaryAndButtons();
         }
 
-        // STEP B: If Total Combined MB is set, check if Images + PDFs exceeded budget
-        // (or took > 55% of total budget when videos are also present) and tighten proportionally!
-        if (totalCapBytes !== null && docImgItems.length > 0) {
-          const doneDocs = docImgItems.filter(function (it) { return it.status === 'done' && it.outputBlob; });
-          const currentDocSum = doneDocs.reduce(function (s, it) { return s + it.outputBlob.size; }, 0);
+        // ตรวจสอบรอบสองหากผลรวมแยกชิ้นยังเกิน totalCapBytes (เน้นบีบเพิ่มเฉพาะรูป/PDF ที่ใหญ่ที่สุด)
+        if (totalCapBytes) {
+          let currentSum = getProcessedSumBytes();
+          if (currentSum > totalCapBytes) {
+            const excess = currentSum - totalCapBytes;
+            const compressible = state.items.filter(function (it) {
+              return it.status === 'done' && (it.category === 'image' || it.category === 'pdf') && it.outputBlob && it.outputBlob.size > 120 * 1024;
+            });
+            const compressPoolBytes = compressible.reduce(function (s, it) { return s + it.outputBlob.size; }, 0);
 
-          const maxAllowedForDocs = videoItems.length > 0
-            ? Math.floor(totalCapBytes * 0.55)
-            : totalCapBytes;
+            if (compressPoolBytes > 0) {
+              progressStatusText.textContent = 'กำลังปรับขนาดรูป/PDF เพิ่มเติมให้ผลรวมใกล้เพดานที่สุด...';
+              for (let k = 0; k < compressible.length; k++) {
+                const it = compressible[k];
+                const shareOfExcess = excess * (it.outputBlob.size / compressPoolBytes);
+                const newTarget = Math.max(80 * 1024, it.outputBlob.size - shareOfExcess);
+                const sourceFile = new File([it.outputBlob], it.outputName || it.file.name, { type: it.outputBlob.type });
 
-          if (currentDocSum > maxAllowedForDocs && doneDocs.length > 0) {
-            const scaleRatio = (maxAllowedForDocs / currentDocSum) * 0.95;
-            for (let i = 0; i < doneDocs.length; i++) {
-              const dItem = doneDocs[i];
-              const itemCap = Math.max(18 * 1024, Math.floor(dItem.outputBlob.size * scaleRatio));
-              dItem.status = 'processing';
-              dItem.statusText = 'จัดสรรงบรวม MB...';
-              renderQueue();
-
-              try {
-                const reRes = dItem.category === 'image'
-                  ? await processImageFile(dItem, maxLongEdge, itemCap, formatPref)
-                  : await processPdfFile(dItem, maxLongEdge, itemCap);
-
-                if (dItem.outputUrl) URL.revokeObjectURL(dItem.outputUrl);
-                dItem.outputBlob = reRes.blob;
-                dItem.outputName = reRes.name;
-                dItem.outputUrl = URL.createObjectURL(reRes.blob);
-                dItem.status = 'done';
-                dItem.statusText = 'เสร็จสิ้น (คุมงบ MB)';
-              } catch (_) {
-                dItem.status = 'done';
-                dItem.statusText = 'เสร็จสิ้น';
-              }
-              renderQueue();
-            }
-          }
-        }
-
-        // STEP C: Smart Video Combined MB Budget Allocation (1 video gets full 25 MB; 5 videos share 25 MB by duration!)
-        if (videoItems.length > 0) {
-          const videoMetas = [];
-          let validVideos = [];
-
-          for (let i = 0; i < videoItems.length; i++) {
-            const vItem = videoItems[i];
-            try {
-              const meta = await probeVideoMeta(vItem.file);
-              videoMetas.push({ item: vItem, meta: meta });
-              validVideos.push({ item: vItem, meta: meta });
-            } catch (err) {
-              vItem.status = 'error';
-              vItem.statusText = 'เปิดไฟล์ไม่ได้';
-              showAlert('warn', 'ไฟล์วิดีโอนี้เบราว์เซอร์ไม่รองรับ: ' + vItem.file.name, err.message);
-              completedSteps++;
-              renderQueue();
-            }
-          }
-
-          if (validVideos.length > 0) {
-            const usedByDocsBytes = docImgItems
-              .filter(function (it) { return it.status === 'done' && it.outputBlob; })
-              .reduce(function (s, it) { return s + it.outputBlob.size; }, 0);
-
-            const remainingVideoPoolBytes = totalCapBytes !== null
-              ? Math.max(512 * 1024, totalCapBytes - usedByDocsBytes)
-              : null;
-
-            const originalVideoSumBytes = validVideos.reduce(function (s, v) { return s + v.item.file.size; }, 0);
-
-            // Fast path: If Total MB is set and ALL original videos combined ALREADY fit inside remainingVideoPoolBytes -> keep 100% untouched!
-            if (remainingVideoPoolBytes !== null && originalVideoSumBytes <= remainingVideoPoolBytes) {
-              validVideos.forEach(function (entry) {
-                const vItem = entry.item;
-                vItem.outputBlob = vItem.file;
-                vItem.outputName = vItem.file.name;
-                vItem.outputUrl = URL.createObjectURL(vItem.file);
-                vItem.detailNote = entry.meta.width + '×' + entry.meta.height + ' px (รวมกันไม่เกินเพดาน คงต้นฉบับชัด 100%)';
-                vItem.status = 'done';
-                vItem.statusText = 'เสร็จสิ้น';
-                completedSteps++;
-              });
-              renderQueue();
-              updateSummaryAndButtons();
-            } else {
-              // Allocate video pool across clips proportionally by duration!
-              // 1 video + 25 MB -> gets 100% of 25 MB.
-              // 5 videos + 25 MB -> shared by duration so sum of all 5 <= 25 MB!
-              const totalDuration = validVideos.reduce(function (s, v) { return s + v.meta.duration; }, 0) || 1;
-              let remainingPoolDynamic = remainingVideoPoolBytes;
-              let remainingDurationDynamic = totalDuration;
-
-              for (let i = 0; i < validVideos.length; i++) {
-                const vItem = validVideos[i].item;
-                const vMeta = validVideos[i].meta;
-
-                let clipBudgetBytes = null;
-                if (remainingPoolDynamic !== null) {
-                  const shareRatio = vMeta.duration / Math.max(0.1, remainingDurationDynamic);
-                  // Slight 98% cushion so rounding never exceeds totalCapBytes
-                  clipBudgetBytes = Math.max(256 * 1024, Math.floor(remainingPoolDynamic * shareRatio * 0.985));
-                }
-
-                vItem.status = 'processing';
-                vItem.statusText = 'กำลังบีบอัดวิดีโอ...';
-                renderQueue();
-
-                try {
-                  const vRes = await compressVideoToBudget(vItem, vMeta, clipBudgetBytes, function (msg) {
-                    vItem.statusText = msg;
-                    setGlobalProgress(vItem.file.name + ': ' + msg, (completedSteps + 0.5) / totalCount);
-                    renderQueue();
+                let tightened;
+                if (it.category === 'image') {
+                  tightened = await compressImageFile(sourceFile, {
+                    maxSidePx: validPx,
+                    targetBytes: newTarget,
+                    outputFormat: outputFormatSelect.value
                   });
-
-                  vItem.outputBlob = vRes.blob;
-                  vItem.outputName = vRes.name;
-                  vItem.outputUrl = URL.createObjectURL(vRes.blob);
-                  vItem.status = 'done';
-                  vItem.statusText = 'เสร็จสิ้น';
-
-                  // Deduct actual output size so subsequent clips utilize exact remaining room!
-                  if (remainingPoolDynamic !== null) {
-                    remainingPoolDynamic = Math.max(256 * 1024, remainingPoolDynamic - vRes.blob.size);
-                    remainingDurationDynamic = Math.max(0.1, remainingDurationDynamic - vMeta.duration);
-                  }
-                } catch (err) {
-                  vItem.status = 'error';
-                  vItem.statusText = 'ไม่สำเร็จ';
-                  showAlert('warn', 'บีบอัดวิดีโอไม่สำเร็จ: ' + vItem.file.name, err.message || 'เกิดข้อผิดพลาด');
+                } else {
+                  tightened = await compressPdfFile(sourceFile, {
+                    targetBytes: newTarget
+                  });
                 }
 
-                completedSteps++;
-                renderQueue();
-                updateSummaryAndButtons();
+                if (tightened.blob && tightened.blob.size < it.outputBlob.size) {
+                  if (it.outputUrl) URL.revokeObjectURL(it.outputUrl);
+                  it.outputBlob = tightened.blob;
+                  it.outputName = tightened.name;
+                  it.outputUrl = URL.createObjectURL(tightened.blob);
+                  it.detailNote = 'เฉลี่ยตามน้ำหนักรวมไม่เกิน ' + totalMbVal + ' MB';
+                }
               }
             }
           }
         }
 
-        setGlobalProgress('ประมวลผลครบทุกไฟล์เรียบร้อยแล้ว', 1);
         state.isProcessing = false;
+        progressStatusText.textContent = 'ประมวลผลครบทุกไฟล์เรียบร้อยแล้ว';
+        progressFill.style.width = '100%';
+        progressPercentText.textContent = '100%';
         updateSummaryAndButtons();
+        renderQueue();
+        showToast('ประมวลผลเสร็จเรียบร้อยแล้ว');
       });
 
-      // =====================================================================
-      // DOWNLOAD HANDLERS (Separate Individual Files & Combined ZIP)
-      // =====================================================================
-      downloadSeparateBtn.addEventListener('click', async function () {
-        const doneItems = state.items.filter(function (it) { return it.status === 'done' && it.outputUrl; });
-        if (doneItems.length === 0) return;
+      // ดาวน์โหลดแยกทีละไฟล์ทั้งหมด
+      downloadEachBtn.addEventListener('click', function () {
+        const doneList = state.items.filter(function (it) { return it.status === 'done' && it.outputUrl; });
+        if (doneList.length === 0) return;
 
-        for (let i = 0; i < doneItems.length; i++) {
-          const item = doneItems[i];
-          const a = document.createElement('a');
-          a.href = item.outputUrl;
-          a.download = item.outputName || item.file.name;
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          await new Promise(function (r) { setTimeout(r, 280); });
-        }
+        doneList.forEach(function (item, index) {
+          setTimeout(function () {
+            const a = document.createElement('a');
+            a.href = item.outputUrl;
+            a.download = item.outputName || item.file.name;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+          }, index * 220);
+        });
+        showToast('กำลังเริ่มดาวน์โหลด ' + doneList.length + ' ไฟล์แยกชิ้น');
       });
 
+      // ดาวน์โหลดทั้งหมดเป็นไฟล์ ZIP
       downloadZipBtn.addEventListener('click', async function () {
-        const doneItems = state.items.filter(function (it) { return it.status === 'done' && it.outputBlob; });
-        if (doneItems.length === 0 || !window.JSZip) return;
+        if (!window.JSZip) {
+          showToast('ไม่พบไลบรารี ZIP');
+          return;
+        }
+        const doneList = state.items.filter(function (it) { return it.status === 'done' && it.outputBlob; });
+        if (doneList.length === 0) return;
 
         downloadZipBtn.disabled = true;
-        const origLabel = downloadZipBtn.textContent;
         downloadZipBtn.textContent = 'กำลังสร้างไฟล์ ZIP...';
-
         try {
           const zip = new window.JSZip();
           const usedNames = {};
-
-          doneItems.forEach(function (item) {
-            let finalName = item.outputName || item.file.name;
-            if (usedNames[finalName]) {
-              const dot = finalName.lastIndexOf('.');
-              const base = dot !== -1 ? finalName.slice(0, dot) : finalName;
-              const ext = dot !== -1 ? finalName.slice(dot) : '';
-              finalName = base + '_' + usedNames[finalName] + ext;
-              usedNames[item.outputName || item.file.name]++;
+          doneList.forEach(function (item) {
+            let fname = item.outputName || item.file.name;
+            if (usedNames[fname]) {
+              usedNames[fname]++;
+              const dot = fname.lastIndexOf('.');
+              fname = dot > -1
+                ? fname.slice(0, dot) + '_' + usedNames[fname] + fname.slice(dot)
+                : fname + '_' + usedNames[fname];
             } else {
-              usedNames[finalName] = 1;
+              usedNames[fname] = 1;
             }
-            zip.file(finalName, item.outputBlob);
+            zip.file(fname, item.outputBlob);
           });
 
           const zipBlob = await zip.generateAsync({ type: 'blob' });
           const zipUrl = URL.createObjectURL(zipBlob);
           const a = document.createElement('a');
           a.href = zipUrl;
-          a.download = 'compressed_files_' + Date.now() + '.zip';
+          a.download = 'processed_files.zip';
           document.body.appendChild(a);
           a.click();
           document.body.removeChild(a);
-          setTimeout(function () { URL.revokeObjectURL(zipUrl); }, 3000);
-        } catch (err) {
-          showAlert('warn', 'สร้างไฟล์ ZIP ไม่สำเร็จ', err.message || 'กรุณาลองกดดาวน์โหลดแยกทีละไฟล์แทนครับ');
+          setTimeout(function () { URL.revokeObjectURL(zipUrl); }, 2000);
+          showToast('ดาวน์โหลดไฟล์ ZIP สำเร็จแล้ว');
         } finally {
-          downloadZipBtn.textContent = origLabel;
-          updateSummaryAndButtons();
+          downloadZipBtn.disabled = false;
+          downloadZipBtn.textContent = '📦 ดาวน์โหลดทั้งหมด (ZIP)';
         }
       });
 
-      // =====================================================================
-      // BOTTOM RESET BUTTONS (Keep Toggles & Custom Numbers vs Full Reset)
-      // =====================================================================
-      function clearQueueKeepSettings() {
-        if (state.isProcessing) {
-          showAlert('warn', 'กำลังประมวลผลอยู่', 'กรุณารอให้ไฟล์ชุดปัจจุบันทำงานเสร็จก่อนเริ่มงานใหม่ครับ');
-          return;
-        }
-        state.items.forEach(function (it) {
-          if (it.previewUrl) URL.revokeObjectURL(it.previewUrl);
-          if (it.outputUrl) URL.revokeObjectURL(it.outputUrl);
-        });
-        state.items = [];
-        progressWrap.classList.remove('show');
-        progressFill.style.width = '0%';
-        renderQueue();
-        updateSummaryAndButtons();
-        document.getElementById('topAnchor').scrollIntoView({ behavior: 'smooth' });
-        showAlert('success', 'พร้อมเริ่มงานชุดใหม่แล้ว', 'ล้างไฟล์เดิมเรียบร้อย โดยยังคงสวิตช์และตัวเลขที่คุณตั้งไว้เหมือนเดิมครับ');
-      }
-
-      startNewJobBtn.addEventListener('click', clearQueueKeepSettings);
-
-      fullResetBottomBtn.addEventListener('click', function () {
+      // ปุ่มเริ่มงานใหม่ด้านล่างสุด (ล้างเฉพาะไฟล์ คงค่าสวิตช์และตัวเลขไว้)
+      startNewJobBtn.addEventListener('click', function () {
         if (state.isProcessing) return;
-        clearQueueKeepSettings();
-        resetSettingsOnly();
-        showAlert('info', 'รีเซ็ตทั้งหมดเรียบร้อย', 'ล้างทั้งคิวไฟล์เดิมและค่าตัวเลขที่ตั้งไว้ทั้งหมดกลับเป็นค่าเริ่มต้นแล้วครับ');
+        clearOnlyFiles();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        showToast('เริ่มงานใหม่แล้ว (คงค่าที่ตั้งไว้เหมือนเดิม)');
       });
 
-      // Initial render
-      updateToggleVisuals();
+      // ปุ่มล้างทั้งหมดรวมค่าที่ตั้งไว้
+      resetEverythingBtn.addEventListener('click', function () {
+        if (state.isProcessing) return;
+        clearOnlyFiles();
+        gmailSwitch.checked = false;
+        sheetsSwitch.checked = false;
+        maxSidePxInput.value = '';
+        perFileSizeInput.value = '';
+        totalMaxMbInput.value = '';
+        outputFormatSelect.value = 'auto';
+        state.perFileUnit = 'KB';
+        applyPerFileUnitUI();
+        syncPresetUI();
+        updateSummaryAndButtons();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        showToast('รีเซ็ตไฟล์และค่าที่ตั้งไว้ทั้งหมดแล้ว');
+      });
+
+      // เริ่มต้นสถานะหน้าเว็บ
+      applyPerFileUnitUI();
+      syncPresetUI();
       renderQueue();
       updateSummaryAndButtons();
     })();
